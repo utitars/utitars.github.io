@@ -209,7 +209,7 @@ body.web .noweb{display:none}
    <button id="updBtn" class="noweb">⟳ Frissítés keresése</button>
    <div class="msec">Veszélyes</div>
    <button id="clear" class="dz">🗑 Az útvonal összes pontjának törlése…</button>
-   <div id="ver">Verzió: v23 (kör a meglévő útvonalban, megrendelésszám módosítása)</div>
+   <div id="ver">Verzió: v24 (munkalap automatikus jelölései)</div>
   </div>
  </div>
  <button class="btn" id="rendBar" style="flex:none;width:100%;margin-bottom:6px;padding:6px 10px;min-height:0;font-size:13px;font-weight:500;display:none"></button>
@@ -2595,7 +2595,20 @@ function mlRend(){
 function mlPpm(){
   const off = !mlCtx.jav && $("mlF_sz").checked;
   ["mlTav", "mlSca"].forEach(id => { const e = $(id); e.disabled = off; e.placeholder = off ? "hibás szenzor" : ""; if (off) e.value = ""; });
+  $("mlKal").disabled = off; if (off) $("mlKal").checked = false;
+  mlAuto();
 }
+/* Ha mindkét ppm érték megvan, akkor van bejelzés: magától bejelöljük. Kézzel utána is átállítható. */
+let mlAutoBj = false, mlBoth = false;
+function mlAuto(){
+  if (mlCtx.jav) return;
+  const both = ["mlTav", "mlSca"].every(id => $(id).value.trim());
+  if (both === mlBoth) return;
+  mlBoth = both;
+  if (both && !$("mlBj1").checked) { mlBj(1); mlAutoBj = true; }
+  else if (mlAutoBj) { mlAutoBj = false; if ($("mlBj1").checked) mlBj(null); }
+}
+["mlTav", "mlSca"].forEach(id => $(id).oninput = mlAuto);
 /* Szinkron közben a megállók objektumai lecserélődhetnek, ezért mentéskor azonosító alapján keressük vissza. */
 const findStop = c => { const r = DB.routes.find(x => x.id === c.rid); return r && r.stops.find(x => String(x.id) === c.sid); };
 function openMl(p){
@@ -2617,7 +2630,7 @@ function openMl(p){
   $("mlKh").textContent = jav ? "Javítás utáni ellenőrző mérés" : "Kalibráció utáni ellenőrző mérés";
   const s = v => v == null ? "" : String(v).replace(".", ",");
   $("mlTav").value = s(m.tav); $("mlSca").value = s(m.sca); $("mlHo").value = s(m.ho); $("mlKm").value = s(m.km);
-  const bj = m.bj != null ? m.bj : NB.test(m.el || "") ? 0 : null; $("mlBj1").checked = bj === 1; $("mlNb").checked = bj === 0; $("mlTc").checked = TC.test(m.el || "");
+  const bj = m.bj != null ? m.bj : NB.test(m.el || "") ? 0 : m.tav != null && m.sca != null ? 1 : null; mlAutoBj = false; mlBoth = m.tav != null && m.sca != null; $("mlBj1").checked = bj === 1; $("mlNb").checked = bj === 0; $("mlTc").checked = TC.test(m.el || "");
   mlPpm();
   $("mlD").value = m.d || today();
   $("mlBy").textContent = m.by ? "Kitöltötte: " + m.by : "";
@@ -2636,8 +2649,8 @@ function mlText(on, re, t){
 }
 $("mlTc").onchange = () => mlText($("mlTc").checked, TC, "Távadó hibás, cseréje javasolt.");
 function mlBj(v){ $("mlBj1").checked = v === 1; $("mlNb").checked = v === 0; mlText(v === 0, NB, "Nincs bejelzés."); }
-$("mlBj1").onchange = () => mlBj($("mlBj1").checked ? 1 : null);
-$("mlNb").onchange = () => mlBj($("mlNb").checked ? 0 : null);
+$("mlBj1").onchange = () => { mlAutoBj = false; mlBj($("mlBj1").checked ? 1 : null); };
+$("mlNb").onchange = () => { mlAutoBj = false; mlBj($("mlNb").checked ? 0 : null); };
 $("mlHere").onclick = async () => {
   $("mlStatus").textContent = "Helymeghatározás…";
   const pos = await getPos(true), p = findStop(mlCtx);
@@ -2664,7 +2677,7 @@ $("mlSave").onclick = async () => {
   const miss = [];
   if (jav && !faultsOf(m).length) miss.push("nincs megjelölve elvégzett javítás");
   if (jav || (m.kal && !m.f.sz)) { if (m.tav == null) miss.push("hiányzik a távadón kijelzett érték"); if (m.sca == null && m.bj !== 0) miss.push("hiányzik a SCADA érték"); }
-  if (!jav && m.bj == null) miss.push("nincs megadva, hogy van-e bejelzés");
+  if (!jav && m.bj == null && !m.f.sz) miss.push("nincs megadva, hogy van-e bejelzés");
   if (!jav && m.eg && !m.el) miss.push("hiányzik az egyéb hiba leírása");
   if (!jav && !m.kal && !faultsOf(m).length && !m.eg) miss.push("nem kalibrálható, de nincs megjelölve hiba");
   if (miss.length && !await ask("Hiányos munkalap", "Ez még hiányzik:\n• " + miss.join("\n• "), [["Vissza a kitöltéshez", 0, "pri"], ["Mentés így", 1]])) return;
