@@ -40,6 +40,14 @@ input:disabled{opacity:.5}
 .fab .cnt.nw{background:#dc2626;color:#fff}
 @media(max-height:640px){#fabs{gap:6px}.fab{width:40px;height:40px}}
 #jobCnt{background:#7c3aed;color:#fff}#jobCnt.nw{background:#dc2626}
+#cloud{display:inline-flex;align-items:center;gap:6px;height:36px;padding:0 11px;border:0;border-radius:18px;margin:8px 6px 0 0;background:var(--bg);color:var(--tx);font-size:16px;box-shadow:var(--shadow);max-width:calc(100% - 60px);vertical-align:top}
+#clJel{display:inline-block;min-width:19px;height:19px;line-height:19px;border-radius:10px;padding:0 3px;font-size:12px;font-weight:800;text-align:center;color:#fff;background:#64748b;box-sizing:border-box}
+#clTxt{display:none;font-size:13px;font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}#cloud.t #clTxt{display:block}
+#cloud.c-ok #clJel{background:#15803d}#cloud.c-busy #clJel{background:#2563eb;animation:clf 1s linear infinite}#cloud.c-wait #clJel,#cloud.c-net #clJel{background:#b45309}#cloud.c-err #clJel{background:#dc2626}
+#cloud.c-err{outline:2px solid #dc2626}@keyframes clf{to{transform:rotate(360deg)}}
+.mlinfo.c-err{border-left:5px solid #dc2626}.mlinfo.c-net,.mlinfo.c-wait{border-left:5px solid #b45309}.mlinfo.c-ok{border-left:5px solid #15803d}
+#esedNew{display:none;border:0;background:#b45309;color:#fff;font-weight:700;font-size:14px;padding:11px 16px;border-radius:20px;margin-top:8px;box-shadow:var(--shadow);max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#joList,#esList{max-height:46vh;overflow:auto;margin-bottom:8px}
 #jobNew{display:none;border:0;background:#7c3aed;color:#fff;font-weight:700;font-size:14px;padding:11px 16px;border-radius:20px;margin-top:8px;box-shadow:var(--shadow);max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .pin.j,.badge.j{background:#7c3aed}
 .hsb{font-weight:700}
@@ -202,8 +210,10 @@ body.web .noweb{display:none}
   <button class="chip" id="mEnd">Vég</button>
   <button class="chip" id="mOff">Ki</button>
  </div>
+ <button id="cloud"><span>☁</span><span id="clJel"></span><span id="clTxt"></span></button>
  <button id="webLogin">🔑 Bejelentkezés a szinkronhoz</button>
  <button id="jobNew"></button>
+ <button id="esedNew"></button>
  <div id="banner"></div>
 </div>
 <div id="fabs">
@@ -241,6 +251,8 @@ body.web .noweb{display:none}
    <button id="hkBtn">📋 Hibafeltárás kör indítása…</button>
    <button id="javBtn">🔧 Javítási kör indítása…</button>
    <button id="zarBtn">🏁 Kör lezárása…</button>
+   <button id="joBtn">🧾 Javítási összesítő</button>
+   <button id="esedBtn">📅 Esedékes karbantartások</button>
    <button id="histBtn">📈 Előzmények, statisztika</button>
    <button id="xlBtn">📊 Excel kitöltése</button>
    <button id="korBtn">Új kör csak az Excelből…</button>
@@ -255,7 +267,7 @@ body.web .noweb{display:none}
    <button id="updBtn" class="noweb">⟳ Frissítés keresése</button>
    <div class="msec">Veszélyes</div>
    <button id="clear" class="dz">🗑 Az útvonal összes pontjának törlése…</button>
-   <div id="ver">Verzió: v32 (Excel és fülnév választható)</div>
+   <div id="ver">Verzió: v34 (szinkron jelzése a térképen)</div>
   </div>
  </div>
  <button class="btn" id="rendBar" style="flex:none;width:100%;margin-bottom:6px;padding:6px 10px;min-height:0;font-size:13px;font-weight:500;display:none"></button>
@@ -317,6 +329,23 @@ body.web .noweb{display:none}
  <div class="btns"><button class="btn pri" id="jdOk">✓ Kész</button><button class="btn" data-close>Mégse</button></div>
 </div></div>
 
+<div class="dlg" id="dlgJo"><div class="box">
+ <h3>🧾 Javítási összesítő</h3>
+ <select id="joScope"><option value="r"></option><option value="all">Minden útvonal</option></select>
+ <div id="joOssz"></div>
+ <div id="joList"></div>
+ <div class="btns" id="joBtns"><button class="btn pri" id="joCopy">📋 Másolás</button><button class="btn" id="joMail">✉ E-mail</button></div>
+ <div id="joStatus" class="kst"></div>
+ <div class="btns"><button class="btn" data-close>Bezár</button></div>
+</div></div>
+<div class="dlg" id="dlgEsed"><div class="box">
+ <h3>📅 Esedékes karbantartások</h3>
+ <div id="esInfo" class="mlinfo"></div>
+ <div id="esList"></div>
+ <div class="btns" id="esBtns"><button class="btn pri" id="esCopy">📋 Kérés szövege</button><button class="btn" id="esMail">✉ E-mail</button></div>
+ <div id="esStatus" class="kst"></div>
+ <div class="btns"><button class="btn" data-close>Bezár</button></div>
+</div></div>
 <div class="dlg" id="dlgHist"><div class="box">
  <h3>📈 Előzmények, statisztika</h3>
  <select id="hsScope"><option value="r"></option><option value="all">Minden útvonal</option></select>
@@ -443,6 +472,14 @@ body.web .noweb{display:none}
  </div>
 </div></div>
 
+<div class="dlg" id="dlgCloud"><div class="box">
+ <h3>☁ Szinkron állapota</h3>
+ <div id="clInfo" class="mlinfo"></div>
+ <div id="clVar" class="kst" style="font-weight:600;color:var(--tx)"></div>
+ <div id="clLast" class="kst"></div>
+ <div class="btns"><button class="btn pri" id="clNow">⟳ Szinkron most</button><button class="btn" id="clMore">Beállítások</button></div>
+ <div class="btns"><button class="btn" data-close>Bezár</button></div>
+</div></div>
 <div class="dlg" id="dlgSync"><div class="box">
  <h3>☁ Szinkron több készülék között</h3>
  <div class="hd2">Google Drive (automatikus)</div>
@@ -509,6 +546,7 @@ body.web .noweb{display:none}
  <div class="btns wrap" style="margin-bottom:12px">
   <button class="btn pri" id="rtHk">📋 Hibafeltárás kör indítása</button>
   <button class="btn pri" id="rtJav">🔧 Javítási kör indítása</button>
+  <button class="btn" id="rtJo" style="flex-basis:100%">🧾 Javítási összesítő</button>
   <button class="btn" id="rtZar" style="flex-basis:100%">🏁 Kör lezárása</button>
  </div>
  <label for="rtName">Név</label>
@@ -720,6 +758,7 @@ const save = () => {
   try { localStorage.setItem("utv2", JSON.stringify(DB)); }
   catch(e) { if (!saveWarned) { saveWarned = true; alert("A mentés nem sikerült (megtelt a tárhely?): " + (e && e.message || e)); } }
   if (typeof gdSoon === "function") gdSoon();
+  try { clDraw(); } catch(e) {}
 };
 let korKesz = false;
 let mode = null, editMode = false, sheetN = 0, totalTxt = "";
@@ -1299,7 +1338,7 @@ function optLabel(){
 
 let dragSnap = null, showSk = false;
 function draw(){
-  HIX = null;
+  HIX = null; esedBar();
   layer.clearLayers(); $("list").innerHTML = "";
   $("routeBtn").textContent = "📁 " + S.name + " ▾";
   $("endMode").value = S.autoEnd ? "auto" : "fix";
@@ -1828,7 +1867,7 @@ function renderRoutes(){
     const n = document.createElement("div"); n.className = "nm"; n.textContent = r.name;
     const s = document.createElement("small");
     s.textContent = `${r.stops.filter(p => p.done).length}/${r.stops.length} kész · mód.: ${fmtD(maxU(r))}` + (dupIds.has(r.id) ? " · ⚠ több példány" : "");
-    n.append(s);
+    n.append(s); { const e = esedekes(r); if (e) { const m = jobEl("small", e.kell && !e.ker ? "un" : "", (e.kell ? "📅 " : "") + esedSzoveg(e)); m.style.whiteSpace = "normal"; n.append(m); } }
     n.onclick = () => { S = r; save(); draw(); fit(); close("dlgRoutes"); updateStart(); };
     const m = document.createElement("button"); m.className = "ib more"; m.textContent = "⋯"; m.title = "Átnevezés, másolat, törlés";
     m.onclick = () => openRouteMenu(r);
@@ -1872,6 +1911,7 @@ function openRouteMenu(r){
   rtCtx = r;
   $("rtTitle").textContent = r.name; $("rtName").value = r.name;
   $("rtInfo").textContent = `${r.stops.length} megálló, ${r.stops.filter(p => p.done).length} kész · utoljára módosítva: ${new Date(maxU(r)).toLocaleString("hu-HU")}`;
+  $("rtJo").style.display = r.stops.some(javLapja) ? "" : "none";
   const kr = r.stops.some(p => p.kt); $("rtRend").style.display = kr ? "" : "none"; $("rtRend").textContent = "✎ " + rendText(r);
   $("rtHk").style.display = r.stops.length ? "" : "none"; $("rtJav").style.display = r.stops.some(p => p.kt === "hk") ? "" : "none";
   open("dlgRt");
@@ -2755,6 +2795,55 @@ async function gdForce(){
   gs.lastText = null;
   await gdSync("forceUp");
 }
+/* ---------- Szinkron jelzése a térképen ---------- */
+/* gdSent: mi volt a közös adatok közt a legutóbbi sikeres szinkronkor. Ebből látszik, mi nem ment még fel; a szinkron működését nem befolyásolja. */
+const sentOf = o => { const m = {}; (o.routes || []).forEach(r => { m["r" + r.id] = [maxU(r), r.stops.length, Math.max(0, ...Object.values(r.sdel || {}))].join(); }); (o.book || []).forEach(b => { m["b" + b.id] = String(b.u || 0); }); (o.jobs || []).forEach(j => { m["j" + j.id] = String(j.u || 0); }); return m; };
+let gdSent = null; try { gdSent = JSON.parse(localStorage.getItem("gdSent") || "null"); } catch(e) {}
+function gdSentSet(o){ gdSent = sentOf(o); try { localStorage.setItem("gdSent", JSON.stringify(gdSent)); } catch(e) {} }
+function varakozik(){
+  const o = {r: [], egyeb: 0}; if (!gdSent) return o; const now = sentOf(DB);
+  for (const k of new Set([...Object.keys(now), ...Object.keys(gdSent)])) if (now[k] !== gdSent[k]) { const r = k[0] === "r" && DB.routes.find(x => "r" + x.id === k); if (r) o.r.push(r.name); else o.egyeb++; }
+  o.n = o.r.length + o.egyeb; return o;
+}
+const NETHIBA = /failed to fetch|load failed|networkerror|network ?error|network_error|abort|timeout|timed out|nem érhető el\. van internet|unable to resolve host|google-hiba: 7:|drive (429|5\d\d)/i;
+const cl = {kesz: false, txt: "", ig: 0, tm: null};
+function clAll(){
+  const v = varakozik();
+  if (!GD || !gs.on) return {k: "off", v}; if (gs.busy) return {k: "busy", v};
+  if (/engedélyt kér|need_consent/.test(gs.err)) return {k: "err", login: true, v};
+  if (gs.err || !navigator.onLine) return {k: !navigator.onLine || NETHIBA.test(gs.err) ? "net" : "err", v};
+  return {k: v.n ? "wait" : "ok", v};
+}
+function clText(t, ms){ cl.txt = t; clearTimeout(cl.tm); if (ms) cl.tm = setTimeout(() => { cl.txt = ""; clDraw(); }, ms); clDraw(); }
+function clDraw(){
+  const b = $("cloud"); if (!b) return; const a = clAll();
+  b.className = "c-" + a.k + (cl.txt ? " t" : ""); $("clJel").textContent = {off: "–", busy: "⟳", ok: "✓", wait: a.v.n, net: a.v.n || "–", err: "!"}[a.k]; $("clTxt").textContent = cl.txt;
+  b.title = clMond(a); if ($("dlgCloud").classList.contains("open")) clDlg();
+}
+const clMond = a => a.k === "off" ? "A szinkron ki van kapcsolva, a változások nem jutnak el a többi készülékre." : a.k === "busy" ? "Szinkronizálás folyamatban…" : a.k === "ok" ? "Minden módosításod fent van." : a.k === "wait" ? "Van még fel nem küldött módosítás, pár másodpercen belül elindul."
+  : a.k === "net" ? "Most nem érhető el a Google Drive, valószínűleg nincs internet. " + (a.v.n ? "A módosításaid megvannak ezen a készüléken, és maguktól felmennek, ha újra lesz net." : "Ha újra lesz net, magától folytatja.") : a.login ? "A Google újra bejelentkezést kér. A módosításaid addig megmaradnak ezen a készüléken." : "Hiba történt: " + gs.err;
+function clDlg(){
+  const a = clAll(), t = +localStorage.getItem("lastSync"), v = a.v;
+  $("clInfo").className = "mlinfo c-" + a.k; $("clInfo").textContent = clMond(a);
+  $("clLast").textContent = "Utolsó sikeres szinkron: " + (t ? new Date(t).toLocaleString("hu-HU") : "még nem volt");
+  $("clVar").textContent = v.n ? "Még nem ment fel: " + [...v.r, v.egyeb && `${v.egyeb} egyéb módosítás`].filter(Boolean).join(", ") : "";
+  const be = a.k === "off" || a.login; $("clNow").textContent = be ? "🔑 Bejelentkezés" : a.k === "busy" ? "Folyamatban…" : "⟳ Szinkron most"; $("clNow").disabled = a.k === "busy" || !GD; $("clNow").dataset.be = be ? "1" : "";
+}
+/* Mi változott a másik készülék miatt: a szinkron előtti és utáni időbélyegek különbsége. */
+const clKep = () => ({r: new Map(DB.routes.map(r => [r.id, {n: r.name, u: r.u, s: new Map(r.stops.map(p => [String(p.id), p.u || 0]))}])), j: new Map(DB.jobs.map(j => [j.id, j.u || 0])), b: new Map(DB.book.map(j => [j.id, j.u || 0]))});
+function clValt(e, u){
+  const out = []; const kul = (a, b) => { let n = 0; b.forEach((v, k) => { if (a.get(k) !== v) n++; }); a.forEach((v, k) => { if (!b.has(k)) n++; }); return n; };
+  u.r.forEach((x, id) => { const y = e.r.get(id); if (!y) return out.push(x.n + " (új útvonal)"); const n = kul(y.s, x.s); if (n) out.push(`${x.n}, ${n} megálló`); else if (y.u !== x.u) out.push(x.n); });
+  e.r.forEach((x, id) => { if (!u.r.has(id)) out.push(x.n + " (törölve)"); }); const j = kul(e.j, u.j); if (j) out.push(`${j} munka`); if (kul(e.b, u.b)) out.push("címjegyzék");
+  return out.length ? "Frissült: " + out[0] + (out.length > 1 ? ` és még ${out.length - 1} változás` : "") : "";
+}
+function clStart(){ if (!gs.on || !GD || !cl.ig) return; clText("Adatok letöltése…"); }
+function clVege(valt){
+  const elso = cl.ig; const a = clAll();
+  if (!gs.err) cl.ig = 0;
+  if (valt) clText(valt, 7000); else if (!elso) { if (cl.k && cl.k !== a.k) { cl.txt = ""; clearTimeout(cl.tm); } clDraw(); } else if (a.k === "ok" || a.k === "wait") clText("Friss adatok", 3000); else if (a.k === "net") { cl.ig = 0; clText("Nincs net, a legutóbbi adatokat látod", 8000); } else { cl.ig = 0; clText(a.login ? "Be kell jelentkezni" : "Hiba a szinkronnál", 8000); }
+  cl.k = !valt && cl.txt && a.k !== "ok" && a.k !== "wait" ? a.k : "";
+}
 const blobToDataUrl = b => new Promise((res, rej) => { const r = new FileReader(); r.onload = () => res(r.result); r.onerror = rej; r.readAsDataURL(b); });
 function gdStatus(){
   const t = localStorage.getItem("lastSync");
@@ -2770,6 +2859,7 @@ function gdStatus(){
   if ($("gdInfo")) $("gdInfo").textContent = lines.join("\n");
   if ($("devNameBtn")) $("devNameBtn").textContent = "✎ Készülék neve: " + (devName() || "nincs megadva");
   $("syncBtn").textContent = "☁ Szinkron" + (gs.on ? (gs.err ? " ⚠" : (gs.busy ? " …" : " ✓")) : "");
+  clDraw();
   if (WEB) $("webLogin").style.display = GD && !gs.busy && (!gs.on || /engedélyt kér/.test(gs.err)) ? "inline-block" : "none";
 }
 function gdSoon(){
@@ -2779,7 +2869,7 @@ function gdSoon(){
 async function gdSync(reason){
   if (!gs.on || !GD) return;
   if (gs.busy) { gs.again = true; return; }
-  gs.busy = true; gdStatus();
+  gs.busy = true; clStart(); gdStatus(); let valt = "";
   try {
     if (!gs.folder) { gs.folder = await gFolder("Utitars"); gs.img = await gFolder("kepek", gs.folder); }
     const df = await gList(`name='adatok.json' and '${gs.folder}' in parents and trashed=false`);
@@ -2787,7 +2877,7 @@ async function gdSync(reason){
     let remoteChanged = false;
     if (f && reason !== "forceUp" && (f.version !== gs.ver || reason === "force")) {
       const inc = await (await gfetch(`${DRV}/files/${f.id}?alt=media`)).json();
-      gs.lastText = payloadText(inc); gs.ver = f.version;
+      gs.lastText = payloadText(inc); gs.ver = f.version; const elotte = clKep();
       const ie = inc.epoch || 0;
       if (ie >= gs.epoch && isPristine() && (inc.routes || []).length) {
         replaceFromRemote(inc); gs.epoch = ie; localStorage.setItem("gdEpoch", String(ie));
@@ -2802,6 +2892,7 @@ async function gdSync(reason){
         const r = await mergeSync(inc);
         if (r.total) { remoteChanged = true; draw(); updateStart(false); }
       }
+      if (remoteChanged) valt = clValt(elotte, clKep());
     }
     const refs = allPhotoRefs(), sig = [...refs].sort().join(",");
     let remoteImgs = null;
@@ -2831,14 +2922,14 @@ async function gdSync(reason){
       if (got) { draw(); refreshPtPhotos(); }
     }
     let jerr = ""; try { await gdJobFiles(reason === "force"); } catch(e) { gj.folder = null; jerr = String(e && e.message || e); if (/need_consent/.test(jerr)) throw e; }
-    localStorage.setItem("lastSync", String(Date.now()));
+    localStorage.setItem("lastSync", String(Date.now())); gdSentSet(pay);
     gs.err = jerr && "A munkák fájljai még nem mentek át: " + jerr; if (!gs.again) bgDirty = false;
   } catch(e) {
     const m = String(e && e.message || e);
     gs.err = /need_consent/.test(m) ? "A Google újra engedélyt kér: nyisd meg a ☁ Szinkron menüt, és nyomd meg a Bejelentkezés gombot." + (WEB ? " Az addigi módosításaid megmaradnak ebben a böngészőben." : "") : m;
     if (/40[34]/.test(m)) { gs.folder = null; }
   } finally {
-    gs.busy = false; gdStatus();
+    gs.busy = false; gdStatus(); clVege(valt);
     if (gs.again) { gs.again = false; setTimeout(() => gdSync("again"), 1500); }
   }
 }
@@ -2886,6 +2977,11 @@ $("devNameOk").onclick = () => {
   close("dlgName"); gdStatus(); draw();
   toast(v ? "A készülék neve: " + v : "Készülék neve törölve.");
 };
+$("cloud").onclick = () => { clDlg(); open("dlgCloud"); };
+$("clNow").onclick = () => { if ($("clNow").dataset.be) { close("dlgCloud"); $("gdOn").click(); } else gdSync("force"); };
+$("clMore").onclick = () => { close("dlgCloud"); $("syncBtn").click(); };
+window.addEventListener("online", () => { clDraw(); gdSync("online"); }); window.addEventListener("offline", clDraw);
+cl.ig = 1; clStart(); clDraw();
 if (WEB && GD) webAuth.load().catch(() => {});
 $("webLogin").onclick = () => $("gdOn").click();
 /* Indításkor: ha nincs bejelentkezés (vagy a Google újra kéri), rákérdez; utána jöhet a készülék neve. */
@@ -2915,7 +3011,7 @@ $("gdForce").onclick = async () => {
   await gdForce();
   toast(gs.err ? "Hiba: " + gs.err : "Kész: ennek a készüléknek az adatai lettek a közösek.");
 };
-document.addEventListener("visibilitychange", () => { if (!document.hidden) { gdSync("resume"); gdUpdate(false); } });
+document.addEventListener("visibilitychange", () => { if (!document.hidden) { if (Date.now() - (+localStorage.getItem("lastSync") || 0) > 10*60*1000) cl.ig = 1; gdSync("resume"); gdUpdate(false); } });
 /* PC-n a háttérben lévő lap is szinkronizál, hogy az Excel magától töltődjön. */
 setInterval(() => { if (!document.hidden || WEB || bgDirty) gdSync("timer"); }, 60000);
 setTimeout(() => { gdStatus(); gdSync("start"); localStorage.removeItem("lastAutoUpd"); gdUpdate(false); }, 1500);
@@ -3740,7 +3836,7 @@ async function hkMake(){
       if (el === "z") korZarStop(p, z);
       const d = pair.get(hkKey(p)); if (d) p.dev = devOf(d); if (lap && p.dev) p.dev = {...p.dev, rend: ""};
       const old = [p.hkr, p.kt ? p.rend : ""].filter(x => x && x !== rend);
-      ["ml", "hk", "hkr", "rend"].forEach(k => delete p[k]); delete p.lap; delete p.lj; delete p.lt; if (p.dev && !d && xfOf(p) !== xf) delete p.dev; delete p.xf; if (xf) p.xf = xf; if (lap) { p.lap = lap; p.lt = lt; } if (lj) p.lj = lj; p.kt = "hk"; if (rend) p.rend = rend; setDone(p, false);
+      ["ml", "hk", "hkr", "rend"].forEach(k => delete p[k]); delete p.lap; delete p.lj; delete p.lt; delete p.mk; if (p.dev && !d && xfOf(p) !== xf) delete p.dev; delete p.xf; if (xf) p.xf = xf; if (lap) { p.lap = lap; p.lt = lt; } if (lj) p.lj = lj; p.kt = "hk"; if (rend) p.rend = rend; setDone(p, false);
       const q = take && p.dev && sep.stops.find(x => x.dev && x.dev.id === p.dev.id);
       if (q) { if (q.ml) p.ml = q.ml; p.dev = q.dev; old.push(...(q.ro || []), q.rend !== rend ? q.rend : ""); setDone(p, q.done); }
       const ro = [...new Set([...(p.ro || []), ...old.filter(Boolean)])].slice(-6); if (ro.length) p.ro = ro;
@@ -3882,6 +3978,74 @@ $("dvSave").onclick = () => {
   const s = szenzor(histIx().get(histKey)); if (v && s.st > v) $("dvStatus").textContent = `Azóta volt szenzorcsere (${huDate(s.st)}), ezért onnan számol.`;
 };
 $("actHist").onclick = () => { const p = actP; close("dlgAct"); openDev(devKey(p)); };
+
+/* ---------- Javítási összesítő ---------- */
+/* Melyik átemelőn mit kell javítani, és összesen mennyi alkatrész kell. Árat szándékosan nem ír. */
+const ALK = [["sz", "Szenzor", "db"], ["lb", "Légszállító berendezés (pumpa)", "db"], ["lv", "Légszállító vezeték", "hely"], ["tp", "Tápellátás", "hely"], ["ki", "Távadó kijelző", "db"], ["tc", "Távadó", "db"]];
+const javLapja = p => p.kt === "hk" && p.ml && hasFault(p.ml) ? p.ml : p.kt === "jav" && !p.ml && p.hk ? p.hk : null;
+const alkOf = m => ALK.filter(([k]) => (m.f && m.f[k]) || (k === "sz" && SC.test(m.el || "")) || (k === "tc" && TC.test(m.el || ""))).map(x => x[0]);
+function javOssz(rs){
+  const lista = rs.flatMap(r => r.stops.map(p => ({r, p, m: javLapja(p)})).filter(x => x.m)).map(({r, p, m}) => {
+    const t = [...faultsOf(m), ...String(m.el || "").split(/(?<=\.)\s+/).map(x => x.trim()).filter(Boolean)]; return {r, p, k: alkOf(m), szoveg: t.join(", ").replace(/\.,/g, ",").replace(/\.$/, "") || "nincs megnevezve a hiba"};
+  });
+  const ossz = ALK.map(([k, nev, me]) => { const l = lista.filter(x => x.k.includes(k)), t = new Map(); l.forEach(x => { const y = (x.p.dev && x.p.dev.tip) || "ismeretlen típus"; t.set(y, (t.get(y) || 0) + 1); }); return {nev, me, n: l.length, tip: [...t].sort((a, b) => b[1] - a[1])}; }).filter(x => x.n);
+  return {lista, ossz, hatra: rs.reduce((a, r) => a + r.stops.filter(p => p.kt === "hk" && needMl(p, r)).length, 0)};
+}
+const alkSor = o => `${o.nev}: ${o.n} ${o.me}` + (o.tip.length > 1 || o.tip[0][0] !== "ismeretlen típus" ? ` (${o.tip.map(([t, n]) => `${t}: ${n}`).join(", ")})` : "");
+function javSzoveg(rs){
+  const o = javOssz(rs), out = [];
+  rs.forEach(r => { const l = o.lista.filter(x => x.r === r); if (!l.length) return; const s = rendsOf(r).hk; out.push(`Javítandó átemelők: ${r.name}` + (s ? ` (feltárás megrendelésszáma: ${s})` : "")); l.forEach((x, i) => out.push(`${i + 1}. ${x.p.name}${x.p.dev ? " (" + x.p.dev.id + ")" : ""}: ${x.szoveg}`)); out.push(""); });
+  if (o.ossz.length) out.push("Összesen szükséges:", ...o.ossz.map(x => "- " + alkSor(x))); return out.join("\n").trim();
+}
+let joR = null;
+const joRs = () => $("joScope").value === "all" ? DB.routes : [joR];
+function openJo(r){ joR = r; const s = $("joScope"); s.options[0].textContent = r.name; s.value = javOssz([r]).lista.length || !javOssz(DB.routes).lista.length ? "r" : "all"; $("joStatus").textContent = ""; renderJo(); open("dlgJo"); }
+function renderJo(){
+  const rs = joRs(), o = javOssz(rs), a = $("joOssz"), b = $("joList"); a.innerHTML = b.innerHTML = ""; $("joBtns").style.display = o.lista.length ? "" : "none"; a.className = "mlinfo";
+  if (!o.lista.length) { a.append(jobEl("div", "", "Nincs javításra váró átemelő.")); }
+  else { a.append(jobEl("div", "hsb", `${o.lista.length} átemelőt kell javítani`)); o.ossz.forEach(x => a.append(jobEl("div", "", alkSor(x)))); }
+  if (o.hatra) a.append(jobEl("div", "hint", `${o.hatra} átemelőnek még nincs kitöltve a munkalapja, ezért a lista még bővülhet.`));
+  o.lista.forEach(x => { const d = jobEl("div", "jcard hot"); d.append(jobEl("div", "hsb", x.p.name), jobEl("div", "jl", x.szoveg)); const i = [rs.length > 1 && x.r.name, x.p.dev && x.p.dev.id, x.p.dev && x.p.dev.tip].filter(Boolean).join(" · "); if (i) d.append(jobEl("div", "jl", i)); b.append(d); });
+}
+$("joScope").onchange = renderJo;
+async function masol(t, st){
+  try { await navigator.clipboard.writeText(t); return st("Vágólapra másolva, beillesztheted az e-mailbe."); } catch(e) {}
+  const a = document.createElement("textarea"); a.value = t; a.style.cssText = "position:fixed;opacity:0"; document.body.append(a); a.select(); const ok = document.execCommand("copy"); a.remove(); st(ok ? "Vágólapra másolva, beillesztheted az e-mailbe." : "Nem sikerült a másolás.");
+}
+const level = (targy, t) => { const a = document.createElement("a"); a.href = "mailto:?subject=" + encodeURIComponent(targy) + "&body=" + encodeURIComponent(t.replace(/\n/g, "\r\n")); document.body.append(a); a.click(); a.remove(); };
+$("joCopy").onclick = () => masol(javSzoveg(joRs()), t => { $("joStatus").textContent = t; });
+$("joMail").onclick = () => level("Javítandó átemelők" + ($("joScope").value === "all" ? "" : ": " + joR.name), javSzoveg(joRs()));
+$("joBtn").onclick = () => openJo(S);
+$("rtJo").onclick = () => openJo(rtCtx);
+
+/* ---------- Esedékes karbantartások ---------- */
+/* Félévente van karbantartás. Egy hónappal előtte már szól, hogy legyen idő megkérni a megrendelőt. p.mk: mikor kérték meg (az útvonal egyik megállóján, így szinkronizálódik). */
+function esedekes(r){
+  let d = ""; r.stops.forEach(p => { if (p.kt && isSgn(p, r)) return; const o = histBy(p); if (o) o.e.forEach(x => { if (x.kt === "hk" && (x.ml.d || "") > d) d = x.ml.d; }); }); if (!d) return null;
+  const hat = addMon(d, KARB), t = today(), ker = r.stops.map(p => p.mk || "").sort().pop() || "", fut = r.stops.some(p => p.kt === "hk" && !p.ml && !isSgn(p, r)) && addMon(d, KARB - 2) > t;
+  return {r, d, hat, ker: ker > d ? ker : "", fut, lejart: hat <= t, kell: !fut && addMon(hat, -1) <= t, nap: Math.round((Date.parse(hat) - Date.parse(t)) / 864e5)};
+}
+const esedSzoveg = e => `Utolsó karbantartás: ${huDate(e.d)}` + (e.kell ? (e.lejart ? `, ${huDate(e.hat)} óta esedékes` : `, ${huDate(e.hat)} esedékes`) + (e.ker ? `, megrendelő kérve: ${huDate(e.ker)}` : "") : "");
+const esedLista = () => DB.routes.map(esedekes).filter(Boolean).sort((a, b) => a.hat.localeCompare(b.hat));
+const kerSzoveg = l => `Tisztelt Megrendelő!\n\nAz alábbi helyeken esedékes a féléves karbantartás (hibafeltárás, kalibrálás). Kérjük, szíveskedjenek megküldeni hozzá a megrendelést.\n\n` + l.map(e => `- ${e.r.name}: utolsó karbantartás ${huDate(e.d)}, esedékes: ${huDate(e.hat)}`).join("\n") + "\n\nKöszönettel:";
+const esedKell = () => esedLista().filter(e => e.kell && !e.ker), esedSig = l => l.map(e => e.r.id + e.d).sort().join();
+function esedBar(){
+  const l = esedKell(), b = $("esedNew"); b.style.display = l.length && localStorage.getItem("esedLat") !== esedSig(l) ? "inline-block" : "none";
+  b.textContent = l.length === 1 ? `📅 Megrendelőt kell kérni: ${l[0].r.name}` : `📅 ${l.length} útvonalhoz megrendelőt kell kérni`;
+}
+function renderEsed(){
+  const l = esedLista(), kell = esedKell(), box = $("esList"); box.innerHTML = ""; $("esBtns").style.display = kell.length ? "" : "none";
+  $("esInfo").textContent = !l.length ? "Még nincs kitöltött hibafeltárás, amiből számolni lehetne." : kell.length ? `${kell.length} útvonalhoz még meg kell kérni a megrendelőt. Félév a karbantartások között, a lejárat előtt egy hónappal kerül ide.` : "Most nincs olyan útvonal, amelyhez megrendelőt kellene kérni.";
+  l.forEach(e => {
+    const d = jobEl("div", "rrow" + (e.kell && !e.ker ? " un" : "")), n = jobEl("div", "nm", e.r.name); n.style.whiteSpace = "normal"; n.append(jobEl("small", e.kell && !e.ker ? "un" : "", esedSzoveg(e) + (e.kell ? "" : e.fut ? ", most folyik a kör" : `, a következő: ${huDate(e.hat)}`))); d.append(n);
+    if (e.kell) { const b = jobEl("button", "btn", e.ker ? "↺" : "✓ Kértem"); b.title = e.ker ? "Mégsem kértem" : ""; b.onclick = () => { undoable(e.ker ? "Kérés törölve" : "Megjelölve: megrendelő kérve", () => { e.r.stops.forEach(p => { delete p.mk; }); if (!e.ker) e.r.stops[0].mk = today(); save(); draw(); }); renderEsed(); }; d.append(b); }
+    box.append(d);
+  });
+}
+function openEsed(){ localStorage.setItem("esedLat", esedSig(esedKell())); $("esStatus").textContent = ""; renderEsed(); esedBar(); open("dlgEsed"); }
+$("esedNew").onclick = openEsed; $("esedBtn").onclick = openEsed;
+$("esCopy").onclick = () => masol(kerSzoveg(esedKell()), t => { $("esStatus").textContent = t; });
+$("esMail").onclick = () => level("Féléves karbantartás megrendelése", kerSzoveg(esedKell()));
 
 /* ---------- Térkép internet nélkül ---------- */
 /* Az OpenStreetMap saját csempéit tilos előre letölteni, az OpenFreeMap vektoros csempéit szabad: letöltésenként legfeljebb 3000 csempe és 50 MB, egyszerre 4 kérés, a felhasználó indítja.
