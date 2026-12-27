@@ -37,6 +37,42 @@ input:disabled{opacity:.5}
 .fab{position:relative;width:44px;height:44px;border-radius:50%;border:0;background:var(--bg);color:var(--tx);font-size:19px;box-shadow:var(--shadow)}
 .fab.on{background:var(--pri);color:#fff}
 .fab .cnt{position:absolute;top:-4px;right:-4px;background:var(--acc);color:#1b1300;border-radius:10px;font-size:11px;font-weight:700;min-width:18px;height:18px;line-height:18px;padding:0 4px}
+.fab .cnt.nw{background:#dc2626;color:#fff}
+@media(max-height:640px){#fabs{gap:6px}.fab{width:40px;height:40px}}
+#jobCnt{background:#7c3aed;color:#fff}#jobCnt.nw{background:#dc2626}
+#jobNew{display:none;border:0;background:#7c3aed;color:#fff;font-weight:700;font-size:14px;padding:11px 16px;border-radius:20px;margin-top:8px;box-shadow:var(--shadow);max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.pin.j,.badge.j{background:#7c3aed}
+#jobs{position:fixed;inset:0;z-index:2500;background:var(--bg);display:none;flex-direction:column}
+#jobs.open{display:flex}
+#jobHead{display:flex;align-items:center;gap:8px;padding:calc(env(safe-area-inset-top) + 8px) 10px 8px;box-shadow:var(--shadow);z-index:2}
+#jobHead b{flex:1;font-size:18px;min-width:0}
+#jobHead .btn{flex:none;padding:11px 14px}
+#jobBody{flex:1;min-height:0;display:flex;flex-direction:column}
+#jobMapWrap{position:relative;flex:0 0 38%}
+#jobMap{position:absolute;inset:0;z-index:0}
+#jobFitBtn{position:absolute;right:10px;top:10px;z-index:1}
+#jobSide{flex:1;min-height:0;display:flex;flex-direction:column}
+#jobList{flex:1;min-height:0;overflow-y:auto;padding:8px 10px calc(env(safe-area-inset-bottom) + 14px)}
+#jobWhoBar{flex:none;display:flex;gap:6px;overflow-x:auto;padding:8px 10px 0}
+#jobPickBar{display:none;align-items:center;gap:8px;background:#7c3aed;color:#fff;padding:10px 12px;font-weight:600;font-size:14px}
+#jobPickBar span{flex:1}#jobPickBar .btn{flex:none;padding:9px 14px}
+#jobs.pick #jobPickBar{display:flex}#jobs.pick #jobSide,#jobs.pick #jobAdd{display:none}#jobs.pick #jobMapWrap{flex:1}
+.jchip{flex:none;border:1px solid var(--bd);background:var(--card);color:var(--tx);border-radius:16px;padding:7px 12px;font-size:13px;font-weight:600;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.jchip.on{background:#7c3aed;border-color:#7c3aed;color:#fff}
+.jcard{background:var(--card);border-radius:16px;padding:12px;margin-bottom:10px;border-left:5px solid #7c3aed}
+.jcard.hot{border-left-color:#dc2626}.jcard.dn{border-left-color:#9aa5b1}.jcard.sel{outline:2px solid #7c3aed}
+.jh{display:flex;align-items:center;gap:8px;cursor:pointer}.jh b{flex:1;min-width:0;font-size:16px;overflow-wrap:anywhere}
+.jtag{flex:none;background:#dc2626;color:#fff;font-size:11px;font-weight:700;border-radius:8px;padding:3px 7px}.jtag.n{background:#7c3aed}
+.jl{font-size:13px;color:var(--mut);margin-top:4px;overflow-wrap:anywhere}
+.jd{font-size:14px;margin-top:6px;white-space:pre-wrap;overflow-wrap:anywhere}
+.jf,#jWhoChips{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}#jWhoChips{margin:0 0 12px}
+.jb{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}.jb .btn{flex:1 1 30%;padding:10px 6px;font-size:14px;background:var(--bg);white-space:nowrap}
+.jb .btn.pri{background:linear-gradient(135deg,var(--pri),var(--pri2))}.jb .btn.danger{background:#dc2626}
+.btn.jdn{width:100%;margin-bottom:10px;padding:10px;font-size:14px}
+#jLoc{font-size:13px;color:var(--mut);margin:-2px 0 12px 2px}#jLoc.ok{color:#15803d;font-weight:600}
+#jpList{height:52vh;overflow:auto;margin-bottom:8px}#jpList .rrow,#jFiles .nm{cursor:pointer}
+#jStatus{color:#dc2626;font-size:14px;font-weight:600}
+@media(min-width:700px){#jobBody{flex-direction:row-reverse}#jobMapWrap{flex:1}#jobSide{flex:0 0 min(400px,48%)}}
 #sheet{position:absolute;left:0;right:0;bottom:0;z-index:1000;background:var(--bg);border-radius:22px 22px 0 0;box-shadow:var(--shadow);padding:2px 12px calc(env(safe-area-inset-bottom) + 10px);display:flex;flex-direction:column;max-height:72vh}
 #sheet.s0 #more,#sheet.s0 #list{display:none}
 #sheet.s1 #list{display:none}
@@ -165,6 +201,7 @@ body.web .noweb{display:none}
   <button class="chip" id="mOff">Ki</button>
  </div>
  <button id="webLogin">🔑 Bejelentkezés a szinkronhoz</button>
+ <button id="jobNew"></button>
  <div id="banner"></div>
 </div>
 <div id="fabs">
@@ -173,6 +210,7 @@ body.web .noweb{display:none}
  <button class="fab" id="addBtn" title="Hely hozzáadása">＋</button>
  <button class="fab" id="bookBtn" title="Címjegyzék">📒</button>
  <button class="fab" id="notesBtn" title="Jegyzetek">📝<span class="cnt" id="noteCnt" style="display:none">0</span></button>
+ <button class="fab" id="jobsBtn" title="Munkák">🧰<span class="cnt" id="jobCnt" style="display:none">0</span></button>
  <button class="fab" id="gps" title="Saját pozíció">⌖</button>
  <button class="fab" id="fit" title="Térkép igazítása">⤢</button>
 </div>
@@ -212,12 +250,67 @@ body.web .noweb{display:none}
    <button id="updBtn" class="noweb">⟳ Frissítés keresése</button>
    <div class="msec">Veszélyes</div>
    <button id="clear" class="dz">🗑 Az útvonal összes pontjának törlése…</button>
-   <div id="ver">Verzió: v28 (javítás után csak akkor kell mérni, ha szükséges)</div>
+   <div id="ver">Verzió: v29 (új Munkák menüpont)</div>
   </div>
  </div>
  <button class="btn" id="rendBar" style="flex:none;width:100%;margin-bottom:6px;padding:6px 10px;min-height:0;font-size:13px;font-weight:500;display:none"></button>
  <div id="list"></div>
 </div>
+
+<div id="jobs">
+ <div id="jobHead"><button class="btn" id="jobBack">← Vissza</button><b>🧰 Munkák</b><button class="btn pri" id="jobAdd">＋ Új munka</button></div>
+ <div id="jobPickBar"><span>Koppints a térképen a munka helyére.</span><button class="btn" id="jobPickNo">Mégse</button></div>
+ <div id="jobBody">
+  <div id="jobMapWrap"><div id="jobMap"></div><button class="fab" id="jobFitBtn" title="Minden munka látszódjon">⤢</button></div>
+  <div id="jobSide"><div id="jobWhoBar"></div><div id="jobList"></div></div>
+ </div>
+</div>
+
+<div class="dlg" id="dlgJob"><div class="box">
+ <h3 id="jobTitle"></h3>
+ <label for="jName">Mi a munka?</label>
+ <input id="jName" autocomplete="off" placeholder="Pl. Szivattyú csere">
+ <label for="jWhere">Hol van? Koordináta, cím vagy Google Maps link</label>
+ <input id="jWhere" autocomplete="off" placeholder="46.633, 18.285">
+ <div class="btns wrap" style="margin-top:0">
+  <button class="btn" id="jPlace" style="flex-basis:100%">📒 Választás a meglévő helyek közül</button>
+  <button class="btn" id="jHere">⌖ Itt állok</button>
+  <button class="btn" id="jMap">📍 Térképen</button>
+ </div>
+ <div id="jLoc"></div>
+ <label for="jWho">Kié a munka?</label>
+ <input id="jWho" autocomplete="off" placeholder="Név (üresen közös)">
+ <div id="jWhoChips"></div>
+ <label for="jDesc">Leírás, teendők</label>
+ <textarea id="jDesc"></textarea>
+ <div class="ml2">
+  <div><label for="jDue">Határidő</label><input id="jDue" type="date"></div>
+  <label class="cbrow" style="margin-bottom:10px;padding:12px 10px"><input type="checkbox" id="jUrg"> Sürgős</label>
+  <div><label for="jCont">Kapcsolattartó</label><input id="jCont" autocomplete="off"></div>
+  <div><label for="jTel">Telefonszám</label><input id="jTel" type="tel" autocomplete="off"></div>
+ </div>
+ <label for="jRend">Megrendelés száma</label>
+ <input id="jRend" autocomplete="off">
+ <label>PDF, fénykép, egyéb fájl</label>
+ <div id="jFiles"></div>
+ <div class="btns"><button class="btn" id="jShoot" data-phone>📷 Fénykép</button><button class="btn" id="jAttach">📎 Fájl csatolása</button></div>
+ <input type="file" id="jFileIn" multiple style="display:none">
+ <div id="jStatus"></div>
+ <div class="btns wrap"><button class="btn pri" id="jSave">Mentés</button><button class="btn" data-close>Mégse</button><button class="btn danger" id="jDel">🗑 Törlés</button></div>
+</div></div>
+<div class="dlg" id="dlgJobPlace"><div class="box">
+ <h3>Meglévő helyek</h3>
+ <input id="jpQ" placeholder="Keresés név vagy útvonal szerint…" autocomplete="off">
+ <div id="jpList"></div>
+ <div class="btns"><button class="btn" data-close>Mégse</button></div>
+</div></div>
+<div class="dlg" id="dlgJobDone"><div class="box">
+ <h3>Kész a munka?</h3>
+ <div id="jdTitle" style="font-weight:600;margin-bottom:10px"></div>
+ <label for="jdNote">Megjegyzés (nem kötelező)</label>
+ <textarea id="jdNote"></textarea>
+ <div class="btns"><button class="btn pri" id="jdOk">✓ Kész</button><button class="btn" data-close>Mégse</button></div>
+</div></div>
 
 <div class="dlg" id="dlgAct"><div class="box">
  <h3 id="actTitle"></h3>
@@ -532,6 +625,8 @@ function loadDB(){
   }
   if (!Array.isArray(d.book)) d.book = [];
   if (!d.del) d.del = {routes:{}, book:{}};
+  if (!Array.isArray(d.jobs)) d.jobs = [];
+  if (!d.jdel) d.jdel = {};
   d.routes.forEach(r => {
     if (r.startGps === undefined) r.startGps = true;
     if (r.activeId === undefined) r.activeId = null;
@@ -554,6 +649,7 @@ function rebuildHash(){
   HASH.clear(); SKEYS.clear();
   DB.routes.forEach(r => { HASH.set("r"+r.id, rhash(r)); SKEYS.set(r.id, new Set(r.stops.map(p => String(p.id)))); r.stops.forEach(p => HASH.set("s"+r.id+":"+p.id, shash(p))); });
   DB.book.forEach(b => HASH.set("b"+b.id, bhash(b)));
+  DB.jobs.forEach(b => HASH.set("j"+b.id, bhash(b)));
 }
 function stampAll(){
   const now = Date.now();
@@ -569,6 +665,7 @@ function stampAll(){
     prev.forEach(sid => { if (!cur.has(sid)) { r.sdel[sid] = now; HASH.delete("s"+r.id+":"+sid); } });
     SKEYS.set(r.id, cur);
   });
+  DB.jobs.forEach(b => { const h = bhash(b), k = "j"+b.id; if (HASH.get(k) !== h) { if (HASH.has(k) || !b.u) b.u = now; HASH.set(k, h); } });
   DB.book.forEach(b => { const h = bhash(b), k = "b"+b.id; if (HASH.get(k) !== h) { if (HASH.has(k) || !b.u) b.u = now; HASH.set(k, h); } });
 }
 rebuildHash();
@@ -637,6 +734,10 @@ function undoLast(){
   DB.routes.forEach(r => { if (!old.routes.some(x => x.id === r.id)) old.del.routes[r.id] = now; });
   old.book.forEach(b => { const c = cb.get(b.id); if (!c || bhash(c) !== bhash(b)) b.u = now; delete old.del.book[b.id]; });
   DB.book.forEach(b => { if (!old.book.some(x => x.id === b.id)) old.del.book[b.id] = now; });
+  if (!old.jobs) { old.jobs = DB.jobs; old.jdel = DB.jdel; }
+  const cj = new Map(DB.jobs.map(j => [j.id, j]));
+  old.jobs.forEach(j => { const c = cj.get(j.id); if (!c || bhash(c) !== bhash(j)) j.u = now; delete old.jdel[j.id]; });
+  DB.jobs.forEach(j => { if (!old.jobs.some(x => x.id === j.id)) old.jdel[j.id] = now; });
   DB = old;
   S = DB.routes.find(r => r.id === S.id) || DB.routes.find(r => r.id === DB.cur) || DB.routes[0];
   save(); draw();
@@ -655,6 +756,9 @@ async function backupNow(label){
 }
 function normDB(d){
   if (!Array.isArray(d.book)) d.book = [];
+  /* Régebbi mentésben vagy régebbi verziójú készülék adataiban nincsenek munkák: a meglévők maradnak. */
+  if (!Array.isArray(d.jobs)) { d.jobs = DB.jobs; d.jdel = DB.jdel; }
+  if (!d.jdel) d.jdel = {};
   if (!d.del) d.del = {routes:{}, book:{}};
   if (!d.del.routes) d.del.routes = {};
   if (!d.del.book) d.del.book = {};
@@ -741,7 +845,7 @@ function askDevName(){ $("devNameIn").value = devName(); open("dlgName"); setTim
 async function gcPhotos(){
   try {
     const keys = await idbTx("readonly", s => s.getAllKeys()) || [];
-    const refs = allPhotoRefs();
+    const refs = allPhotoRefs(); for (const id of jobRefs().keys()) refs.add(id);
     for (const k of keys) if (!refs.has(k) && !isBak(k)) await photoDel(k);
   } catch(e) {}
 }
@@ -804,7 +908,7 @@ async function renderStrip(box, p, small, onTap){
   }
 }
 let phCtx = null;
-function showPhoto(p, id, d){ phCtx = {p, id}; $("phImg").src = d; open("dlgPhoto"); }
+function showPhoto(p, id, d){ phCtx = {p, id}; $("phDel").style.display = ""; $("phImg").src = d; open("dlgPhoto"); }
 $("phDel").onclick = async () => {
   const {p, id} = phCtx; if (!confirm("Törlöd ezt a képet?")) return;
   p.photos = (p.photos || []).filter(x => x !== id);
@@ -1180,7 +1284,7 @@ function draw(){
   if (!S.start && !S.stops.length && !S.end) $("list").innerHTML = '<div class="empty">Keress címet, kapcsold be a 📍 gombbal a térképes hozzáadást, vagy használd a ＋ és 📒 gombot.<br>A start a jelenlegi pozíciód. A végpontot a ⚐ gombbal jelölheted ki a megállók közül.</div>';
   const n = S.stops.length;
   $("curname").textContent = cur ? `▶ ${cur.name}${unack(cur) ? " 📝" : ""}` : (n ? "Minden megálló kész ✓" : "Nincs megálló");
-  updateSub(); updateNoteBadge(); optLabel(); drawLine(); frissitErtesites();
+  updateSub(); updateNoteBadge(); optLabel(); drawLine(); frissitErtesites(); jobsDraw();
   if (typeof xlSoon === "function" && korKesz) xlSoon();
 }
 
@@ -1657,7 +1761,7 @@ async function frissitErtesites(){
 const open = id => $(id).classList.add("open");
 const close = id => $(id).classList.remove("open");
 document.querySelectorAll("[data-close]").forEach(b => b.onclick = () => b.closest(".dlg").classList.remove("open"));
-document.querySelectorAll(".dlg").forEach(d => d.addEventListener("click", e => { if (e.target === d) d.classList.remove("open"); }));
+document.querySelectorAll(".dlg").forEach(d => d.addEventListener("click", e => { if (e.target === d && d.id !== "dlgJob") d.classList.remove("open"); }));
 
 function renderRoutes(){
   const box = $("routeList"); box.innerHTML = "";
@@ -2158,7 +2262,8 @@ $("expKml").onclick = () => {
 async function buildSync(){
   const photos = {};
   for (const id of allPhotoRefs()) { const d = await photoGet(id); if (d) photos[id] = d; }
-  return {app:"utvonal", v:2, t:Date.now(), routes:DB.routes, book:DB.book, del:DB.del, photos};
+  for (const id of jobRefs().keys()) { const d = await photoGet(id); if (d) photos[id] = d; }
+  return {app:"utvonal", v:2, t:Date.now(), routes:DB.routes, book:DB.book, del:DB.del, jobs:DB.jobs, jdel:DB.jdel, photos};
 }
 const maxU = r => Math.max(r.u || 0, ...r.stops.map(p => p.u || 0));
 function mergeRoute(L, R){
@@ -2207,13 +2312,288 @@ async function mergeSync(inc){
     else if ((b.u || 0) > (DB.book[idx].u || 0)) { DB.book[idx] = b; bUpdated++; }
   }
   DB.book = DB.book.filter(b => { const dts = DB.del.book[b.id]; if (dts && dts >= (b.u || 0)) { bRemoved++; return false; } return true; });
+  let jN = 0;
+  maxMap(DB.jdel, inc.jdel);
+  for (const j of (inc.jobs || [])) {
+    if ((DB.jdel[j.id] || 0) >= (j.u || 0)) continue;
+    const idx = DB.jobs.findIndex(x => x.id === j.id);
+    if (idx < 0) { DB.jobs.push(JSON.parse(JSON.stringify(j))); jN++; }
+    else if ((j.u || 0) > (DB.jobs[idx].u || 0)) { DB.jobs[idx] = JSON.parse(JSON.stringify(j)); jN++; }
+  }
+  DB.jobs = DB.jobs.filter(j => { if ((DB.jdel[j.id] || 0) >= (j.u || 0)) { jN++; return false; } return true; });
   for (const [id, data] of Object.entries(inc.photos || {})) { if (!(await photoGet(id))) { await photoPut(id, data); pAdded++; } }
   if (!DB.routes.length) DB.routes.push(newRoute("Útvonal 1"));
   S = DB.routes.find(r => r.id === S.id) || DB.routes[0];
   rebuildHash();
   DB.cur = S.id;
   try { localStorage.setItem("utv2", JSON.stringify(DB)); } catch(e) {}
-  return {added, updated, removed, bAdded, bUpdated, bRemoved, pAdded, total: added + updated + removed + bAdded + bUpdated + bRemoved + pAdded};
+  return {added, updated, removed, bAdded, bUpdated, bRemoved, pAdded, jN, total: jN + added + updated + removed + bAdded + bUpdated + bRemoved + pAdded};
+}
+
+/* ---------- Munkák: a karbantartási köröktől független, egyedi munkák ---------- */
+/* Mezők: name, lat, lon, place, desc, due (ÉÉÉÉ-HH-NN), urg, who (üres = közös), cont, tel, rend, files [{id,n,t,s}], by, at, done, doneAt, doneBy, doneNote.
+   A csatolt fájlok a képtárban (IndexedDB) és a Drive „munkak” mappájában vannak; a törlések külön (DB.jdel), hogy a régebbi verziójú készülékekkel is jól szinkronizáljon. */
+const JOB_MAX = 20e6;
+const jobLate = j => !j.done && !!j.due && j.due < today();
+const jobHot = j => !j.done && (!!j.urg || jobLate(j));
+const jobFind = id => DB.jobs.find(j => j.id === id);
+const jobSort = (a, b) => (jobHot(b) - jobHot(a)) || (a.due || "9999").localeCompare(b.due || "9999") || (a.at || 0) - (b.at || 0);
+const jobSize = n => n < 1e6 ? Math.max(1, Math.round(n / 1e3)) + " kB" : (n / 1e6).toFixed(1).replace(".", ",") + " MB";
+const jobView = () => $("jobs").classList.contains("open");
+let jobMap = null, jobLayer = null, jobMarks = new Map(), jobPick = false, jobShowDone = false, jobSel = null, jobFresh = new Set();
+let jobWho = localStorage.getItem("jobWho") || "";
+const jobLs = k => { try { const a = JSON.parse(localStorage.getItem(k) || "[]"); return Array.isArray(a) ? a : []; } catch(e) { return []; } };
+const jobSeen = new Set(jobLs("jobSeen"));
+function jobMarkSeen(){
+  DB.jobs.forEach(j => { if (!jobSeen.has(j.id)) { jobSeen.add(j.id); if (!j.done) jobFresh.add(j.id); } });
+  const ids = new Set(DB.jobs.map(j => j.id));
+  localStorage.setItem("jobSeen", JSON.stringify([...jobSeen].filter(id => ids.has(id))));
+}
+const jobNames = () => [...new Set([...DB.jobs.map(j => j.who), ...jobLs("jobNames")].filter(Boolean))].sort((a, b) => a.localeCompare(b, "hu"));
+/* Számláló a térkép gombján és értesítő sáv, ha másik készülékről új munka jött. */
+function jobsDraw(){
+  if (jobView()) { jobMarkSeen(); renderJobs(); }
+  const op = DB.jobs.filter(j => !j.done), nw = op.filter(j => !jobSeen.has(j.id));
+  $("jobCnt").textContent = op.length; $("jobCnt").style.display = op.length ? "" : "none";
+  $("jobCnt").classList.toggle("nw", nw.length > 0);
+  $("jobNew").style.display = nw.length ? "inline-block" : "none";
+  $("jobNew").textContent = nw.length === 1 ? `🧰 Új munka: ${nw[0].name} (megnézem)` : `🧰 ${nw.length} új munka (megnézem)`;
+}
+function openJobs(){
+  $("jobs").classList.add("open"); jobFresh = new Set(); jobSel = null;
+  if (!jobMap) {
+    jobMap = L.map("jobMap", {zoomControl: false}).setView(map.getCenter(), 9);
+    if (!NATIVE) L.control.zoom({position: "bottomright"}).addTo(jobMap);
+    L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png", {maxZoom: 19, attribution: "© OpenStreetMap"}).addTo(jobMap);
+    jobLayer = L.layerGroup().addTo(jobMap);
+    jobMap.on("click", e => { if (jobPick) jobPicked({lat: +e.latlng.lat.toFixed(6), lon: +e.latlng.lng.toFixed(6)}); });
+  }
+  jobMap.invalidateSize(); jobsDraw(); jobFit();
+}
+function closeJobs(){ if (jobPick) return jobPicked(null); $("jobs").classList.remove("open"); jobsDraw(); }
+const jobShown = j => !jobWho || (jobWho === "-" ? !j.who : j.who === jobWho);
+function jobFit(){
+  const l = DB.jobs.filter(j => !j.done && jobShown(j)); if (!l.length) return;
+  jobMap.fitBounds(L.latLngBounds(l.map(j => [j.lat, j.lon])), {padding: [40, 40], maxZoom: 14});
+}
+const jobEl = (tag, cls, txt) => { const e = document.createElement(tag); if (cls) e.className = cls; if (txt != null) e.textContent = txt; return e; };
+function jobChips(box, list, cur, fn){ box.innerHTML = ""; list.forEach(([v, t]) => { const b = jobEl("button", "jchip" + (v === cur ? " on" : ""), t); b.type = "button"; b.onclick = () => fn(v); box.append(b); }); }
+function renderJobs(){
+  const box = $("jobList"), top = box.scrollTop, all = DB.jobs.filter(j => !j.done);
+  const names = jobNames().filter(n => DB.jobs.some(j => j.who === n));
+  if (jobWho && jobWho !== "-" && !names.includes(jobWho)) jobWho = "";
+  $("jobWhoBar").style.display = names.length ? "" : "none";
+  const cnt = f => all.filter(f).length;
+  jobChips($("jobWhoBar"), [["", `Mind (${all.length})`], ...names.map(n => [n, `👤 ${n} (${cnt(j => j.who === n)})`]), ["-", `Közös (${cnt(j => !j.who)})`]], jobWho, v => { jobWho = v; localStorage.setItem("jobWho", v); renderJobs(); jobFit(); });
+  jobLayer.clearLayers(); jobMarks.clear(); box.innerHTML = "";
+  const l = all.filter(jobShown).sort(jobSort), dn = DB.jobs.filter(j => j.done && jobShown(j)).sort((a, b) => (b.doneAt || 0) - (a.doneAt || 0));
+  if (!l.length) box.append(jobEl("div", "empty", all.length ? "Ebben a szűrésben nincs nyitott munka." : "Nincs nyitott munka. Újat a ＋ Új munka gombbal vehetsz fel."));
+  l.forEach((j, i) => {
+    const mk = L.marker([j.lat, j.lon], {icon: pin(i + 1, jobHot(j) ? "f" : "j")}).addTo(jobLayer);
+    mk.on("click", () => { if (!jobPick) jobFocus(j.id, false); }); jobMarks.set(j.id, mk);
+    box.append(jobCard(j, i + 1));
+  });
+  if (dn.length) {
+    const b = jobEl("button", "btn jdn", `${jobShowDone ? "▴" : "▾"} Kész munkák (${dn.length})`); b.onclick = () => { jobShowDone = !jobShowDone; renderJobs(); }; box.append(b);
+    if (jobShowDone) {
+      dn.forEach(j => box.append(jobCard(j)));
+      const d = jobEl("button", "btn jdn", "🗑 Kész munkák törlése mind");
+      d.onclick = async () => {
+        const ids = dn.map(j => j.id);
+        if (await ask("Kész munkák törlése", `${ids.length} kész munka törlődik a csatolt fájljaival együtt, a többi készülékről is.`, [["🗑 Törlés", 1, "danger"], ["Mégse", 0]])) jobDel(ids);
+      };
+      box.append(d);
+    }
+  }
+  box.scrollTop = top;
+}
+function jobCard(j, no){
+  const c = jobEl("div", "jcard" + (j.done ? " dn" : jobHot(j) ? " hot" : "") + (j.id === jobSel ? " sel" : "")); c.dataset.id = j.id;
+  const h = jobEl("div", "jh"); if (no) h.append(jobEl("span", "badge" + (jobHot(j) ? " f" : " j"), no));
+  h.append(jobEl("b", "", (j.done ? "✓ " : "") + j.name));
+  if (!j.done && jobFresh.has(j.id)) h.append(jobEl("span", "jtag n", "ÚJ"));
+  if (!j.done && j.urg) h.append(jobEl("span", "jtag", "SÜRGŐS"));
+  if (jobLate(j)) h.append(jobEl("span", "jtag", "LEJÁRT"));
+  if (!j.done) h.onclick = () => jobFocus(j.id, true);
+  c.append(h);
+  const line = t => t && c.append(jobEl("div", "jl", t));
+  line("📍 " + (j.place || `${j.lat}, ${j.lon}`));
+  line([j.who ? "👤 " + j.who : "👥 Közös", j.due && "📅 " + huDate(j.due), j.rend && "📄 " + j.rend].filter(Boolean).join("  ·  "));
+  line((j.cont || j.tel) && "☎ " + [j.cont, j.tel].filter(Boolean).join(", "));
+  if (j.desc) c.append(jobEl("div", "jd", j.desc));
+  if (j.done) { line(doneInfo(j)); if (j.doneNote) c.append(jobEl("div", "jd", j.doneNote)); }
+  if ((j.files || []).length) { const f = jobEl("div", "jf"); j.files.forEach(x => { const b = jobEl("button", "jchip", (/^image\//.test(x.t) ? "🖼 " : "📎 ") + x.n); b.onclick = () => jobOpenFile(x); f.append(b); }); c.append(f); }
+  const bs = jobEl("div", "jb"), btn = (t, fn, cls) => { const b = jobEl("button", "btn" + (cls ? " " + cls : ""), t); b.onclick = fn; bs.append(b); };
+  if (j.done) {
+    btn("↺ Mégsem kész", () => { const x = jobFind(j.id); if (x) undoable("Újra nyitott: " + x.name, () => { setDone(x, false); delete x.doneNote; save(); jobsDraw(); }); });
+    btn("🗑 Törlés", () => jobDel([j.id]), "danger");
+  } else {
+    btn("➤ Navigálás", () => navigal(j), "pri");
+    if (j.tel) btn("📞 Hívás", () => { location.href = "tel:" + j.tel.replace(/[^\d+*#]/g, ""); });
+    btn("✓ Kész", () => { jobDoneId = j.id; $("jdTitle").textContent = j.name; $("jdNote").value = ""; open("dlgJobDone"); });
+    btn("✎ Szerkesztés", () => openJob(j));
+    btn("＋ Útvonalhoz", () => undoable(`Megállóként hozzáadva ehhez: ${S.name}`, () => { S.stops.push({lat: j.lat, lon: j.lon, id: uid(), name: j.name, note: [j.desc, [j.cont, j.tel].filter(Boolean).join(", ")].filter(Boolean).join("\n"), desc: "", photos: [], noteAck: false, done: false}); save(); draw(); }));
+  }
+  c.append(bs); return c;
+}
+function jobFocus(id, pan){
+  jobSel = id; renderJobs(); const j = jobFind(id); if (!j) return;
+  if (pan) jobMap.setView([j.lat, j.lon], Math.max(jobMap.getZoom(), 14));
+  else { const c = $("jobList").querySelector(".jcard.sel"); if (c) c.scrollIntoView({block: "start", behavior: "smooth"}); }
+}
+function jobDel(ids){
+  undoable(ids.length === 1 ? "Törölve: " + ((jobFind(ids[0]) || {}).name || "munka") : `${ids.length} munka törölve`, () => {
+    const now = Date.now(); ids.forEach(id => { DB.jdel[id] = now; }); DB.jobs = DB.jobs.filter(j => !ids.includes(j.id)); save(); jobsDraw();
+  });
+}
+let jobDoneId = null;
+$("jdOk").onclick = () => {
+  const j = jobFind(jobDoneId); close("dlgJobDone"); if (!j) return;
+  undoable("Kész: " + j.name, () => { setDone(j, true); const n = $("jdNote").value.trim(); if (n) j.doneNote = n; save(); jobsDraw(); });
+};
+
+/* Csatolt fájl megnyitása: kép az appban, a többi a készülék saját programjával (PC-n új lapon vagy letöltve). */
+const jobMime = f => f.t || ({pdf: "application/pdf", doc: "application/msword", docx: "application/vnd.openxmlformats-officedocument.wordprocessingml.document", xls: "application/vnd.ms-excel", xlsx: "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet", txt: "text/plain"})[(f.n.split(".").pop() || "").toLowerCase()] || "application/octet-stream";
+async function jobOpenFile(f){
+  try {
+    const d = f.data || await photoGet(f.id);
+    if (!d) { toast("Ez a fájl még nem érkezett meg erre a készülékre. Szinkron után próbáld újra."); gdSync("files"); return; }
+    if (/^image\/(jpeg|png|gif|webp)$/.test(jobMime(f))) { phCtx = null; $("phDel").style.display = "none"; $("phImg").src = d; open("dlgPhoto"); return; }
+    if (NATIVE) {
+      const FS = getPlug("Filesystem"), path = "munka/" + f.id + "/" + f.n.normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/[^\w.\-]+/g, "_");
+      await FS.writeFile({path, data: d.slice(d.indexOf(",") + 1), directory: "CACHE", recursive: true});
+      try { await OV().openFile({path, mime: jobMime(f)}); }
+      catch(e) { const u = await FS.getUri({path, directory: "CACHE"}); await getPlug("Share").share({title: f.n, dialogTitle: "Megnyitás", url: u.uri}); }
+      return;
+    }
+    const u = URL.createObjectURL(new Blob([await (await fetch(d)).blob()], {type: jobMime(f)}));
+    if (!(jobMime(f) === "application/pdf" && window.open(u, "_blank"))) { const a = document.createElement("a"); a.href = u; a.download = f.n; document.body.append(a); a.click(); a.remove(); }
+    setTimeout(() => URL.revokeObjectURL(u), 10 * 60000);
+  } catch(e) { const m = String(e && e.message || e); if (!/cancel/i.test(m)) toast("Nem sikerült megnyitni: " + m); }
+}
+
+/* Új munka / szerkesztés. A fájlok mentésig csak a memóriában vannak. */
+let jd = null;
+function openJob(j){
+  jd = {id: j ? j.id : null, loc: j ? {lat: j.lat, lon: j.lon} : null, place: j ? j.place || "" : "", txt: "", files: j ? (j.files || []).map(f => ({...f})) : []};
+  $("jobTitle").textContent = j ? "Munka szerkesztése" : "Új munka";
+  const v = j || {};
+  $("jName").value = v.name || ""; $("jDesc").value = v.desc || ""; $("jDue").value = v.due || ""; $("jUrg").checked = !!v.urg; $("jWho").value = v.who || "";
+  $("jCont").value = v.cont || ""; $("jTel").value = v.tel || ""; $("jRend").value = v.rend || ""; $("jStatus").textContent = "";
+  $("jDel").style.display = j ? "" : "none";
+  jd.txt = j ? j.place || `${j.lat}, ${j.lon}` : ""; $("jWhere").value = jd.txt;
+  jobLoc(); jobFiles(); jobWhoChips(); open("dlgJob"); $("dlgJob").querySelector(".box").scrollTop = 0;
+}
+function jobWhoChips(){ jobChips($("jWhoChips"), [["", "👥 Közös"], ...jobNames().map(n => [n, n])], $("jWho").value.trim(), v => { $("jWho").value = v; jobWhoChips(); }); }
+$("jWho").oninput = jobWhoChips;
+function jobLoc(msg){ $("jLoc").textContent = msg || (jd.loc ? `✓ Hely megvan: ${jd.loc.lat}, ${jd.loc.lon}` : "Még nincs hely megadva."); $("jLoc").classList.toggle("ok", !msg && !!jd.loc); }
+function jobSetLoc(p, name){ jd.loc = {lat: +(+p.lat).toFixed(6), lon: +(+p.lon).toFixed(6)}; jd.place = name || ""; jd.txt = name || `${jd.loc.lat}, ${jd.loc.lon}`; $("jWhere").value = jd.txt; $("jStatus").textContent = ""; jobLoc(); }
+/* A beírt szöveg helye. Magyar tizedesvesszős koordinátát is elfogad: 46,633 17,285 */
+async function jobResolve(){
+  const t = $("jWhere").value.trim();
+  if (t === jd.txt && jd.loc) return true;
+  if (!t) { jd.loc = null; jobLoc(); return false; }
+  jobLoc("Hely keresése…"); const me = jd;
+  try {
+    const m = t.match(/^(-?\d{1,3}),(\d+)[\s;,]+(-?\d{1,3}),(\d+)$/), p = await resolveText(m ? `${m[1]}.${m[2]}, ${m[3]}.${m[4]}` : t);
+    if (jd !== me) return false;
+    if (p && p.error === "short") { jd.loc = null; jobLoc("A rövid Google-link nem oldható fel. Másold be a koordinátát vagy a teljes linket."); return false; }
+    if (!p) { jd.loc = null; jobLoc("Nem találom ezt a helyet."); return false; }
+    jobSetLoc(p, p.name || ""); return true;
+  } catch(e) { if (jd === me) { jd.loc = null; jobLoc("Nincs internet, a cím most nem kereshető. Koordinátával vagy meglévő hellyel menni fog."); } return false; }
+}
+$("jWhere").onchange = () => { if (jd) jobResolve(); };
+$("jWhere").onkeydown = e => { if (e.key === "Enter") jobResolve(); };
+$("jHere").onclick = async () => {
+  const me = jd; jobLoc("Helymeghatározás…"); const p = await getPos(true); if (jd !== me) return;
+  if (!p) return jobLoc("Nem sikerült a helymeghatározás. Engedélyezd a helyhozzáférést.");
+  jobSetLoc(p, ""); const n = await revGeo(p); if (n && jd === me && !jd.place && $("jWhere").value === jd.txt) jobSetLoc(p, n);
+};
+$("jMap").onclick = () => { jobPick = true; $("jobs").classList.add("pick"); close("dlgJob"); jobMap.invalidateSize(); if (jd.loc) jobMap.setView([jd.loc.lat, jd.loc.lon], 15); };
+function jobPicked(p){ jobPick = false; $("jobs").classList.remove("pick"); jobMap.invalidateSize(); if (p) jobSetLoc(p, ""); open("dlgJob"); }
+$("jobPickNo").onclick = () => jobPicked(null);
+/* Meglévő hely választása: minden útvonal megállói és a címjegyzék. */
+function jobPlaces(){
+  const m = new Map(), add = (p, src) => { if (p.lat == null || p.lon == null) return; const k = sKey(p); if (!m.has(k)) m.set(k, {p, src: []}); const s = m.get(k).src; if (!s.includes(src)) s.push(src); };
+  DB.routes.forEach(r => r.stops.forEach(p => add(p, r.name))); DB.book.forEach(b => add(b, "Címjegyzék"));
+  return [...m.values()].sort((a, b) => a.p.name.localeCompare(b.p.name, "hu", {numeric: true}));
+}
+function renderJobPlaces(){
+  const box = $("jpList"), tk = norm($("jpQ").value).split(/\s+/).filter(Boolean); box.innerHTML = "";
+  const l = jobPlaces().filter(x => { const t = norm(x.p.name + " " + x.src.join(" ")); return tk.every(k => t.includes(k)); });
+  /* Elöl, aminek a nevében van benne a keresett szöveg, utána, aminek csak az útvonala egyezik. */
+  if (tk.length) { const nm = x => { const t = norm(x.p.name); return tk.every(k => t.includes(k)) ? 0 : 1; }; l.sort((a, b) => nm(a) - nm(b)); }
+  if (!l.length) box.append(jobEl("div", "empty", "Nincs találat."));
+  l.slice(0, 80).forEach(({p, src}) => { const d = jobEl("div", "rrow"), n = jobEl("div", "nm", p.name); n.append(jobEl("small", "", src.join(", ") + (p.apx ? " · közelítő hely!" : ""))); d.append(n); d.onclick = () => { close("dlgJobPlace"); jobSetLoc(p, p.name); }; box.append(d); });
+  if (l.length > 80) box.append(jobEl("div", "empty", `Még ${l.length - 80} hely van. Írj be többet a névből.`));
+}
+$("jPlace").onclick = () => { $("jpQ").value = ""; renderJobPlaces(); open("dlgJobPlace"); };
+$("jpQ").oninput = renderJobPlaces;
+function jobFiles(){
+  const box = $("jFiles"); box.innerHTML = "";
+  jd.files.forEach(f => { const d = jobEl("div", "rrow"), n = jobEl("div", "nm", f.n); n.append(jobEl("small", "", jobSize(f.s || 0))); n.onclick = () => jobOpenFile(f); const x = jobEl("button", "ib", "✕"); x.type = "button"; x.onclick = () => { jd.files = jd.files.filter(q => q !== f); jobFiles(); }; d.append(n, x); box.append(d); });
+}
+$("jShoot").onclick = async () => {
+  const me = jd;
+  try { const d = await pickPhoto("CAMERA"); if (d && jd === me) { jd.files.push({id: uid(), n: `Fénykép ${jd.files.length + 1}.jpg`, t: "image/jpeg", s: Math.round(d.length * .75), data: d}); jobFiles(); } }
+  catch(e) { const m = String(e && e.message || e); if (!/cancel|dismiss|no image/i.test(m)) alert("Képhiba: " + m); }
+};
+$("jAttach").onclick = () => $("jFileIn").click();
+$("jFileIn").onchange = async () => {
+  const l = [...$("jFileIn").files], me = jd, big = []; $("jFileIn").value = "";
+  for (const f of l) {
+    try {
+      let data = null, t = f.type, n = f.name;
+      if (/^image\//.test(t)) try { data = await shrink(await fileToDataUrl(f), 2000, .8); t = "image/jpeg"; n = n.replace(/\.[^.]*$/, "") + ".jpg"; } catch(e) { data = null; t = f.type; n = f.name; }
+      if (!data) { if (f.size > JOB_MAX) { big.push(f.name); continue; } data = await fileToDataUrl(f); }
+      if (jd !== me) return;
+      jd.files.push({id: uid(), n, t, s: Math.round((data.length - data.indexOf(",")) * .75), data}); jobFiles();
+    } catch(e) { alert("Nem sikerült beolvasni: " + f.name); }
+  }
+  if (big.length) alert("Túl nagy fájl (legfeljebb 20 MB lehet): " + big.join(", "));
+};
+let jobSaving = false;
+$("jSave").onclick = async () => {
+  if (jobSaving) return; const st = m => $("jStatus").textContent = m, me = jd, name = $("jName").value.trim();
+  if (!name) { st("Írd be, mi a munka."); $("jName").focus(); return; }
+  jobSaving = true;
+  try {
+    if (!await jobResolve()) { if (jd === me) { st("Add meg a munka helyét."); $("jWhere").scrollIntoView({block: "center"}); } return; }
+    for (const f of me.files) if (f.data) { await photoPut(f.id, f.data); delete f.data; }
+    if (jd !== me) return;
+    let j = me.id && jobFind(me.id); const isNew = !me.id;
+    /* Ha szerkesztés közben egy másik készüléken törölték, a mentés visszahozza. */
+    if (!j) { j = {id: me.id || uid(), u: Date.now(), at: Date.now(), done: false}; if (devName()) j.by = devName(); delete DB.jdel[j.id]; DB.jobs.push(j); jobSeen.add(j.id); }
+    const who = $("jWho").value.trim();
+    Object.assign(j, {name, lat: me.loc.lat, lon: me.loc.lon, place: me.place, desc: $("jDesc").value.trim(), due: $("jDue").value, urg: $("jUrg").checked, who, cont: $("jCont").value.trim(), tel: $("jTel").value.trim(), rend: $("jRend").value.trim(), files: me.files});
+    if (who) localStorage.setItem("jobNames", JSON.stringify([...new Set([...jobLs("jobNames"), who])].slice(-20)));
+    if (!jobShown(j)) { jobWho = ""; localStorage.setItem("jobWho", ""); }
+    save(); close("dlgJob"); jobSel = j.id; jobsDraw(); jobFocus(j.id, true); jobFocus(j.id, false); toast(isNew ? "Munka felvéve." : "Munka elmentve.");
+  } catch(e) { st("Nem sikerült menteni: " + (e && e.message || e)); } finally { jobSaving = false; }
+};
+$("jDel").onclick = async () => { const id = jd.id; if (await ask("Munka törlése", "A munka a csatolt fájljaival együtt a többi készülékről is törlődik.", [["🗑 Törlés", 1, "danger"], ["Mégse", 0]])) { close("dlgJob"); jobDel([id]); } };
+$("jobsBtn").onclick = openJobs; $("jobNew").onclick = openJobs; $("jobBack").onclick = closeJobs; $("jobAdd").onclick = () => openJob(null); $("jobFitBtn").onclick = jobFit;
+window.addEventListener("resize", () => { if (jobMap && jobView()) jobMap.invalidateSize(); });
+
+/* A munkák fájljai a Drive „munkak” mappájában. Az adatok után megy; ha itt hiba van, a többi adat akkor is szinkronizálódik. */
+const jobRefs = () => new Map(DB.jobs.flatMap(j => (j.files || []).map(f => [f.id, f])));
+const gj = {folder: null, up: null, at: 0};
+async function gdJobFiles(force){
+  const refs = jobRefs(), miss = [];
+  for (const id of refs.keys()) if (!(await photoGet(id))) miss.push(id);
+  if (!force && !miss.length && [...refs.keys()].every(id => gj.up && gj.up.has(id)) && Date.now() - gj.at < 10*60*1000) return;
+  if (!refs.size && !gj.folder && !gj.at && !Object.keys(DB.jdel).length) { gj.at = Date.now(); return; }
+  if (!gj.folder) { await gFolder("munkak", gs.folder); gj.folder = await gFolder("munkak", gs.folder); }
+  const rem = new Map((await gList(`'${gj.folder}' in parents and trashed=false`)).map(x => [x.name.split("__")[0], x]));
+  let got = 0;
+  for (const [id, f] of refs) {
+    if (rem.has(id)) { if (miss.includes(id)) { const b = await (await gfetch(`${DRV}/files/${rem.get(id).id}?alt=media`, {ms: 300000})).blob(); await photoPut(id, await blobToDataUrl(b)); got++; } continue; }
+    const d = await photoGet(id); if (!d) continue;
+    const r = await gUpload(null, id + "__" + f.n, gj.folder, await (await fetch(d)).blob(), jobMime(f), 300000);
+    rem.set(id, {id: r.id, createdTime: new Date().toISOString()});
+  }
+  for (const [id, x] of [...rem]) if (!jobRefs().has(id) && x.createdTime && Date.now() - Date.parse(x.createdTime) > 24*3600*1000) { try { await gfetch(`${DRV}/files/${x.id}`, {method: "DELETE"}); rem.delete(id); } catch(e) {} }
+  gj.up = new Set(rem.keys()); gj.at = Date.now();
 }
 
 /* ---------- Google Drive: automatikus szinkron és app-frissítés ---------- */
@@ -2270,7 +2650,7 @@ async function gToken(interactive){
 }
 async function gfetch(url, opt = {}, retry = true){
   const tk = await gToken(false);
-  const r = await fetchT(url, {...opt, headers: {...(opt.headers || {}), Authorization: "Bearer " + tk}}, 60000);
+  const r = await fetchT(url, {...opt, headers: {...(opt.headers || {}), Authorization: "Bearer " + tk}}, opt.ms || 60000);
   if (r.status === 401 && retry) { gs.tok = null; if (GD.drop) GD.drop(); return gfetch(url, opt, false); }
   if (!r.ok) throw new Error("Drive " + r.status + ": " + (await r.text()).slice(0, 160));
   return r;
@@ -2290,12 +2670,12 @@ async function gFolder(name, parent){
   const body = {name, mimeType: FOLDER}; if (parent) body.parents = [parent];
   return (await (await gfetch(`${DRV}/files?fields=id`, {method: "POST", headers: {"Content-Type": "application/json"}, body: JSON.stringify(body)})).json()).id;
 }
-async function gUpload(id, name, parent, blob, mime){
+async function gUpload(id, name, parent, blob, mime, ms){
   const b = "utv" + Math.random().toString(36).slice(2);
   const meta = id ? {} : {name, parents: [parent]};
   const body = new Blob([`--${b}\r\nContent-Type: application/json; charset=UTF-8\r\n\r\n${JSON.stringify(meta)}\r\n--${b}\r\nContent-Type: ${mime}\r\n\r\n`, blob, `\r\n--${b}--\r\n`]);
   const url = id ? `${UPL}/files/${id}?uploadType=multipart&fields=id,version` : `${UPL}/files?uploadType=multipart&fields=id,version`;
-  return (await gfetch(url, {method: id ? "PATCH" : "POST", headers: {"Content-Type": `multipart/related; boundary=${b}`}, body})).json();
+  return (await gfetch(url, {method: id ? "PATCH" : "POST", headers: {"Content-Type": `multipart/related; boundary=${b}`}, body, ms})).json();
 }
 function canon(v){
   if (Array.isArray(v)) return "[" + v.map(canon).join(",") + "]";
@@ -2305,19 +2685,19 @@ function canon(v){
 function syncPayload(){
   const routes = DB.routes.map(r => ({...r, activeId: null, start: r.startGps ? null : r.start})).sort((a,b) => a.id < b.id ? -1 : 1);
   const book = [...DB.book].sort((a,b) => a.id < b.id ? -1 : 1);
-  return {app: "utvonal", v: 3, epoch: gs.epoch, routes, book, del: DB.del};
+  return {app: "utvonal", v: 3, epoch: gs.epoch, routes, book, del: DB.del, jobs: [...DB.jobs].sort((a,b) => a.id < b.id ? -1 : 1), jdel: DB.jdel};
 }
-const payloadText = o => canon({routes: o.routes || [], book: o.book || [], del: o.del || {}, epoch: o.epoch || 0});
+const payloadText = o => canon({routes: o.routes || [], book: o.book || [], del: o.del || {}, epoch: o.epoch || 0, jobs: o.jobs || [], jdel: o.jdel || {}});
 function replaceFromRemote(inc){
   const act = new Map(DB.routes.map(r => [r.id, r.activeId]));
-  DB = normDB({routes: JSON.parse(JSON.stringify(inc.routes || [])), book: JSON.parse(JSON.stringify(inc.book || [])), del: JSON.parse(JSON.stringify(inc.del || {})), cur: S.id});
+  DB = normDB({routes: JSON.parse(JSON.stringify(inc.routes || [])), book: JSON.parse(JSON.stringify(inc.book || [])), del: JSON.parse(JSON.stringify(inc.del || {})), ...(Array.isArray(inc.jobs) ? JSON.parse(JSON.stringify({jobs: inc.jobs, jdel: inc.jdel || {}})) : {}), cur: S.id});
   DB.routes.forEach(r => { r.activeId = act.get(r.id) || null; });
   S = DB.routes.find(r => r.id === DB.cur) || DB.routes[0];
   rebuildHash();
   try { localStorage.setItem("utv2", JSON.stringify(DB)); } catch(e) {}
 }
 /* Új, még üres készülék: ne kerüljön be a közös adatok közé a gyári „Útvonal 1”. */
-const isPristine = () => DB.routes.length === 1 && !S.stops.length && !S.end && (S.startGps || !S.start) && S.name === "Útvonal 1" && !DB.book.length
+const isPristine = () => DB.routes.length === 1 && !S.stops.length && !S.end && (S.startGps || !S.start) && S.name === "Útvonal 1" && !DB.book.length && !DB.jobs.length
   && !Object.keys(DB.del.routes || {}).length && !Object.keys(DB.del.book || {}).length;
 async function gdForce(){
   gs.epoch = Date.now(); localStorage.setItem("gdEpoch", String(gs.epoch));
@@ -2399,8 +2779,9 @@ async function gdSync(reason){
       gs.imgSig = sig; gs.imgAt = Date.now();
       if (got) { draw(); refreshPtPhotos(); }
     }
+    let jerr = ""; try { await gdJobFiles(reason === "force"); } catch(e) { gj.folder = null; jerr = String(e && e.message || e); if (/need_consent/.test(jerr)) throw e; }
     localStorage.setItem("lastSync", String(Date.now()));
-    gs.err = ""; if (!gs.again) bgDirty = false;
+    gs.err = jerr && "A munkák fájljai még nem mentek át: " + jerr; if (!gs.again) bgDirty = false;
   } catch(e) {
     const m = String(e && e.message || e);
     gs.err = /need_consent/.test(m) ? "A Google újra engedélyt kér: nyisd meg a ☁ Szinkron menüt, és nyomd meg a Bejelentkezés gombot." + (WEB ? " Az addigi módosításaid megmaradnak ebben a böngészőben." : "") : m;
@@ -2510,7 +2891,7 @@ $("syLoad").onclick = async () => {
     const r = await mergeSync(o);
     draw(); fit(); updateStart();
     localStorage.setItem("lastSync", String(Date.now()));
-    st(`Összefésülve.\nÚtvonal: +${r.added} új, ${r.updated} frissítve, ${r.removed} törölve.\nCímjegyzék: +${r.bAdded} új, ${r.bUpdated} frissítve, ${r.bRemoved} törölve.\nÚj kép: ${r.pAdded}.`);
+    st(`Összefésülve.\nÚtvonal: +${r.added} új, ${r.updated} frissítve, ${r.removed} törölve.\nCímjegyzék: +${r.bAdded} új, ${r.bUpdated} frissítve, ${r.bRemoved} törölve.\nMunkák: ${r.jN} változás.\nÚj kép és fájl: ${r.pAdded}.`);
     $("syFile").value = "";
   } catch(e) { st("Hiba: " + (e && e.message || e)); }
 };
