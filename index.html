@@ -124,7 +124,7 @@ html,body{margin:0;height:100%;font-family:system-ui,-apple-system,Roboto,sans-s
 .mlinfo{background:var(--card);border-radius:12px;padding:10px 12px;margin-bottom:10px;font-size:13px;line-height:1.5}
 .ml2{display:grid;grid-template-columns:1fr 1fr;gap:0 10px;align-items:end}
 .box label.cbrow{display:flex;font-size:15px;color:var(--tx);margin:0 0 6px;cursor:pointer}
-#korList,#javList{max-height:42vh;overflow:auto;margin-bottom:8px}
+#hkList,#hkPair,#korList,#javList{max-height:42vh;overflow:auto;margin-bottom:8px}
 #webLogin{display:none;border:0;background:var(--acc);color:#1b1300;font-weight:700;font-size:14px;padding:11px 16px;border-radius:20px;margin-top:8px;box-shadow:var(--shadow);cursor:pointer}
 body.web .noweb{display:none}
 @media(min-width:900px){
@@ -193,9 +193,10 @@ body.web .noweb{display:none}
    <button id="moveBtn">↔ Megállók átvitele…</button>
    <button id="reset">↺ Pipák törlése…</button>
    <div class="msec">Kalibrálás és javítás</div>
-   <button id="korBtn">📋 Új kalibrálási kör…</button>
-   <button id="javBtn">🔧 Javítási kör ebből…</button>
+   <button id="hkBtn">📋 Hibafeltárás kör indítása…</button>
+   <button id="javBtn">🔧 Javítási kör indítása…</button>
    <button id="xlBtn">📊 Excel kitöltése</button>
+   <button id="korBtn">Új kör csak az Excelből…</button>
    <div class="msec">Adatok</div>
    <button id="syncBtn">☁ Szinkron</button>
    <button id="impBtn">⇪ Import</button>
@@ -207,7 +208,7 @@ body.web .noweb{display:none}
    <button id="updBtn" class="noweb">⟳ Frissítés keresése</button>
    <div class="msec">Veszélyes</div>
    <button id="clear" class="dz">🗑 Az útvonal összes pontjának törlése…</button>
-   <div id="ver">Verzió: v17 (kalibrálási és javítási kör)</div>
+   <div id="ver">Verzió: v18 (hibafeltárás és javítás kész útvonalból)</div>
   </div>
  </div>
  <div id="list"></div>
@@ -372,10 +373,14 @@ body.web .noweb{display:none}
 <div class="dlg" id="dlgRt"><div class="box">
  <h3 id="rtTitle"></h3>
  <div id="rtInfo" class="hint"></div>
+ <div class="btns wrap" style="margin-bottom:12px">
+  <button class="btn pri" id="rtHk">📋 Hibafeltárás kör indítása</button>
+  <button class="btn pri" id="rtJav">🔧 Javítási kör indítása</button>
+ </div>
  <label for="rtName">Név</label>
  <input id="rtName" autocomplete="off">
  <div class="btns wrap">
-  <button class="btn pri" id="rtSave">Átnevezés mentése</button>
+  <button class="btn" id="rtSave">Átnevezés mentése</button>
   <button class="btn" id="rtCopy">⧉ Másolat készítése…</button>
   <button class="btn danger" id="rtDel">🗑 Útvonal törlése…</button>
   <button class="btn" data-close>Bezár</button>
@@ -444,6 +449,22 @@ body.web .noweb{display:none}
  <div id="korOpt"><label for="korNm">A kör neve</label><input id="korNm"></div>
  <div id="korStatus" class="kst"></div>
  <div class="btns"><button class="btn pri" id="korMake">Kör elkészítése</button><button class="btn" data-close>Bezár</button></div>
+</div></div>
+
+<div class="dlg" id="dlgHk"><div class="box">
+ <h3>Hibafeltárás és kalibrálás kör</h3>
+ <div id="hkS1">
+  <small>Melyik útvonalból induljon? Többet is bejelölhetsz, azok egy körbe kerülnek. Az eredeti útvonal és a pipái megmaradnak.</small>
+  <div id="hkList"></div>
+ </div>
+ <div id="hkS2">
+  <div id="hkSum" style="margin-bottom:8px;font-weight:600"></div>
+  <div id="hkPair"></div>
+ </div>
+ <label for="hkNm">A kör neve</label><input id="hkNm">
+ <input type="file" id="hkIn" accept=".xlsx" style="display:none">
+ <div id="hkStatus" class="kst"></div>
+ <div class="btns wrap"><button class="btn pri" id="hkGo"></button><button class="btn" id="hkNoXl">Indítás Excel nélkül</button><button class="btn" data-close>Mégse</button></div>
 </div></div>
 
 <div class="dlg" id="dlgJav"><div class="box">
@@ -1597,6 +1618,7 @@ function openRouteMenu(r){
   rtCtx = r;
   $("rtTitle").textContent = r.name; $("rtName").value = r.name;
   $("rtInfo").textContent = `${r.stops.length} megálló, ${r.stops.filter(p => p.done).length} kész · utoljára módosítva: ${new Date(maxU(r)).toLocaleString("hu-HU")}`;
+  $("rtHk").style.display = r.stops.length ? "" : "none"; $("rtJav").style.display = r.stops.some(p => p.kt === "hk") ? "" : "none";
   open("dlgRt");
 }
 $("rtSave").onclick = async () => {
@@ -2699,7 +2721,7 @@ const xput = async (k, v) => { const d = await xdb; return new Promise((res, rej
 const xget = async k => { const d = await xdb; return new Promise((res, rej) => { const q = d.transaction("k").objectStore("k").get(k); q.onsuccess = () => res(q.result); q.onerror = () => rej(q.error); }); };
 const xlLast = () => JSON.parse(localStorage.getItem("xlLast") || "{}");
 let xlH = null, xlBusy = false, xlT = null, xlErr = "";
-const xlPending = () => { const L = xlLast(); let n = 0; for (const [k, p] of xlJobs()) if (L["sig|" + k] !== jobSig(p)) n++; return n; };
+const xlPending = () => { const L = xlLast(); let n = 0; for (const [k, p] of xlJobs()) if (L["sig|" + k] !== jobSig(p)) n++; noDev().forEach(p => { if (L["sig|nodev|" + p.id] !== jobSig(p)) n++; }); return n; };
 async function xlPick(){
   const [h] = await showOpenFilePicker({types: [{description: "Excel", accept: {"application/vnd.openxmlformats-officedocument.spreadsheetml.sheet": [".xlsx"]}}]});
   const X = await xlRead(await (await h.getFile()).arrayBuffer());
@@ -2713,7 +2735,7 @@ async function xlFill(manual, force){
   try {
     const o = {mode: "readwrite"};
     if (await xlH.queryPermission(o) !== "granted" && !(manual && await xlH.requestPermission(o) === "granted")) { xlErr = "perm"; return null; }
-    const f0 = await xlH.getFile(), X = await xlRead(await f0.arrayBuffer()), L = xlLast(), rep = xlApply(X, L, force);
+    const f0 = await xlH.getFile(), X = await xlRead(await f0.arrayBuffer()), L = xlLast(); devAttach(X); const rep = xlApply(X, L, force); rep.nodev = noDev(); rep.nodev.forEach(p => { rep.done["sig|nodev|" + p.id] = jobSig(p); });
     if (rep.set.size) {
       const blob = await xlBuild(X, rep.set); await xlRead(await blob.arrayBuffer());
       if ((await xlH.getFile()).lastModified !== f0.lastModified) throw new Error("Az Excel közben megváltozott, próbáld újra.");
@@ -2731,11 +2753,12 @@ function xlSoon(){
 const xlRepText = r => (r.n ? `${r.n} munkalap adatai beírva.` : "Nincs új beírnivaló, az Excel naprakész.")
   + (r.miss.size ? "\nNem találtam egységárat ehhez: " + [...r.miss].map(k => (HIBAK.find(x => x[0] === k) || [0, "kalibrálás"])[1]).join(", ") + "." : "")
   + (r.conf.length ? `\nKézzel írt adat volt itt, nem írtam felül: ${r.conf.slice(0, 12).join(", ")}${r.conf.length > 12 ? "…" : ""}.` : "")
+  + (r.nodev && r.nodev.length ? `\nNem találtam az Excelben: ${r.nodev.map(p => p.name).join(", ")}.` : "")
   + (r.other.length ? `\n${r.other.length} munkalap másik megrendeléshez tartozik, vagy nincs a táblázatban.` : "");
 function xlShow(msg){
   const n = xlPending();
   $("xlFile").textContent = NATIVE ? "A telefonon kitöltött munkalapok szinkronnal a PC-re kerülnek, és ott íródnak be az Excelbe." : xlH ? "Összekapcsolt fájl: " + xlH.name : XL_FS ? "Még nincs összekapcsolt Excel-fájl." : "Ez a böngésző nem tud közvetlenül a fájlba írni (Chrome vagy Edge tud). Itt kitöltött másolatot tudsz letölteni.";
-  $("xlInfo").textContent = `Kitöltött munkalap: ${xlJobs().size}, ebből még nincs az Excelben: ${n}.`;
+  $("xlInfo").textContent = `Kitöltött munkalap: ${xlJobs().size + noDev().length}, ebből még nincs az Excelben: ${n}.`;
   $("xlHf").value = localStorage.getItem("xlHf") || "";
   $("xlLink").style.display = XL_FS ? "" : "none"; $("xlLink").textContent = xlH ? "Másik fájl választása" : "Excel-fájl összekapcsolása";
   $("xlGo").style.display = NATIVE || (XL_FS && !xlH) ? "none" : ""; $("xlGo").textContent = XL_FS ? "📊 Kitöltés most" : "📊 Kitöltött másolat…";
@@ -2759,7 +2782,7 @@ $("xlLink").onclick = async () => { try { const X = await xlPick(); xlShow(`Öss
 $("xlIn").onchange = async () => {
   const f = $("xlIn").files[0]; $("xlIn").value = ""; if (!f) return;
   try {
-    const X = await xlRead(await f.arrayBuffer()), r = xlApply(X, {}, false);
+    const X = await xlRead(await f.arrayBuffer()); devAttach(X); const r = xlApply(X, {}, false); r.nodev = noDev();
     if (r.set.size) { const a = document.createElement("a"); a.href = URL.createObjectURL(await xlBuild(X, r.set)); a.download = f.name.replace(/\.xlsx$/i, "") + " kitöltve.xlsx"; document.body.append(a); a.click(); a.remove(); }
     xlShow(xlRepText(r));
   } catch(e) { $("xlStatus").textContent = e.message; }
@@ -2768,9 +2791,9 @@ $("xlIn").onchange = async () => {
 /* ---------- Új kör az Excelből ---------- */
 let kX = null;
 /* Meglévő pont keresése: azonosító, pontos név, végül település + átemelőkód (pl. R-XII); csak egyértelmű találat számít. */
-function devFinder(devs){
-  const key = s => norm(s).replace(/szennyviz|atemelo/g, "").replace(/[^a-z0-9]+/g, " ").trim(), all = [];
-  DB.routes.forEach(r => r.stops.forEach(p => { if (!p.apx) all.push(p); })); DB.book.forEach(b => all.push(b));
+function devFinder(devs, pool){
+  const key = s => norm(s).replace(/szennyviz|atemelo/g, "").replace(/[^a-z0-9]+/g, " ").replace(/([a-z])(\d)/g, "$1 $2").trim(), all = [];
+  if (pool) all.push(...pool); else { DB.routes.forEach(r => r.stops.forEach(p => { if (!p.apx) all.push(p); })); DB.book.forEach(b => all.push(b)); }
   all.sort((a, b) => (b.u || 0) - (a.u || 0));
   const id = new Map(), nm = new Map();
   all.forEach(p => { const o = (p.dev && p.dev.id) || olmOf([p.name, p.note, p.desc].join(" ")); if (o && !id.has(o)) id.set(o, p); const k = key(p.name); if (k && !nm.has(k)) nm.set(k, p); });
@@ -2779,8 +2802,9 @@ function devFinder(devs){
     if (id.has(d.id)) return id.get(d.id);
     if (cnt.get(key(d.nev)) > 1) return null;
     if (nm.has(key(d.nev))) return nm.get(key(d.nev));
-    const code = (d.nev.match(/\b[A-Z]{1,3}[-\s]?(?:\d+[a-z]?|[IVX]+)(?:[-/]\d+[a-z]?)?\b/) || [])[0]; if (!code) return null;
-    const c = " " + key(code) + " ", t = key(d.tel), hit = [...nm].filter(([k]) => (" " + k + " ").includes(c) && k.includes(t));
+    /* Átemelőkód: 1-3 betű + szám vagy római szám. Az „É-i”, „K-i” égtájak és az „u. 29” házszám nem kód. */
+    const code = [...key(d.nev).matchAll(/(?<= |^)([a-z]{1,3}) (\d+[a-z]?|[ivx]+)(?= |$)/g)].find(x => x[1] !== "u" && !(x[2] === "i" && /^(e|k|d|ny|ek|dk|eny|dny)$/.test(x[1]))); if (!code) return null;
+    const c = " " + code[0] + " ", t = key(d.tel), hit = [...nm].filter(([k]) => (" " + k + " ").includes(c) && k.includes(t));
     const pts = hit.map(x => x[1]); return pts.length && pts.every(p => hav(p, pts[0]) < 20) ? pts[0] : null;
   };
 }
@@ -2824,14 +2848,89 @@ $("korMake").onclick = async () => {
   } finally { $("korMake").disabled = false; }
 };
 
+/* ---------- Hibafeltárás kör indítása kész útvonalból ---------- */
+/* Eszköz keresése a megadott megállókhoz: Map(megálló, eszköz). Ha egy megállóra több eszköz is illene, a pontos név vagy azonosító dönt, különben párosítatlan marad. */
+function devPair(X, pool){
+  const find = devFinder(X.devs, pool), m = new Map(), k = t => norm(t).replace(/[^a-z0-9]+/g, " ").trim();
+  X.devs.forEach(d => { const p = find(d); if (!p) return; if (!m.has(p)) m.set(p, []); m.get(p).push(d); });
+  const out = new Map();
+  for (const [p, ds] of m) { const o = (p.dev && p.dev.id) || olmOf([p.name, p.note, p.desc].join(" ")), d = ds.length === 1 ? ds[0] : ds.find(x => x.id === o) || ds.find(x => k(x.nev) === k(p.name)); if (d) out.set(p, d); }
+  return out;
+}
+const devOf = d => { const {row, ...x} = d; return x; };
+let hkX = null, hkRt = null;
+const hkSel = () => { const ids = new Set([...$("hkList").querySelectorAll("input:checked")].map(c => c.value)); return DB.routes.filter(r => ids.has(r.id)); };
+/* Ugyanaz a pont több útvonalban is szerepelhet, a körbe csak egyszer kerül. */
+const hkKeys = new WeakMap(), hkKey = p => hkKeys.get(p);
+function hkStops(){ const out = []; hkSel().forEach(r => r.stops.forEach(p => { hkKeys.set(p, r.id + ":" + p.id); if (!out.some(q => (q.dev && p.dev && q.dev.id === p.dev.id) || (norm(q.name) === norm(p.name) && hav(q, p) < 5))) out.push(p); })); return out; }
+function hkName(){ const n = hkSel().map(r => r.name.replace(/\s*(kalibrálás|hibafeltárás|javítás)\b/gi, "").replace(/\s+20\d\d\b/g, "").trim()); const b = n.slice(0, 3).join(", ") + (n.length > 3 ? "…" : "") + " hibafeltárás " + new Date().getFullYear(); let v = b, i = 2; while (DB.routes.some(r => rKey(r.name) === rKey(v))) v = b + " (" + i++ + ")"; $("hkNm").value = v; $("hkStatus").textContent = `${hkStops().length} megálló`; }
+function openHk(r){
+  hkX = null; hkRt = r; const box = $("hkList"); box.innerHTML = "";
+  DB.routes.filter(x => x.stops.length && (x === r || !x.stops.some(p => p.kt === "jav"))).forEach(x => { const l = document.createElement("label"); l.className = "cbrow"; const c = document.createElement("input"); c.type = "checkbox"; c.value = x.id; c.checked = x === r; c.onchange = hkName; const t = document.createElement("span"); t.textContent = `${x.name} (${x.stops.length})`; l.append(c, t); box.append(l); });
+  $("hkS1").style.display = ""; $("hkS2").style.display = "none"; $("hkGo").textContent = "Tovább"; $("hkNoXl").style.display = ""; hkName();
+  close("dlgRt"); close("dlgRoutes"); open("dlgHk");
+}
+$("hkBtn").onclick = () => S.stops.length ? openHk(S) : toast("Ebben az útvonalban nincs megálló. Előbb nyisd meg azt, amelyikből a kör induljon.");
+$("rtHk").onclick = () => openHk(rtCtx);
+$("rtJav").onclick = () => { S = rtCtx; save(); draw(); fit(); close("dlgRt"); close("dlgRoutes"); $("javBtn").onclick(); };
+function hkCheck(){
+  if (!hkSel().length) return $("hkStatus").textContent = "Jelölj be legalább egy útvonalat.", false;
+  const nm = $("hkNm").value.trim(); if (!nm) return $("hkStatus").textContent = "Adj nevet a körnek.", false;
+  if (DB.routes.some(r => rKey(r.name) === rKey(nm))) return $("hkStatus").textContent = "Már van ilyen nevű útvonal, adj másik nevet.", false;
+  return true;
+}
+function hkStep2(){
+  const st = hkStops(), m = new Map([...devPair(hkX, st)].map(([p, d]) => [hkKey(p), d])), miss = st.filter(p => !m.has(hkKey(p))), used = new Set([...m.values()].map(d => d.id)), box = $("hkPair"); box.innerHTML = "";
+  hkX.pair = m; hkX.hand = new Set(); $("hkS1").style.display = "none"; $("hkS2").style.display = ""; $("hkNoXl").style.display = "none"; $("hkGo").textContent = "📋 Kör indítása"; $("hkStatus").textContent = "";
+  $("hkSum").textContent = `${m.size} megállót megtaláltam az Excelben` + (miss.length ? `, ${miss.length} párja nincs meg. Ezeket itt kiválaszthatod:` : ".");
+  const free = hkX.devs.filter(d => !used.has(d.id)).sort((a, b) => a.nev.localeCompare(b.nev, "hu"));
+  miss.forEach(p => {
+    const w = document.createElement("div"), l = document.createElement("label"), s = document.createElement("select"); l.textContent = p.name; s.append(new Option("nincs az Excelben", ""));
+    const near = norm(p.name).split(/[^a-z0-9]+/).filter(x => x.length > 3), score = d => near.filter(x => norm(d.nev + " " + d.tel).includes(x)).length;
+    [...free].map(d => [score(d), d]).sort((a, b) => b[0] - a[0]).forEach(([, d]) => s.append(new Option(`${d.nev} (${d.id})`, d.id)));
+    s.onchange = () => { const d = hkX.devs.find(x => x.id === s.value), k = hkKey(p); hkX.hand.add(k); if (d) m.set(k, d); else m.delete(k); };
+    w.append(l, s); box.append(w);
+  });
+}
+function hkMake(){
+  if (!hkCheck()) return;
+  const st = hkStops(), base = hkSel(), nm = $("hkNm").value.trim(), pair = hkX ? hkX.pair : new Map(), ids = [...pair.values()].map(d => d.id);
+  if (new Set(ids).size !== ids.length) return $("hkStatus").textContent = "Ugyanazt az eszközt két megállóhoz is kiválasztottad.";
+  undoable(`Hibafeltárás kör elindítva: ${st.length} megálló`, () => {
+    /* A kézi párosítást az eredeti megálló is megjegyzi, így a következő körnél már nem kell újra. */
+    if (hkX) st.forEach(p => { const d = pair.get(hkKey(p)); if (d && hkX.hand.has(hkKey(p))) p.dev = devOf(d); });
+    const r = newRoute(nm), b = base[0]; r.startGps = b.startGps; r.start = b.start ? {...b.start} : null; r.end = b.end ? {...b.end} : null; r.autoEnd = b.autoEnd;
+    r.stops = st.map(p => { const q = JSON.parse(JSON.stringify(p)); q.id = uid(); q.u = 0; delete q.ml; delete q.hk; if (base.length > 1) delete q.isEnd; q.kt = "hk"; const d = pair.get(hkKey(p)); if (d) q.dev = devOf(d); setDone(q, false); return q; });
+    DB.routes.push(r); S = r; save(); draw(); fit(); updateStart();
+  });
+  close("dlgHk");
+}
+$("hkGo").onclick = async () => {
+  if (hkX) return hkMake();
+  if (!hkCheck()) return;
+  try {
+    if (!XL_FS) return $("hkIn").click();
+    hkX = xlH && await xlH.requestPermission({mode: "readwrite"}) === "granted" ? await xlRead(await (await xlH.getFile()).arrayBuffer()) : await xlPick();
+    hkStep2();
+  } catch(e) { hkX = null; if (e.name !== "AbortError") $("hkStatus").textContent = e.name === "NotFoundError" ? "Az összekapcsolt Excel már nincs a helyén. Válaszd ki újra az Excel kitöltése ablakban." : e.message; }
+};
+$("hkIn").onchange = async () => { const f = $("hkIn").files[0]; $("hkIn").value = ""; if (!f) return; try { hkX = await xlRead(await f.arrayBuffer()); hkStep2(); } catch(e) { hkX = null; $("hkStatus").textContent = e.message; } };
+$("hkNoXl").onclick = () => { hkX = null; hkMake(); };
+/* Excel nélkül (pl. telefonon) indított körök megállói az első kitöltéskor kapják meg az eszközadatokat. */
+function devAttach(X){
+  let n = 0; DB.routes.forEach(r => { const pool = r.stops.filter(p => p.kt && !p.dev); if (!pool.length) return; const used = new Set(r.stops.map(p => p.dev && p.dev.id)); for (const [p, d] of devPair(X, pool)) if (!used.has(d.id)) { p.dev = devOf(d); n++; } });
+  if (n) save();
+}
+const noDev = () => DB.routes.flatMap(r => r.stops.filter(p => p.kt && p.ml && !p.dev));
+
 /* ---------- Javítási kör a feltárt hibákból ---------- */
 $("javBtn").onclick = () => {
   const src = S.stops.filter(p => p.kt === "hk" && p.ml && hasFault(p.ml));
-  if (!S.stops.some(p => p.kt === "hk")) return toast("Előbb nyisd meg azt a kalibrálási kört, amelyikből a javítás készüljön.");
+  if (!S.stops.some(p => p.kt === "hk")) return toast("Előbb nyisd meg azt a hibafeltárás kört, amelyikből a javítás induljon.");
   if (!src.length) return toast("Ebben a körben nincs hibásnak jelölt munkalap.");
   const box = $("javList"); box.innerHTML = "";
   src.forEach(p => { const l = document.createElement("label"); l.className = "cbrow"; const c = document.createElement("input"); c.type = "checkbox"; c.value = String(p.id); c.checked = faultsOf(p.ml).length > 0 || !p.ml.kal || !p.ml.mv; const s = document.createElement("span"); s.textContent = p.name; const m = document.createElement("small"); m.style.margin = "2px 0 0"; m.textContent = faultText(p.ml); s.append(m); l.append(c, s); box.append(l); });
-  $("javNm").value = S.name.replace(/kalibrálás/i, "").replace(/\s+/g, " ").trim() + " javítás"; $("javStatus").textContent = ""; open("dlgJav");
+  $("javNm").value = S.name.replace(/kalibrálás|hibafeltárás/i, "").replace(/\s+/g, " ").trim() + " javítás"; $("javStatus").textContent = ""; open("dlgJav");
 };
 $("javMake").onclick = () => {
   const ids = new Set([...$("javList").querySelectorAll("input:checked")].map(c => c.value)), nm = $("javNm").value.trim() || "Javítási kör";
