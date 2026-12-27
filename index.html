@@ -212,7 +212,7 @@ body.web .noweb{display:none}
    <button id="updBtn" class="noweb">⟳ Frissítés keresése</button>
    <div class="msec">Veszélyes</div>
    <button id="clear" class="dz">🗑 Az útvonal összes pontjának törlése…</button>
-   <div id="ver">Verzió: v27 (gyorsabb munkalap, külön jegyzet)</div>
+   <div id="ver">Verzió: v28 (javítás után csak akkor kell mérni, ha szükséges)</div>
   </div>
  </div>
  <button class="btn" id="rendBar" style="flex:none;width:100%;margin-bottom:6px;padding:6px 10px;min-height:0;font-size:13px;font-weight:500;display:none"></button>
@@ -2613,6 +2613,11 @@ function mlRend(){
 /* Feltáráskor hibás szenzornál nincs érvényes mérés: a ppm mezők üresek és tiltottak. Javításnál a jelölés a kész javítást jelenti, ott kell az érték. */
 function mlPpm(){
   const off = !mlCtx.jav && $("mlF_sz").checked;
+  /* Javításnál a feltárás érvényes értékei zárolva látszanak; szenzorcserénél új mérés kell. */
+  const h = mlCtx.jav ? hkPpm(findStop(mlCtx) || {}) : {}, lock = h.tav != null && !$("mlF_sz").checked, was = $("mlTav").readOnly, hu = v => String(v).replace(".", ",");
+  ["mlTav", "mlSca"].forEach(id => { $(id).readOnly = lock; $(id).style.opacity = lock ? ".6" : ""; });
+  if (lock) { $("mlTav").value = hu(h.tav); $("mlSca").value = hu(h.sca); } else if (was && h.tav != null) $("mlTav").value = $("mlSca").value = "";
+  if (mlCtx.jav) $("mlKh").textContent = lock ? "Mérés a feltárásból (újat nem kell írni)" : "Javítás utáni ellenőrző mérés";
   ["mlTav", "mlSca"].forEach(id => { const e = $(id); e.disabled = off; e.placeholder = off ? "hibás szenzor" : id === "mlTav" ? "koppints: 46" : ""; if (off) e.value = ""; });
   $("mlKal").disabled = off; if (off) $("mlKal").checked = false;
   /* Pumpahiba (légszállító berendezés) mellett a mintavételezés nem lehet megfelelő. */
@@ -2633,12 +2638,13 @@ function mlAuto(){
 ["mlTav", "mlSca"].forEach(id => $(id).oninput = mlAuto);
 /* Az üres távadó mezőre koppintva a szokásos 46 kerül be, kijelölve, így rögtön át is írható. */
 let mlTap = false;
-$("mlTav").onpointerdown = () => { const e = $("mlTav"); mlTap = !e.value && !e.disabled && document.activeElement !== e; };
+$("mlTav").onpointerdown = () => { const e = $("mlTav"); mlTap = !e.value && !e.disabled && !e.readOnly && document.activeElement !== e; };
 $("mlTav").onclick = () => { if (!mlTap) return; mlTap = false; $("mlTav").value = "46"; $("mlTav").select(); mlAuto(); };
 /* A feltárás egyéb hibája szövegként látszik, a bejelölt hibákat a színes sáv mutatja. */
 const hkOther = p => p.hk && p.hk.eg ? p.hk.el || "" : "";
-/* Ha a feltáráskor volt mérés és jó volt a bejelzés, a javítási lap azzal az értékkel indul. */
-const hkPpm = p => p.kt === "jav" && p.hk && p.hk.bj !== 0 && !NB.test(p.hk.el || "") && p.hk.tav != null && p.hk.sca != null ? {tav: p.hk.tav, sca: p.hk.sca} : {};
+/* Javítás után csak akkor kell mérni, ha a szenzor volt hibás, vagy a feltáráskor nem sikerült a kalibrálás. Különben a feltárás értékei érvényesek (hkPpm). */
+const hkPpm = p => { const h = p.hk; return p.kt === "jav" && h && !(h.f && h.f.sz) && h.bj !== 0 && !NB.test(h.el || "") && h.tav != null && h.sca != null ? {tav: h.tav, sca: h.sca} : {}; };
+const ujMeres = p => hkPpm(p).tav == null || !!(p.ml && p.ml.f && p.ml.f.sz);
 /* Szinkron közben a megállók objektumai lecserélődhetnek, ezért mentéskor azonosító alapján keressük vissza. */
 const findStop = c => { const r = DB.routes.find(x => x.id === c.rid); return r && r.stops.find(x => String(x.id) === c.sid); };
 function openMl(p){
@@ -2660,7 +2666,8 @@ function openMl(p){
   $("mlKal").checked = !!m.kal; $("mlMv").checked = !!m.mv;
   $("mlKh").textContent = jav ? "Javítás utáni ellenőrző mérés" : "Kalibráció utáni ellenőrző mérés";
   const s = v => v == null ? "" : String(v).replace(".", ",");
-  const v0 = p.ml ? m : hkPpm(p); $("mlTav").value = s(v0.tav); $("mlSca").value = s(v0.sca);
+  $("mlTav").readOnly = $("mlSca").readOnly = false;
+  const v0 = p.ml ? m : {}; $("mlTav").value = s(v0.tav); $("mlSca").value = s(v0.sca);
   const bj = m.bj != null ? m.bj : NB.test(m.el || "") ? 0 : m.tav != null && m.sca != null ? 1 : null; mlAutoBj = false; mlBoth = m.tav != null && m.sca != null; $("mlBj1").checked = bj === 1; $("mlNb").checked = bj === 0; $("mlTc").checked = TC.test(m.el || "");
   mlPpm();
   $("mlD").value = m.d || today();
@@ -2810,7 +2817,8 @@ function xlWant(X, kt, m, p){
   const pr = (col, k, on) => { if (on && P[k] == null) miss.push(k); o.push([col, on ? P[k] == null ? null : P[k] : null]); };
   o.push([c.d, kt === "jav" ? xlSerial(m.d) : huDate(m.d)]);
   if (kt === "hk") o.push([c.hf, hfPrice()]);
-  pr(c.kal, "kal", m.tav != null);
+  /* Javításnál kalibrálási díj csak akkor, ha tényleg volt új mérés. */
+  pr(c.kal, "kal", m.tav != null && (kt === "hk" || ujMeres(p)));
   HIBAK.forEach(([k]) => pr(c[k], k, kt === "jav" && m.f && m.f[k]));
   if (p.rend) o.push(kt === "jav" ? [c.rend, rendV(p.rend), false, p.ro] : [X.c.base.rend, rendV(p.rend), false, ownRend(p)]);
   o.push([c.tav, m.tav], [c.sca, m.sca], [c.km, m.km]);
@@ -2832,7 +2840,7 @@ function rendJobs(){
   allJobs().forEach(p => { if (!p.rend || !p.dev) return; const k = p.dev.id + "|" + p.kt + "|" + p.dev.rend; if (!w.has(k)) o.set(k, p); });
   return o;
 }
-const jobSig = p => JSON.stringify([3, p.ml, hfPrice(), p.rend || ""]);
+const jobSig = p => JSON.stringify([4, p.ml, hfPrice(), p.rend || ""]);
 /* Az eszközhöz a programban megadott megrendelésszámok (ugyanazon Excel-állapothoz). */
 const ownRend = p => [p.dev.rend, ...allJobs().filter(q => q.dev && q.dev.id === p.dev.id && q.dev.rend === p.dev.rend).flatMap(q => [q.kt === "hk" ? q.rend : "", ...(q.ro || [])]).filter(Boolean)];
 const same = (a, b) => String(a == null ? "" : a) === String(b == null ? "" : b) || (a !== "" && b !== "" && a != null && b != null && !isNaN(a) && !isNaN(b) && +a === +b);
