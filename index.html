@@ -81,6 +81,8 @@ input:disabled{opacity:.5}
 .pin b{transform:rotate(45deg);color:#fff;font-size:11px}
 .pin.s{background:#16a34a}.pin.e{background:#111}.pin.d{background:#9aa5b1}.pin.cur{background:var(--acc);width:34px;height:34px}
 .pin.cur b{color:#1b1300}
+.pin.f,.badge.f{background:#dc2626}.pin.f b{color:#fff}.pin.cur.f{border-color:var(--acc)}
+.row.skip{opacity:.5}
 .nflag{position:absolute;top:-9px;right:-9px;width:18px;height:18px;border-radius:50%;background:#f59e0b;color:#1b1300;font:700 12px/18px system-ui;text-align:center;border:2px solid #fff;box-shadow:0 1px 4px rgba(0,0,0,.4)}
 .empty{text-align:center;color:var(--mut);padding:14px;font-size:14px}
 .leaflet-control-zoom{display:none}
@@ -209,7 +211,7 @@ body.web .noweb{display:none}
    <button id="updBtn" class="noweb">⟳ Frissítés keresése</button>
    <div class="msec">Veszélyes</div>
    <button id="clear" class="dz">🗑 Az útvonal összes pontjának törlése…</button>
-   <div id="ver">Verzió: v24 (munkalap automatikus jelölései)</div>
+   <div id="ver">Verzió: v25 (hibás átemelők pirossal, rövidebb javítási kör)</div>
   </div>
  </div>
  <button class="btn" id="rendBar" style="flex:none;width:100%;margin-bottom:6px;padding:6px 10px;min-height:0;font-size:13px;font-weight:500;display:none"></button>
@@ -437,8 +439,6 @@ body.web .noweb{display:none}
    <label class="cbrow"><input type="checkbox" id="mlBj1">Van bejelzés</label>
    <label class="cbrow"><input type="checkbox" id="mlNb">Nincs bejelzés</label></div>
   <div><label for="mlD">Dátum</label><input id="mlD" type="date"></div>
-  <div><label for="mlHo">Hőmérséklet (°C, nem kötelező)</label><input id="mlHo" autocomplete="off"></div>
-  <div><label for="mlKm">Km (nem kötelező)</label><input id="mlKm" inputmode="decimal" autocomplete="off"></div>
  </div>
  <button class="btn" id="mlHere" style="width:100%;margin-bottom:8px">📍 Itt állok: ez az átemelő pontos helye</button>
  <small id="mlApx">Ennek az átemelőnek a helye még csak közelítő.</small>
@@ -475,7 +475,7 @@ body.web .noweb{display:none}
 
 <div class="dlg" id="dlgJav"><div class="box">
  <h3>Javítási kör</h3>
- <small>A hibafeltárás körben hibásnak jelölt átemelők. Azt hagyd bejelölve, amelyiknek a javítását megrendelték. A javítás ugyanebben az útvonalban indul: a bejelöltek és az aláírós megálló újra nyitottak lesznek, a többi kész marad.</small>
+ <small>A hibafeltárás körben hibásnak jelölt átemelők. Azt hagyd bejelölve, amelyiknek a javítását megrendelték. A javítás ugyanebben az útvonalban indul: a bejelöltek és az aláírós megálló újra nyitottak lesznek, a többi kimarad a körből.</small>
  <div id="javList"></div>
  <label for="javRend">A javítás megrendelésének száma</label><input id="javRend" autocomplete="off" inputmode="numeric">
  <div id="javStatus" class="kst"></div>
@@ -819,15 +819,21 @@ let line = null;
 /* ---------- Aktuális cél ---------- */
 const curStop = () => {
   const a = S.stops.find(p => p.id === S.activeId && !p.done);
-  return a || S.stops.find(p => !p.done);
+  return a || S.stops.find(isOpen);
 };
+/* Amíg a javítás tart (van nyitott javítandó vagy aláírós megálló), a többi átemelő kimarad a körből, akkor is, ha a feltárása még nincs kész. */
+const inRep = r => r.stops.some(p => p.kt === "jav") && r.stops.some(p => !p.done && (p.kt === "jav" || (p.kt && isSgn(p, r))));
+const skipped = (p, r = S) => !!p.kt && p.kt !== "jav" && inRep(r) && !isSgn(p, r);
+const isOpen = p => !p.done && !skipped(p);
+/* Piros jelző: feltáráskor hibás, vagy még nincs megjavítva. */
+const isBad = p => p.kt === "hk" ? !!p.ml && hasFault(p.ml) : p.kt === "jav" && !p.ml;
 const endStopOf = () => S.stops.find(p => p.isEnd);
 const effEnd = () => endStopOf() ? null : (S.autoEnd ? null : S.end);
 function orderFrom(c){
   const i = S.stops.indexOf(c);
-  const after = S.stops.slice(i+1).filter(p => !p.done && !p.isEnd);
-  const before = S.stops.slice(0, Math.max(i,0)).filter(p => !p.done && !p.isEnd);
-  const es = S.stops.find(p => p.isEnd && !p.done);
+  const after = S.stops.slice(i+1).filter(p => isOpen(p) && !p.isEnd);
+  const before = S.stops.slice(0, Math.max(i,0)).filter(p => isOpen(p) && !p.isEnd);
+  const es = S.stops.find(p => p.isEnd && isOpen(p));
   const list = [];
   if (c && !c.done) list.push(c);
   list.push(...after, ...before);
@@ -1120,8 +1126,8 @@ function setEndStop(stop){
 }
 
 function updateSub(){
-  const nd = S.stops.filter(p => p.done).length, n = S.stops.length;
-  $("sub").textContent = `${nd}/${n} kész` + (totalTxt ? ` · ${totalTxt}` : "");
+  const kor = S.stops.filter(p => !skipped(p)), nd = kor.filter(p => p.done).length, n = kor.length;
+  $("sub").textContent = `${nd}/${n} ${kor.length < S.stops.length ? "javítás kész" : "kész"}` + (totalTxt ? ` · ${totalTxt}` : "");
   $("info").textContent = `${nd}/${n}`;
   $("barfill").style.width = n ? (nd/n*100)+"%" : "0";
 }
@@ -1130,11 +1136,11 @@ function updateNoteBadge(){
   $("noteCnt").textContent = n; $("noteCnt").style.display = n ? "" : "none";
 }
 function optLabel(){
-  const todo = S.stops.filter(p => !p.done).length, done = S.stops.length - todo;
+  const todo = S.stops.filter(isOpen).length, done = S.stops.length - todo;
   $("opt").textContent = done ? `⚡ Optimalizálás (${todo} nem kész)` : "⚡ Optimalizálás";
 }
 
-let dragSnap = null;
+let dragSnap = null, showSk = false;
 function draw(){
   layer.clearLayers(); $("list").innerHTML = "";
   $("routeBtn").textContent = "📁 " + S.name + " ▾";
@@ -1156,8 +1162,16 @@ function draw(){
     });
   };
   if (S.start) { add(S.start,"S","s","start"); $("list").append(row("S", S.start.name || "Start", S.start, null, -1, "start")); }
-  S.stops.forEach((p,i) => { add(p, p.isEnd ? "V" : i+1, p.isEnd ? "e" : (p.done ? "d" : (p===cur ? "cur" : "")), "stop"); $("list").append(row(p.isEnd ? "V" : i+1, p.name, p, p, i, "stop")); });
+  S.stops.forEach((p,i) => { add(p, p.isEnd ? "V" : i+1, (p.isEnd ? "e" : p.done || skipped(p) ? "d" : p===cur ? "cur" : "") + (isBad(p) ? " f" : ""), "stop"); if (!skipped(p)) $("list").append(row(p.isEnd ? "V" : i+1, p.name, p, p, i, "stop")); });
+  /* Javítás közben a kimaradó átemelők összecsukva, a lista végén vannak. */
+  const sk = S.stops.filter(p => skipped(p));
   if (ee) { add(ee,"V","e","end"); $("list").append(row("V", ee.name || "Vég", ee, null, -1, "end")); }
+  if (sk.length) {
+    const b = document.createElement("button"); b.id = "skBtn"; b.className = "btn"; b.style.cssText = "width:100%;margin:2px 0 6px;padding:8px;min-height:0;font-size:13px;font-weight:500";
+    b.textContent = `${showSk ? "▴" : "▾"} ${sk.length} átemelő nincs a javításban`; b.onclick = () => { showSk = !showSk; draw(); };
+    $("list").append(b);
+    if (showSk) sk.forEach(p => { const i = S.stops.indexOf(p); $("list").append(row(p.isEnd ? "V" : i+1, p.name, p, p, i, "stop")); });
+  }
   if (!S.start && !S.stops.length && !S.end) $("list").innerHTML = '<div class="empty">Keress címet, kapcsold be a 📍 gombbal a térképes hozzáadást, vagy használd a ＋ és 📒 gombot.<br>A start a jelenlegi pozíciód. A végpontot a ⚐ gombbal jelölheted ki a megállók közül.</div>';
   const n = S.stops.length;
   $("curname").textContent = cur ? `▶ ${cur.name}${unack(cur) ? " 📝" : ""}` : (n ? "Minden megálló kész ✓" : "Nincs megálló");
@@ -1344,7 +1358,7 @@ $("notesAckAll").onclick = () => ackNote(S.stops.filter(hasNote));
 /* ---------- Térkép-vonal, igazítás ---------- */
 let lineTok = 0, lineKey = "";
 async function drawLine(){
-  const pts = [S.start, ...S.stops, effEnd()].filter(Boolean);
+  const pts = [S.start, ...S.stops.filter(p => !skipped(p)), effEnd()].filter(Boolean);
   const c = pts.map(p => p.lon+","+p.lat).join(";");
   if (line && c === lineKey) { updateSub(); return; }
   const tok = ++lineTok;
@@ -1366,7 +1380,7 @@ async function drawLine(){
   updateSub();
 }
 function fit(){
-  const pts = [S.start, ...S.stops, effEnd()].filter(Boolean).map(p => [p.lat,p.lon]);
+  const pts = [S.start, ...S.stops.filter(p => !skipped(p)), effEnd()].filter(Boolean).map(p => [p.lat,p.lon]);
   if (!pts.length) return;
   const wide = !NATIVE && matchMedia("(min-width:900px)").matches;
   const sh = wide ? 0 : $("sheet").offsetHeight;
@@ -1436,16 +1450,16 @@ function attachDrag(grip, rowEl){
 
 function row(label, name, p, stop, idx, kind){
   const d = document.createElement("div");
-  d.className = "row" + (stop && stop.done ? " done" : "") + (stop && stop === curStop() ? " cur" : "");
+  d.className = "row" + (stop && stop.done ? " done" : stop && skipped(stop) ? " skip" : "") + (stop && stop === curStop() ? " cur" : "");
   if (stop) {
     d.dataset.i = idx;
     const g = document.createElement("div"); g.className = "grip"; g.textContent = "≡"; g.title = "Húzd az átrendezéshez";
-    d.append(g); attachDrag(g, d);
+    if (!inRep(S)) { d.append(g); attachDrag(g, d); }
     const cb = document.createElement("input"); cb.type = "checkbox"; cb.className = "chk"; cb.checked = stop.done;
     cb.onchange = () => markDone(stop, cb.checked);
     d.append(cb);
   }
-  const b = document.createElement("div"); b.className = "badge " + (label==="S" ? "s" : label==="V" ? "e" : (stop && stop.done ? "d" : "")); b.textContent = label;
+  const b = document.createElement("div"); b.className = "badge " + (label==="S" ? "s" : label==="V" ? "e" : (stop && (stop.done || skipped(stop)) ? "d" : "")) + (stop && isBad(stop) ? " f" : ""); b.textContent = label;
   const n = document.createElement("div"); n.className = "nm";
   const nt = document.createElement("span"); nt.className = "t"; nt.textContent = name; n.append(nt);
   n.onclick = () => stop ? openAct(stop) : (kind ? openAct(p, kind) : navigal(p));
@@ -1571,9 +1585,9 @@ $("opt").onclick = async () => {
   try {
     await updateStart(false);
     if (!S.start) return alert("Nincs start: engedélyezd a helyhozzáférést, vagy a ⋯ menüben válaszd a „Start: saját pont” opciót, és jelölj ki egy pontot.");
-    const endStop = S.stops.find(p => p.isEnd && !p.done);
-    const done = S.stops.filter(p => p.done);
-    const todo = S.stops.filter(p => !p.done && p !== endStop);
+    const endStop = S.stops.find(p => p.isEnd && isOpen(p));
+    const done = S.stops.filter(p => !isOpen(p));
+    const todo = S.stops.filter(p => isOpen(p) && p !== endStop);
     if (!todo.length) return alert("Nincs olyan nem kész megálló, amit optimalizálni lehetne.");
     if (todo.length < 2 && !endStop && (S.autoEnd || !S.end)) return alert("Csak egy nem kész megálló maradt, nincs mit rendezni.");
     let D;
@@ -2571,6 +2585,7 @@ const hasFault = m => !!m && (faultsOf(m).length > 0 || !!m.eg || !m.kal || !m.m
 function mlSummary(p){
   const m = p.ml; if (!p.kt) return "";
   if (isSgn(p)) return m ? "" : "✍ Nincs munkalap, csak aláírás";
+  if (!m && !p.done && skipped(p)) return "A javításból kimarad, feltárás még nincs kitöltve";
   if (!m && p.done) return "⚠ Kész, de nincs kitöltve a munkalap";
   if (!m) return p.kt === "jav" ? "🔧 Javítandó: " + (faultText(p.hk) || "nincs megadva") : "📋 Munkalap: még nincs kitöltve";
   const v = [m.tav, m.sca].some(x => x != null) ? `${m.tav == null ? "–" : m.tav} / ${m.sca == null ? "–" : m.sca} ppm` : "";
@@ -2629,7 +2644,7 @@ function openMl(p){
   $("mlKal").checked = !!m.kal; $("mlMv").checked = !!m.mv;
   $("mlKh").textContent = jav ? "Javítás utáni ellenőrző mérés" : "Kalibráció utáni ellenőrző mérés";
   const s = v => v == null ? "" : String(v).replace(".", ",");
-  $("mlTav").value = s(m.tav); $("mlSca").value = s(m.sca); $("mlHo").value = s(m.ho); $("mlKm").value = s(m.km);
+  $("mlTav").value = s(m.tav); $("mlSca").value = s(m.sca);
   const bj = m.bj != null ? m.bj : NB.test(m.el || "") ? 0 : m.tav != null && m.sca != null ? 1 : null; mlAutoBj = false; mlBoth = m.tav != null && m.sca != null; $("mlBj1").checked = bj === 1; $("mlNb").checked = bj === 0; $("mlTc").checked = TC.test(m.el || "");
   mlPpm();
   $("mlD").value = m.d || today();
@@ -2660,7 +2675,7 @@ $("mlHere").onclick = async () => {
 };
 $("mlSave").onclick = async () => {
   const st = t => { $("mlStatus").textContent = t; }, jav = mlCtx.jav, m = {f: {}};
-  for (const [id, k, n] of [["mlTav", "tav", "távadón kijelzett érték"], ["mlSca", "sca", "SCADA érték"], ["mlHo", "ho", "hőmérséklet"], ["mlKm", "km", "km"]]) {
+  for (const [id, k, n] of [["mlTav", "tav", "távadón kijelzett érték"], ["mlSca", "sca", "SCADA érték"]]) {
     const t = $(id).value.trim().replace(",", "."); if (!t) continue;
     if (!/^-?\d+(\.\d+)?$/.test(t)) return st("Nem szám: " + n + ".");
     m[k] = +t;
@@ -2683,6 +2698,8 @@ $("mlSave").onclick = async () => {
   if (miss.length && !await ask("Hiányos munkalap", "Ez még hiányzik:\n• " + miss.join("\n• "), [["Vissza a kitöltéshez", 0, "pri"], ["Mentés így", 1]])) return;
   const p = findStop(mlCtx); if (!p) return st("Ezt a megállót közben törölték.");
   const by = devName(); if (by) m.by = by; m.t = Date.now();
+  /* A régebben megadott hőmérséklet és km megmarad. */
+  ["ho", "km"].forEach(k => { if (p.ml && p.ml[k] != null) m[k] = p.ml[k]; });
   const snap = snapDB(); p.ml = m; if (!p.done) setDone(p, true);
   save(); draw(); close("dlgMl"); toast("Munkalap elmentve", snap); xlSoon();
 };
