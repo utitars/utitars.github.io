@@ -186,6 +186,7 @@ input:disabled{opacity:.5}
 .mtl{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:12px}.mt{position:relative;border:0;background:var(--card);color:var(--tx);border-radius:2px;padding:12px 4px;font-size:13px;font-weight:600;font-family:inherit;min-width:0}.mt b{font-weight:600}.mt em{display:block;font-style:normal;font-size:24px;margin-bottom:4px}.mt u{position:absolute;top:6px;right:8px;background:var(--acc);color:#1b1300;text-decoration:none;font-size:11px;font-weight:700;border-radius:2px;padding:1px 6px}.mt u:empty{display:none}.mt.dz u{background:#dc2626;color:#fff}
 .mls{background:var(--card);border-radius:2px;overflow:hidden;margin-bottom:8px}.mi{display:flex;align-items:center;gap:12px;width:100%;border:0;border-bottom:1px solid var(--bd);background:transparent;color:var(--tx);padding:12px 14px;text-align:left;font-family:inherit}.mi:last-child{border:0}.mi em{font-style:normal;font-size:20px;width:26px;text-align:center;flex:none}.mi p{margin:0;flex:1;min-width:0;font-size:15px;font-weight:600}.box .mi small{margin:1px 0 0;font-weight:400}.mi.go:after{content:"›";color:var(--mut);font-size:20px}.mi.dz p{color:#dc2626}
 .seg{display:flex;background:var(--card);border-radius:2px;padding:3px;margin-bottom:10px}.seg button{flex:1;border:0;background:transparent;color:var(--mut);font-size:14px;font-weight:700;padding:9px;border-radius:2px}.seg .on{background:var(--pri);color:var(--ptx)}
+#hsScope{display:flex;justify-content:space-between;gap:10px;width:100%;margin-bottom:10px;text-align:left}#hsScope span{flex:1;min-width:0}#hsRl{max-height:38vh;overflow:auto}#hsRl .cbrow{align-items:center;gap:8px;padding:5px 0;margin:0}.hsi .jl{flex:0 0 100%;margin:0 0 4px}.box #hsRl small{margin:0;white-space:nowrap}#hsRl .cbrow span{flex:1;min-width:0}.hsg{display:flex;gap:6px;margin-bottom:8px}.hsg .chip{padding:7px 11px;font-size:13px;box-shadow:none;background:var(--bg)}
 .f3{display:flex;justify-content:space-between;gap:8px;padding:7px 0;cursor:pointer}.f3 b{white-space:nowrap}.lep{display:flex;align-items:center;gap:8px;margin-bottom:10px}.lep .btn{flex:1}.lep span{font-size:13px;color:var(--mut);white-space:nowrap}#dvInfo{margin-bottom:10px}
 .warn{background:#fef3c7;color:#78350f;border-radius:2px;padding:10px 12px;margin-bottom:10px;font-size:13px}
 .rrow .more{font-size:20px;padding:4px 10px}
@@ -401,12 +402,13 @@ body.web .noweb{display:none}
   <button class="mi noweb" id="updBtn"><em><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12a9 9 0 0 1 9-9 9.75 9.75 0 0 1 6.74 2.74L21 8"/><path d="M21 3v5h-5"/><path d="M21 12a9 9 0 0 1-9 9 9.75 9.75 0 0 1-6.74-2.74L3 16"/><path d="M8 16H3v5"/></svg></em><p><span>Frissítés keresése</span><small>Új verzió a telefonra</small></p></button>
   <button class="mi" id="temaBtn"><em><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2v2"/><path d="M14.837 16.385a6 6 0 1 1-7.223-7.222c.624-.147.97.66.715 1.248a4 4 0 0 0 5.26 5.259c.589-.255 1.396.09 1.248.715"/><path d="M16 12a4 4 0 0 0-4-4"/><path d="m19 5-1.256 1.256"/><path d="M20 12h2"/></svg></em><p><span>Megjelenés: készülék szerint</span><small>Koppints a váltáshoz: készülék szerint, világos, sötét</small></p></button>
   </div>
-  <div id="ver">Verzió: v36 (sötétebb megjelenés, vonalas ikonok)</div>
+  <div id="ver">Verzió: v37 (statisztika több útvonalra)</div>
  </div>
 </div></div>
 <div class="dlg" id="dlgHist"><div class="box">
  <h3>📈 Előzmények, statisztika</h3>
- <select id="hsScope"><option value="r"></option><option value="all">Minden útvonal</option></select>
+ <button class="btn" id="hsScope"><span></span><b>▾</b></button>
+ <div id="hsRts" class="mlinfo" style="display:none"><div class="hsg"><button class="chip" id="hsMind">Mind</button><button class="chip" id="hsEz">Csak a mostani</button></div><div id="hsRl"></div></div>
  <div class="seg"><button id="hsV1">Összesítő</button><button id="hsV2">Átemelőnként</button></div>
  <div id="hsSum"></div>
  <div id="hsLst">
@@ -737,9 +739,7 @@ body.web .noweb{display:none}
  <h3>Excel kitöltése</h3>
  <div id="xlFile" style="margin-bottom:6px;font-weight:600"></div>
  <div id="xlInfo" style="margin-bottom:10px"></div>
- <label for="xlHf">Hibafeltárás díja (Ft, a „Hibafeltárás” oszlopba; üresen hagyva nem írja be)</label>
- <input id="xlHf" inputmode="numeric" autocomplete="off">
- <small>A többi egységárat a táblázat saját képleteiből veszi. Kézzel beírt adatot nem ír felül.</small>
+ <small>Az egységárakat a táblázat saját képleteiből veszi. Kézzel beírt adatot nem ír felül.</small>
  <input type="file" id="xlIn" accept=".xlsx" style="display:none">
  <div id="xlFiles"></div>
  <div id="xlLaps"></div>
@@ -3446,7 +3446,6 @@ async function xlParse(R, name){
     return X;
 }
 const xlSerial = s => { const [y, m, d] = s.split("-").map(Number); return Math.round(Date.UTC(y, m-1, d) / 864e5) + 25569; };
-const hfPrice = p => p && xfOf(p) ? null : +(localStorage.getItem("xlHf") || 0) || null;
 /* Egy munkalap elvárt cellái: [oszlop, érték, „a képlet felülírható”]. */
 /* A Megjegyzésbe csak a leírás kerül, a bejelölt hibák nem. Ár csak az elvégzett (külön megrendelt) javításnál íródik be. */
 const rendV = t => /^\d{1,15}$/.test(t) ? +t : t;
@@ -3454,7 +3453,7 @@ function xlWant(X, kt, m, p){
   const c = X.c[kt], P = X.price, o = [], miss = [];
   const pr = (col, k, on) => { if (on && P[k] == null) miss.push(k); o.push([col, on ? P[k] == null ? null : P[k] : null]); };
   o.push([c.d, kt === "jav" ? xlSerial(m.d) : huDate(m.d)]);
-  if (kt === "hk") o.push([c.hf, hfPrice(p)]);
+  /* A „Hibafeltárás” díjoszlopához a program nem nyúl. */
   /* Javításnál kalibrálási díj csak akkor, ha tényleg volt új mérés. */
   pr(c.kal, "kal", m.tav != null && (kt === "hk" || ujMeres(p)));
   HIBAK.forEach(([k]) => pr(c[k], k, kt === "jav" && m.f && m.f[k]));
@@ -3482,7 +3481,7 @@ function rendJobs(f){
   allJobs(f).forEach(p => { if (!p.rend || !p.dev) return; const k = jobKey(p); if (!w.has(k)) o.set(k, p); });
   return o;
 }
-const jobSig = p => JSON.stringify([4, p.ml, hfPrice(p), p.rend || ""]);
+const jobSig = p => JSON.stringify([4, p.ml, null, p.rend || ""]);
 /* Az eszközhöz a programban megadott megrendelésszámok (ugyanazon Excel-állapothoz). */
 const ownRend = p => [p.dev.rend, ...allJobs(xfOf(p)).filter(q => q.dev && q.dev.id === p.dev.id && q.dev.rend === p.dev.rend && lapOf(q) === lapOf(p)).flatMap(q => [q.kt === "hk" ? q.rend : "", ...(q.ro || [])]).filter(Boolean)];
 const same = (a, b) => String(a == null ? "" : a) === String(b == null ? "" : b) || (a !== "" && b !== "" && a != null && b != null && !isNaN(a) && !isNaN(b) && +a === +b);
@@ -3786,14 +3785,12 @@ function xlShow(msg){
   const n = xlPending();
   $("xlFile").textContent = NATIVE ? "A telefonon kitöltött munkalapok szinkronnal a PC-re kerülnek, és ott íródnak be az Excelbe." : xlH ? "Összekapcsolt fájl: " + xlH.name : XL_FS ? "Még nincs összekapcsolt Excel-fájl." : "Ez a böngésző nem tud közvetlenül a fájlba írni (Chrome vagy Edge tud). Itt kitöltött másolatot tudsz letölteni.";
   $("xlInfo").textContent = `Kitöltött munkalap: ${xlJobs().size + noDev().length}, ebből még nincs az Excelben: ${n}.`;
-  $("xlHf").value = localStorage.getItem("xlHf") || "";
   $("xlLink").style.display = XL_FS ? "" : "none"; $("xlLink").textContent = xlH ? "Másik fájl választása" : "Excel-fájl összekapcsolása";
   $("xlGo").style.display = NATIVE || (XL_FS && !xlH && !xlX.size) ? "none" : ""; $("xlGo").textContent = XL_FS ? "📊 Kitöltés most" : "📊 Kitöltött másolat…";
   $("xlForce").style.display = "none";
   xlFajlLista(); lapLista(); if (msg !== undefined) $("xlStatus").textContent = msg;
 }
 $("xlBtn").onclick = () => { xlShow(""); open("dlgXl"); };
-$("xlHf").onchange = () => { const v = $("xlHf").value.replace(/\s/g, ""); if (v && !/^\d+$/.test(v)) return $("xlStatus").textContent = "A díj csak szám lehet."; if (v) localStorage.setItem("xlHf", v); else localStorage.removeItem("xlHf"); xlShow(""); };
 const xlGo = async force => {
   const st = t => $("xlStatus").textContent = t;
   try {
@@ -4036,21 +4033,37 @@ function savok(to, n, kor, egy){
   to.append(c); return c;
 }
 const pct = (a, b) => Math.round(a / b * 100) + "%";
-function openHist(all){ $("hsScope").value = all ? "all" : "r"; $("hsQ").value = ""; hsTab = ""; hsNez(1); $("hsScope").options[0].textContent = S.name; renderHist(); open("dlgHist"); }
+/* A statisztikába bepipált útvonalak. Ha a legutóbbi válogatásban a mostani útvonal is benne van, az marad. */
+let hsR = new Set();
+const hsOk = o => o.kor && (o.e.length || !o.stops.every(p => p.kt && !p.dev && [...o.routes].some(r => isSgn(p, r))));
+function hsRts(){ const all = [...histIx().values()].filter(hsOk); return DB.routes.map(r => [r, all.filter(o => o.routes.has(r)).length]).filter(([r, n]) => n || r === S).sort((a, b) => (b[0] === S) - (a[0] === S) || a[0].name.localeCompare(b[0].name, "hu", {numeric: true})); }
+function hsSel(ids){ hsR = new Set(ids); localStorage.setItem("hsR", JSON.stringify([...hsR])); hsTab = ""; hsRlDraw(); renderHist(); }
+function hsRlDraw(){
+  const l = hsRts(), b = $("hsRl"); b.innerHTML = "";
+  l.forEach(([r, n]) => { const e = jobEl("label", "cbrow"), c = document.createElement("input"); c.type = "checkbox"; c.checked = hsR.has(r.id); c.onchange = () => { const y = b.scrollTop; c.checked ? hsR.add(r.id) : hsR.delete(r.id); hsSel(hsR); b.scrollTop = y; }; e.append(c, jobEl("span", "", r.name), jobEl("small", "", `${n} átemelő`)); b.append(e); });
+  const v = l.filter(([r]) => hsR.has(r.id)).map(([r]) => r.name); $("hsScope").firstElementChild.textContent = !v.length ? "Válassz útvonalat" : v.length === l.length && v.length > 2 ? `Minden útvonal (${v.length})` : v.length > 2 ? `${v.length} útvonal: ${v.slice(0, 2).join(", ")}…` : v.join(" + ");
+}
+$("hsScope").onclick = () => { const e = $("hsRts"); e.style.display = e.style.display ? "" : "none"; };
+$("hsMind").onclick = () => hsSel(hsRts().map(([r]) => r.id)); $("hsEz").onclick = () => hsSel([S.id]);
+function openHist(){
+  let l = []; try { l = JSON.parse(localStorage.getItem("hsR") || "[]").filter(id => DB.routes.some(r => r.id === id)); } catch {}
+  hsR = new Set(l.includes(S.id) ? l : [S.id]); $("hsQ").value = ""; hsTab = ""; $("hsRts").style.display = "none"; hsNez(1); hsRlDraw(); renderHist(); open("dlgHist");
+}
 function renderHist(){
-  const all = $("hsScope").value === "all", q = norm($("hsQ").value).split(/\s+/).filter(Boolean);
-  const l = [...histIx().values()].filter(o => o.kor && (all || o.routes.has(S)) && (o.e.length || !o.stops.every(p => p.kt && !p.dev && [...o.routes].some(r => isSgn(p, r))))).map(o => ({o, st: hibaStat(o), sz: szenzor(o)}));
+  const rs = DB.routes.filter(r => hsR.has(r.id)), q = norm($("hsQ").value).split(/\s+/).filter(Boolean);
+  const l = [...histIx().values()].filter(o => hsOk(o) && rs.some(r => o.routes.has(r))).map(o => ({o, st: hibaStat(o), sz: szenzor(o)}));
   const box = $("hsSum"), li = $("hsList"); box.innerHTML = ""; li.innerHTML = "";
   const kor = l.reduce((a, x) => a + x.st.kor, 0), life = l.flatMap(x => x.sz.life), due = l.filter(x => x.sz.due);
   const add = (to, cls, t) => { const e = jobEl("div", cls, t); to.append(e); return e; };
   $("hsTabs").innerHTML = ""; $("hsQ").style.display = l.length ? "" : "none";
-  if (!l.length) add(li, "empty", "Itt még nincs átemelő."); if (!l.length) return add(box, "empty", "Itt még nincs olyan átemelő, amelyhez hibafeltárás kör indult volna.");
+  if (!l.length) add(li, "empty", rs.length ? "Itt még nincs átemelő." : "Pipálj be legalább egy útvonalat."); if (!l.length) return add(box, "empty", !rs.length ? "Pipálj be legalább egy útvonalat." : "Itt még nincs olyan átemelő, amelyhez hibafeltárás kör indult volna.");
   const van = x => x.o.e.length > 0, hibas = l.filter(x => x.st.sum), vanN = l.filter(van).length, hibaN = l.reduce((a, x) => a + x.st.sum, 0);
   csempe(box, [[l.length, "átemelő"], [kor, "karbantartás"], [hibaN, "hiba"], [due.length, "szenzorcsere", due.length]]);
   const c = savok(box, k => l.reduce((a, x) => a + (x.st.n[k] || 0), 0), kor, "egy átemelőn ");
   if (c) { const d = document.createElement("details"); d.append(jobEl("summary", "hint", "Mit jelentenek a számok?"), jobEl("div", "hint", `A százalék azt mutatja, a karbantartások mekkora részénél fordult elő a hiba. Félévenkénti karbantartással számol, és minél több kör van benne, annál pontosabb. Átlag: ${(hibaN / kor).toFixed(2).replace(".", ",")} hiba karbantartásonként.`)); c.append(d); }
   else add(box, "mlinfo", kor ? "Eddig nem volt hiba." : "Még nincs kitöltött munkalap. A hibák az első kör vagy a régi Excelek beolvasása után jelennek meg itt.");
   if (hibas.length) { const w = add(box, "mlinfo"); add(w, "hsb", "Legtöbbet hibás átemelők"); [...hibas].sort((x, y) => y.st.sum - x.st.sum).slice(0, 3).forEach(x => { const e = add(w, "f3"); e.append(jobEl("span", "", x.o.name), jobEl("b", "", `${x.st.sum} hiba ›`)); e.onclick = () => openDev(x.o.k); }); }
+  if (rs.length > 1) { const w = add(box, "mlinfo"); add(w, "hsb", "Útvonalanként"); rs.map(r => { const x = l.filter(y => y.o.routes.has(r)); return [r, x.reduce((a, y) => a + y.st.sum, 0), x.reduce((a, y) => a + y.st.kor, 0)]; }).sort((a, b) => b[1] - a[1] || a[0].name.localeCompare(b[0].name, "hu", {numeric: true})).forEach(([r, h, k]) => { const e = add(w, "f3"); e.style.cursor = "default"; e.append(jobEl("span", "", r.name), jobEl("b", "", k ? `${h} hiba / ${k} karbantartás` : "még nincs adat")); }); }
   if (life.length) add(box, "mlinfo", `A szenzorok átlagosan ${Math.round(life.reduce((a, b) => a + b, 0) / life.length)} hónapig bírták (${life.length} csere alapján).`);
   const T = [["van", "Van előzmény", van], ["hiba", "Volt hibája", x => x.st.sum], ["csere", "Szenzorcsere", x => x.sz.due], ["ures", "Még üres", x => !van(x)], ["mind", "Mind", () => true]].map(x => [...x, l.filter(x[2]).length]);
   const akt = (T.find(x => x[0] === hsTab && x[3]) || T.find(x => x[0] === "van" && x[3]) || T.find(x => x[0] === "csere" && x[3]) || [""])[0];
@@ -4061,15 +4074,15 @@ function renderHist(){
   hsSor = f.map(x => x.o.k);
   f.forEach(({o, st, sz}) => {
     const d = jobEl("div", "hsi" + (sz.due ? " un" : st.sum ? " hb" : "")), n = jobEl("div", "nm", o.name); n.style.whiteSpace = "normal"; d.append(n);
-    const ut = o.e.map(x => x.ml.d || "").sort().pop(); if (ut) d.append(jobEl("span", "dt", huDate(ut)));
+    const ut = o.e.map(x => x.ml.d || "").sort().pop(); if (ut) d.append(jobEl("span", "dt", huDate(ut))); if (rs.length > 1) d.append(jobEl("div", "jl", rs.filter(r => o.routes.has(r)).map(r => r.name).join(", ")));
     const g = jobEl("div", "bd"); HF.filter(([k]) => st.n[k]).forEach(([k, t]) => g.append(jobEl("span", "h", t.replace(/ hiba$/, "") + (st.n[k] > 1 ? ` ${st.n[k]}×` : "")))); if (st.kor && !st.sum) g.append(jobEl("span", "j", "nem volt hibája"));
     if (sz.due) g.append(jobEl("span", "s", sz.late ? "⏳ szenzor lejárt" : "⏳ szenzorcsere most")); else if (sz.st) g.append(jobEl("span", "", `szenzor ${sz.kor} hónapos`)); if (g.children.length) d.append(g);
     d.onclick = () => openDev(o.k); li.append(d);
   });
   if (q.length && !f.length) add(li, "empty", "Nincs találat.");
 }
-$("hsScope").onchange = () => { hsTab = ""; renderHist(); }; $("hsQ").oninput = renderHist;
-$("histBtn").onclick = () => openHist(false);
+$("hsQ").oninput = renderHist;
+$("histBtn").onclick = () => openHist();
 function openDev(k){ histKey = k; renderDev(); open("dlgDev"); }
 function renderDev(){
   const o = histIx().get(histKey); if (!o) return close("dlgDev");
