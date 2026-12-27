@@ -255,7 +255,7 @@ body.web .noweb{display:none}
    <button id="updBtn" class="noweb">⟳ Frissítés keresése</button>
    <div class="msec">Veszélyes</div>
    <button id="clear" class="dz">🗑 Az útvonal összes pontjának törlése…</button>
-   <div id="ver">Verzió: v30 (előzmények, szenzorfigyelés, térkép internet nélkül)</div>
+   <div id="ver">Verzió: v31 (új Excel-fül körönként, átnevezés az Excelben)</div>
   </div>
  </div>
  <button class="btn" id="rendBar" style="flex:none;width:100%;margin-bottom:6px;padding:6px 10px;min-height:0;font-size:13px;font-weight:500;display:none"></button>
@@ -601,6 +601,8 @@ body.web .noweb{display:none}
   <div id="hkSum" style="margin-bottom:8px;font-weight:600"></div>
   <div id="hkPair"></div>
  </div>
+ <label for="hkLap">Melyik Excel-fülre kerüljön ez a feltárás és a hozzá tartozó javítás?</label><select id="hkLap"></select>
+ <div id="hkLjW"><label for="hkLj">Az új fül első jegyzőkönyvszáma (ha üres, ez lesz)</label><input id="hkLj" autocomplete="off" inputmode="numeric"></div>
  <label for="hkRend">Megrendelés száma (hibafeltárás, kalibrálás)</label><input id="hkRend" autocomplete="off" inputmode="numeric">
  <input type="file" id="hkIn" accept=".xlsx" style="display:none">
  <div id="hkStatus" class="kst"></div>
@@ -1369,7 +1371,7 @@ $("ptSave").onclick = () => {
   p.lat = lat; p.lon = lon;
   if (moved) delete p.apx;
   if (kind === "stop" || kind === "book") {
-    p.name = $("ptName").value.trim() || p.name;
+    if (kind === "stop") { atnevez(p, $("ptName").value.trim()); if (p.xn) setTimeout(xlSoon); } else p.name = $("ptName").value.trim() || p.name;
     const nn = $("ptNote").value.trim();
     p.desc = $("ptDesc").value.trim();
     if (nn !== (p.note || "")) { p.note = nn; p.noteAck = false; }
@@ -3196,6 +3198,8 @@ function zipWrite(z){
 }
 const unx = s => s.replace(/&lt;/g, "<").replace(/&gt;/g, ">").replace(/&quot;/g, '"').replace(/&apos;/g, "'").replace(/&#(\d+);/g, (_, n) => String.fromCodePoint(+n)).replace(/&#x([\da-f]+);/gi, (_, n) => String.fromCodePoint(parseInt(n, 16))).replace(/&amp;/g, "&");
 const tText = x => [...x.replace(/<rPh[\s\S]*?<\/rPh>/g, "").matchAll(/<t(?:\s[^>]*)?>([\s\S]*?)<\/t>/g)].map(m => unx(m[1])).join("");
+const colS = n => { let s = ""; while (n) { s = String.fromCharCode(65 + (n - 1) % 26) + s; n = Math.floor((n - 1) / 26); } return s; };
+const fsetOf = xml => new Set([...xml.matchAll(/<c r="([A-Z]+\d+)"[^>]*><f[\s>\/]/g)].map(m => m[1]));
 const colN = c => [...c].reduce((a, x) => a * 26 + x.charCodeAt(0) - 64, 0);
 const CELL = /<c\s[^>]*?(?:\/>|>[\s\S]*?<\/c>)/g;
 /* Az oszlopokat a fejléc szövege alapján keressük, így beszúrt oszlop esetén sem csúszik el a kitöltés. A „Javítás dátuma” oszloptól kezdődik a javítási blokk. */
@@ -3205,14 +3209,18 @@ const XCOL = {
   jav: {d: /^javitas datuma$/, kal: /^javitas utani kalibralas$/, sz: /^szenzor hiba$/, lb: /^legszallito berendezes/, lv: /^legszallito vezetek/, tp: /^tapellatas/, ki: /^t\S*do kijelzo/, tav: /^javitas utan tavadon/, sca: /^javitas utan scada/, el: /^javitas utani megjegyzes$/, km: /^javitas km$/, ho: /^javitasnal mert/, rend: /^javitas megrendeles szama$/}
 };
 async function xlOpen(buf){
-  const z = zipRead(buf), wb = await zipText(z, "xl/workbook.xml"), rel = await zipText(z, "xl/_rels/workbook.xml.rels") || "";
-  const ss = [...(await zipText(z, "xl/sharedStrings.xml") || "").matchAll(/<si>([\s\S]*?)<\/si>/g)].map(m => tText(m[1]));
-  for (const sh of wb.matchAll(/<sheet\s[^>]*>/g)) {
+  const z = zipRead(buf), R = {z, wb: await zipText(z, "xl/workbook.xml"), ss: [...(await zipText(z, "xl/sharedStrings.xml") || "").matchAll(/<si>([\s\S]*?)<\/si>/g)].map(m => tText(m[1]))};
+  for (const n of xlNames(R)) { const X = await xlParse(R, n); if (X) return X; }
+  throw new Error("Nem találom a berendezésjegyzéket (Azonosító és Javítás dátuma oszlop).");
+}
+/* Egy lap nyers cellái: {path, xml, rows, f}. */
+async function xlRaw(R, name){
+    const z = R.z, rel = await zipText(z, "xl/_rels/workbook.xml.rels") || "", sh = [...R.wb.matchAll(/<sheet\s[^>]*>/g)].find(m => unx((m[0].match(/name="([^"]+)"/) || [])[1] || "") === name); if (!sh) return null;
     const rid = (sh[0].match(/r:id="([^"]+)"/) || [])[1], rl = [...rel.matchAll(/<Relationship\s[^>]*>/g)].find(m => m[0].includes(`Id="${rid}"`));
-    if (!rl) continue;
-    const tg = rl[0].match(/Target="([^"]+)"/)[1], path = tg.startsWith("/") ? tg.slice(1) : "xl/" + tg, xml = await zipText(z, path);
-    if (!xml) continue;
-    const X = {z, wb, path, xml, rows: new Map(), f: new Map(), name: unx((sh[0].match(/name="([^"]+)"/) || [])[1] || "")};
+    if (!rl) return null;
+    const tg = rl[0].match(/Target="([^"]+)"/)[1], path = tg.startsWith("/") ? tg.slice(1) : "xl/" + tg, xml = await zipText(z, path), ss = R.ss;
+    if (!xml) return null;
+    const X = {z, ss, wb: R.wb, path, xml, rows: new Map(), f: new Map(), name};
     for (const r of xml.matchAll(/<row\s[^>]*?r="(\d+)"[^>]*?(?:\/>|>([\s\S]*?)<\/row>)/g)) {
       const o = {};
       for (const c of (r[2] || "").matchAll(CELL)) {
@@ -3222,8 +3230,13 @@ async function xlOpen(buf){
       }
       X.rows.set(+r[1], o);
     }
+    return X;
+}
+/* Berendezésjegyzék típusú lap: megvannak az oszlopai, eszközei, egységárai. Másféle lapnál null. */
+async function xlParse(R, name){
+    const X = await xlRaw(R, name); if (!X) return null;
     const hd = Object.entries(X.rows.get(1) || {}).map(([c, t]) => [c, norm(t).replace(/\s+/g, " ").trim()]).sort((a, b) => colN(a[0]) - colN(b[0]));
-    const jd = hd.find(x => XCOL.jav.d.test(x[1])); if (!jd || !hd.some(x => XCOL.base.id.test(x[1]))) continue;
+    const jd = hd.find(x => XCOL.jav.d.test(x[1])); if (!jd || !hd.some(x => XCOL.base.id.test(x[1]))) return null;
     const jn = colN(jd[0]); X.c = {};
     for (const [b, m] of Object.entries(XCOL)) { X.c[b] = {}; for (const [k, re] of Object.entries(m)) { const h = hd.find(x => re.test(x[1]) && (b === "jav" ? colN(x[0]) >= jn : colN(x[0]) < jn)); if (h) X.c[b][k] = h[0]; else throw new Error("Hiányzó oszlop a táblázatban (" + b + "/" + k + ")."); } }
     X.devs = [];
@@ -3233,8 +3246,6 @@ async function xlOpen(buf){
     for (const [k] of HIBAK) { const b = sum && fl.find(([, t]) => t === X.c.hk[k] + sum), c = b && fl.map(([, t]) => t.match(new RegExp("^" + b[0] + "/(\\d+)$"))).find(Boolean); if (c) X.price[k] = +c[1]; }
     const kc = fl.map(([, t]) => t.match(new RegExp("^IF\\(" + X.c.hk.kal + "\\d+=(\\d+),"))).find(Boolean); if (kc) X.price.kal = +kc[1];
     return X;
-  }
-  throw new Error("Nem találom a berendezésjegyzéket (Azonosító és Javítás dátuma oszlop).");
 }
 const xlSerial = s => { const [y, m, d] = s.split("-").map(Number); return Math.round(Date.UTC(y, m-1, d) / 864e5) + 25569; };
 const hfPrice = () => +(localStorage.getItem("xlHf") || 0) || null;
@@ -3256,31 +3267,33 @@ function xlWant(X, kt, m, p){
   return {cells: o.map(([col, v, f, own]) => ({col, v: v == null || v === "" ? null : v, f, own: own || []})), miss};
 }
 /* Egy megálló Excel-feladatai. Ha a javítás ugyanabban az útvonalban indult, a feltárás lapja (hk) és száma (hkr) is megmarad. */
-const jobsOf = p => !p.kt ? [] : [p, ...(p.kt === "jav" && p.hkr != null ? [{kt: "hk", ml: p.hk, rend: p.hkr, ro: p.ro, dev: p.dev, id: p.id}] : [])];
+const jobsOf = p => !p.kt ? [] : [p, ...(p.kt === "jav" && p.hkr != null ? [{kt: "hk", ml: p.hk, rend: p.hkr, ro: p.ro, dev: p.dev, id: p.id, lap: p.lap, lj: p.lj}] : [])];
 /* Lezárt körnél az utolsó lapok még beíródnak az Excelbe, amíg az eszközhöz nem indul új kör. */
-const zartJobs = p => { if (p.kt || !p.dev || !p.hist || !p.hist.length) return []; const z = Math.max(...p.hist.map(h => h.z)), l = p.hist.filter(h => h.z === z), hk = (l.find(h => h.kt === "hk") || {}).ml; return l.map(h => ({kt: h.kt, ml: h.ml, hk: h.kt === "jav" ? hk : undefined, rend: h.rend || undefined, ro: p.ro, dev: {...p.dev, rend: h.dr != null ? h.dr : p.dev.rend}, id: p.id})); };
-const allJobs = () => { const st = DB.routes.flatMap(r => r.stops), act = new Set(st.filter(p => p.kt && p.dev).map(p => p.dev.id)); return [...st.flatMap(jobsOf), ...st.filter(p => !p.dev || !act.has(p.dev.id)).flatMap(zartJobs)]; };
+const zartJobs = p => { const hs = (p.hist || []).filter(h => !h.imp); if (!p.dev || !hs.length) return []; const z = Math.max(...hs.map(h => h.z)), l = hs.filter(h => h.z === z), hk = (l.find(h => h.kt === "hk") || {}).ml; return l.map(h => ({kt: h.kt, ml: h.ml, hk: h.kt === "jav" ? hk : undefined, rend: h.rend || undefined, ro: p.ro, dev: {...p.dev, rend: h.dr != null ? h.dr : p.dev.rend}, id: p.id, lap: h.lap, lj: h.lj})); };
+const allJobs = () => { const st = DB.routes.flatMap(r => r.stops), act = new Set(st.filter(p => p.kt && p.dev).map(p => p.dev.id + "|" + lapOf(p))); return [...st.flatMap(jobsOf), ...st.flatMap(zartJobs).filter(p => !act.has(p.dev.id + "|" + lapOf(p)))]; };
+const jobKey = p => p.dev.id + "|" + p.kt + "|" + p.dev.rend + (p.lap ? "|" + p.lap : "");
 function xlJobs(){
   const best = new Map();
-  allJobs().forEach(p => { if (!p.ml || !p.dev) return; const k = p.dev.id + "|" + p.kt, q = best.get(k + "|" + p.dev.rend); if (!q || p.ml.d > q.ml.d || (p.ml.d === q.ml.d && (p.ml.t || 0) > (q.ml.t || 0))) best.set(k + "|" + p.dev.rend, p); });
+  allJobs().forEach(p => { if (!p.ml || !p.dev) return; const k = jobKey(p), q = best.get(k); if (!q || p.ml.d > q.ml.d || (p.ml.d === q.ml.d && (p.ml.t || 0) > (q.ml.t || 0))) best.set(k, p); });
   return best;
 }
 /* A kör megrendelésszáma minden párosított helyszínhez beíródik, munkalap nélkül is. Ahol már van munkalap, ott az viszi be a számot. */
 function rendJobs(){
   const w = xlJobs(), o = new Map();
-  allJobs().forEach(p => { if (!p.rend || !p.dev) return; const k = p.dev.id + "|" + p.kt + "|" + p.dev.rend; if (!w.has(k)) o.set(k, p); });
+  allJobs().forEach(p => { if (!p.rend || !p.dev) return; const k = jobKey(p); if (!w.has(k)) o.set(k, p); });
   return o;
 }
 const jobSig = p => JSON.stringify([4, p.ml, hfPrice(), p.rend || ""]);
 /* Az eszközhöz a programban megadott megrendelésszámok (ugyanazon Excel-állapothoz). */
-const ownRend = p => [p.dev.rend, ...allJobs().filter(q => q.dev && q.dev.id === p.dev.id && q.dev.rend === p.dev.rend).flatMap(q => [q.kt === "hk" ? q.rend : "", ...(q.ro || [])]).filter(Boolean)];
+const ownRend = p => [p.dev.rend, ...allJobs().filter(q => q.dev && q.dev.id === p.dev.id && q.dev.rend === p.dev.rend && lapOf(q) === lapOf(p)).flatMap(q => [q.kt === "hk" ? q.rend : "", ...(q.ro || [])]).filter(Boolean)];
 const same = (a, b) => String(a == null ? "" : a) === String(b == null ? "" : b) || (a !== "" && b !== "" && a != null && b != null && !isNaN(a) && !isNaN(b) && +a === +b);
-function xlApply(X, L, force){
+function xlApply(X, L, force, lap = ""){
   const byId = new Map(X.devs.map(d => [d.id, d])), set = new Map(), rep = {n: 0, rn: 0, rother: 0, conf: [], other: [], miss: new Set(), done: {}};
   for (const [key, p] of xlJobs()) {
+    if (lapOf(p) !== lap) continue;
     const d = byId.get(p.dev.id);
     const lr = L[X.name + "|" + p.dev.rend + "|" + p.dev.id + "|hk|" + X.c.base.rend];
-    if (!d || !(ownRend(p).includes(d.rend) || (lr != null && same(lr, d.rend)))) { rep.other.push(p.dev.id); rep.done["sig|" + key] = jobSig(p); continue; }
+    if (!d || !(lap || ownRend(p).includes(d.rend) || (lr != null && same(lr, d.rend)))) { rep.other.push(p.dev.id); rep.done["sig|" + key] = jobSig(p); continue; }
     const {cells, miss} = xlWant(X, p.kt, p.ml, p); miss.forEach(x => rep.miss.add(x)); let ch = false, cf = false;
     for (const {col, v, f, own} of cells) {
       const ref = col + d.row, now = X.rows.get(d.row)[col], lk = X.name + "|" + p.dev.rend + "|" + d.id + "|" + p.kt + "|" + col, last = L[lk], isF = X.fset.has(ref);
@@ -3294,9 +3307,10 @@ function xlApply(X, L, force){
     if (!cf) rep.done["sig|" + key] = jobSig(p);
   }
   for (const [key, p] of rendJobs()) {
+    if (lapOf(p) !== lap) continue;
     const d = byId.get(p.dev.id), base = X.c.base.rend, col = p.kt === "jav" ? X.c.jav.rend : base, v = rendV(p.rend), pre = X.name + "|" + p.dev.rend + "|" + p.dev.id + "|", lk = pre + p.kt + "|" + col, lr = L[pre + "hk|" + base], own = ownRend(p);
     rep.done["rsig|" + key] = p.rend;
-    if (!d || !(own.includes(d.rend) || (lr != null && same(lr, d.rend)))) { rep.rother++; continue; }
+    if (!d || !(lap || own.includes(d.rend) || (lr != null && same(lr, d.rend)))) { rep.rother++; continue; }
     const ref = col + d.row, now = X.rows.get(d.row)[col];
     if (same(now, v)) { rep.done[lk] = v; continue; }
     if (X.fset.has(ref) || (now !== "" && now != null && !(L[lk] !== undefined && same(now, L[lk])) && !(p.kt === "hk" ? own : p.ro || []).includes(String(now)) && !force)) { rep.conf.push(ref); delete rep.done["rsig|" + key]; continue; }
@@ -3325,7 +3339,9 @@ function xlPatch(X, set){
   return xml;
 }
 async function xlBuild(X, set){
-  await zipSet(X.z, X.path, xlPatch(X, set));
+  await zipSet(X.z, X.path, xlPatch(X, set)); return xlFinish(X);
+}
+async function xlFinish(X){
   /* A képletek (összegek, jegyzőkönyvszám) megnyitáskor számolódjanak újra. */
   let wb = X.wb; wb = /<calcPr\b/.test(wb) ? wb.replace(/<calcPr\b([^>]*?)(\/?)>/, (_, a, e) => `<calcPr${a.replace(/\s*fullCalcOnLoad="\d"/, "")} fullCalcOnLoad="1"${e}>`) : wb.replace("</workbook>", '<calcPr fullCalcOnLoad="1"/></workbook>');
   await zipSet(X.z, "xl/workbook.xml", wb);
@@ -3336,7 +3352,101 @@ async function xlBuild(X, set){
   }
   return zipWrite(X.z);
 }
-async function xlRead(buf){ const X = await xlOpen(buf); X.fset = new Set([...X.xml.matchAll(/<c r="([A-Z]+\d+)"[^>]*><f[\s>\/]/g)].map(m => m[1])); return X; }
+async function xlRead(buf){ const X = await xlOpen(buf); X.fset = fsetOf(X.xml); return X; }
+
+/* ---------- Több Excel-lap: minden következő feltárás és javítás új fülre kerül ---------- */
+/* A megálló lap mezője mondja meg, melyik fülre tartozik a kör (üres: a fő berendezésjegyzék). A fül az első kitöltéskor készül el, a fő lap üres másolataként. */
+const LAPN = /^(\d{4})\. (I|II)\. félév( \(\d+\))?$/, lapOf = p => p.lap || "", rootOf = X => X.root || X;
+const xlNames = X => [...rootOf(X).wb.matchAll(/<sheet\s[^>]*>/g)].map(m => unx((m[0].match(/name="([^"]+)"/) || [])[1] || ""));
+async function xlLap(X, lap, jsz){
+  const R = rootOf(X); R.laps = R.laps || new Map(); if (R.laps.has(lap)) return R.laps.get(lap);
+  if (!xlNames(R).includes(lap)) await xlUjLap(R, lap, jsz);
+  const Y = await xlParse(R, lap); if (!Y) throw new Error(`A(z) „${lap}” fülön nem találom a berendezésjegyzék oszlopait.`);
+  Y.root = R; Y.fset = fsetOf(Y.xml); R.laps.set(lap, Y); return Y;
+}
+/* A jegyzőkönyvszám képlete: "2026BI"&TEXT(436+COUNTIF(…)). Az új fülön ugyanabban az évben az utolsó szám után, új évben elölről indul, ha nincs más megadva. */
+const JSZ = /("|&quot;)(\d{4})BI\1(&amp;|&)TEXT\((\d+)\+COUNTIF/;
+async function xlJsz(X, lap){
+  const R = rootOf(X), ns = xlNames(R).filter(n => LAPN.test(n) && n !== lap); let best = null;
+  for (const Y of [R, ...await Promise.all(ns.map(n => xlLap(R, n)))]) { const m = Y.xml.match(JSZ); if (m) { const n = +m[4] + Y.devs.filter(d => Y.price.kal != null && +Y.rows.get(d.row)[Y.c.hk.kal] === Y.price.kal).length; if (!best || +m[2] > best.y || (+m[2] === best.y && n > best.n)) best = {y: +m[2], n}; } }
+  const y = +(lap.match(/^\d{4}/) || [new Date().getFullYear()])[0]; return best ? {y, n: best.y === y ? best.n + 1 : 1} : null;
+}
+async function xlUjLap(R, lap, jsz){
+  const q = await xlJsz(R, lap), set = new Map(), b = R.c.base, keep = new Set([b.id, b.nev, b.uv, b.mv, b.tel, b.ut, b.hrsz, b.tip, b.gy]), from = Math.min(...Object.values(R.c.hk).map(colN));
+  for (const d of R.devs) for (const [c, v] of Object.entries(R.rows.get(d.row))) if (v !== "" && colN(c) >= from && !keep.has(c) && !R.fset.has(c + d.row)) set.set(c + d.row, null);
+  let xml = xlPatch(R, set).replace(/ tabSelected="1"/, "").replace(/(<worksheet\b[^>]*?) xr:uid="[^"]*"/, "$1").replace(/(<pageSetup\b[^>]*?) r:id="[^"]*"/, "$1").replace(/<(drawing|legacyDrawing|legacyDrawingHF|picture)\b[^>]*\/>|<(tableParts|oleObjects|controls|customProperties)\b[\s\S]*?<\/\2>|<extLst>[\s\S]*?<\/extLst>(?=\s*<\/worksheet>)/g, "");
+  if (q) xml = xml.replace(new RegExp(JSZ.source, "g"), (_, a, y, e) => `${a}${q.y}BI${a}${e}TEXT(${(jsz || q.n) - 1}+COUNTIF`);
+  let n = 1; while (R.z.some(f => f.name === `xl/worksheets/sheet${n}.xml`)) n++;
+  const path = `xl/worksheets/sheet${n}.xml`, rels = await zipText(R.z, "xl/_rels/workbook.xml.rels"); let k = 1; while (rels.includes(`Id="rId${k}"`)) k++;
+  const add = async (name, text) => { R.z.push({name, time: R.z[0].time}); await zipSet(R.z, name, text); };
+  await add(path, xml); await zipSet(R.z, "xl/_rels/workbook.xml.rels", rels.replace("</Relationships>", `<Relationship Id="rId${k}" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/worksheet" Target="worksheets/sheet${n}.xml"/></Relationships>`));
+  await zipSet(R.z, "[Content_Types].xml", (await zipText(R.z, "[Content_Types].xml")).replace("</Types>", `<Override PartName="/${path}" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/></Types>`));
+  /* A fül a fő lap után kerül; a mögötte lévő lapok sorszáma eggyel nő. */
+  const sh = [...R.wb.matchAll(/<sheet\s[^>]*>/g)].map(m => m[0]), i = sh.findIndex(s => unx((s.match(/name="([^"]+)"/) || [])[1] || "") === R.name), id = Math.max(...sh.map(s => +(s.match(/sheetId="(\d+)"/) || [0, 0])[1])) + 1;
+  let wb = R.wb.replace(/localSheetId="(\d+)"/g, (a, v) => `localSheetId="${+v > i ? +v + 1 : v}"`).replace(/(activeTab|firstSheet)="(\d+)"/g, (a, t, v) => `${t}="${+v > i ? +v + 1 : v}"`);
+  wb = wb.replace(sh[i], () => sh[i] + `<sheet name="${esc(lap)}" sheetId="${id}" r:id="rId${k}"/>`);
+  const fl = wb.match(/<definedName name="_xlnm\._FilterDatabase"[^>]*localSheetId="(\d+)"[^>]*>([^<]*)<\/definedName>/); if (fl && +fl[1] === i) wb = wb.replace("</definedNames>", () => `<definedName name="_xlnm._FilterDatabase" localSheetId="${i + 1}" hidden="1">'${esc(lap)}'!${fl[2].split("!").pop()}</definedName></definedNames>`);
+  R.wb = wb; R.uj = [...(R.uj || []), lap];
+}
+/* Minden kör a saját fülére, és az átnevezett átemelők neve minden olyan fülre, ahol az azonosítójuk szerepel. */
+async function xlAll(X, L, force){
+  const laps = [...new Set([...xlJobs().values(), ...rendJobs().values()].map(lapOf))], rep = {n: 0, rn: 0, rother: 0, conf: [], other: [], miss: new Set(), done: {}, parts: new Map(), nevek: [], nevmiss: []};
+  for (const lap of new Set(["", ...laps])) {
+    const js = lap && allJobs().find(p => lapOf(p) === lap && p.lj), Y = lap ? await xlLap(X, lap, js && js.lj) : X, r = xlApply(Y, L, force, lap);
+    ["n", "rn", "rother"].forEach(k => { rep[k] += r[k]; }); rep.conf.push(...r.conf.map(c => lap ? lap + ": " + c : c)); rep.other.push(...r.other); r.miss.forEach(m => rep.miss.add(m)); Object.assign(rep.done, r.done);
+    if (r.set.size) rep.parts.set(Y.path, {xml: Y.xml, set: r.set});
+  }
+  const nv = xlNev(); if (nv.size) await xlAtnevez(X, nv, rep);
+  rep.uj = X.uj || []; rep.set = {size: [...rep.parts.values()].reduce((a, p) => a + p.set.size, 0) + rep.uj.length}; return rep;
+}
+async function xlBuildAll(X, rep){ for (const [path, p] of rep.parts) await zipSet(X.z, path, xlPatch(p, p.set)); return xlFinish(X); }
+
+/* Átnevezés: p.xn = {n: új név, o: régi név, t}; az Excelbe írás után törlődik. */
+function atnevez(p, n){
+  if (!n || n === p.name) return; const o = p.name; p.name = n;
+  p.xn = {n, o: p.xn ? p.xn.o : o, t: Date.now()};
+  if (p.dev) { const id = p.dev.id; DB.routes.forEach(r => r.stops.forEach(q => { if (q.dev && q.dev.id === id) q.dev.nev = n; })); }
+}
+const xlNev = () => { const m = new Map(); DB.routes.forEach(r => r.stops.forEach(p => { if (p.xn && p.dev && !isSgn(p, r)) { const q = m.get(p.dev.id); if (!q || p.xn.t > q.t) m.set(p.dev.id, p.xn); } })); return m; };
+async function xlAtnevez(X, nv, rep){
+  const main = new Map(X.devs.map(d => [d.id, d])), k = t => norm(t).replace(/\s+/g, " ").trim(), ok = new Set();
+  for (const name of xlNames(X)) {
+    const s = await xlRaw(X, name); if (!s) continue; const part = rep.parts.get(s.path) || {xml: s.xml, set: new Map()}, fs = fsetOf(s.xml); let ch = false;
+    for (const [row, o] of s.rows) for (const [c, v] of Object.entries(o)) {
+      const id = String(v).trim(), x = nv.get(id) || nv.get(olmOf(id) === id.replace(/\s/g, "") ? olmOf(id) : ""), d = x && main.get(olmOf(id) || id); if (!d) continue;
+      const nc = c === X.c.base.id && s.xml === X.xml ? X.c.base.nev : colS(colN(c) + 1), ref = nc + row, now = String(o[nc] == null ? "" : o[nc]);
+      if (fs.has(ref) || (k(now) !== k(d.nev) && k(now) !== k(x.o))) { if (now === x.n) ok.add(d.id); continue; }
+      ok.add(d.id); if (now !== x.n) { part.set.set(ref, x.n); ch = true; } }
+    if (ch) rep.parts.set(s.path, part);
+  }
+  nv.forEach((x, id) => (ok.has(id) ? rep.nevek : rep.nevmiss).push(x.n)); rep.nevid = [...nv].map(([id, x]) => [id, x.t]);
+}
+function xlNevKesz(rep){ if (!rep.nevid) return; const m = new Map(rep.nevid); let n = 0; DB.routes.forEach(r => r.stops.forEach(p => { if (p.xn && p.dev && m.has(p.dev.id) && p.xn.t <= m.get(p.dev.id)) { delete p.xn; n++; } })); if (n) save(); }
+
+/* Melyik fülre kerüljön az induló kör: amíg az utolsó fülön ezek az átemelők még üresek, arra; különben újra. */
+async function lapValaszt(r, X, pair){
+  const last = new Map(), hit = (l, d) => { if ((last.get(l) || "") <= d) last.set(l, d); }, tele = new Set(), d0 = new Date(), m0 = addMon(today(), -4);
+  DB.routes.forEach(q => q.stops.forEach(p => { if (p.kt) hit(lapOf(p), (p.ml && p.ml.d) || (p.hk && p.hk.d) || ""); (p.hist || []).forEach(h => { if (!h.imp) hit(h.lap || "", h.ml.d || ""); }); }));
+  r.stops.forEach(p => { if (p.ml || p.hk) tele.add(lapOf(p)); (p.hist || []).forEach(h => { if (!h.imp) tele.add(h.lap || ""); }); });
+  const ns = X ? xlNames(X).filter(n => LAPN.test(n)) : []; ns.forEach(n => hit(n, "")); const ids = new Set(X && pair ? [...pair.values()].map(d => d.id) : []);
+  if (X) for (const n of ["", ...ns]) { const Y = n ? await xlLap(X, n) : X; for (const d of Y.devs) { const v = String(Y.rows.get(d.row)[Y.c.hk.d] || "").trim(); if (!v) continue; if (ids.has(d.id)) tele.add(n); const q = /^\d{5}/.test(v) ? new Date((parseInt(v) - 25569) * 864e5).toISOString().slice(0, 10) : v.replace(/\D+/g, "-").slice(0, 10); if (/^\d{4}-\d\d-\d\d$/.test(q)) hit(n, q); } }
+  const key = l => { const m = l.match(LAPN); return m ? m[1] + m[2].length + (m[3] || "") : ""; }, cur = [...last.keys()].sort((a, b) => key(a).localeCompare(key(b), "hu", {numeric: true})).pop() || "";
+  const base = `${d0.getFullYear()}. ${d0.getMonth() < 6 ? "I" : "II"}. félév`; let uj = base, i = 2; while (last.has(uj)) uj = `${base} (${i++})`;
+  const regi = !!last.get(cur) && last.get(cur) < m0; return {cur, uj, tele: tele.has(cur), alap: tele.has(cur) || regi ? uj : cur};
+}
+let hkL = null, hkAuto = "";
+async function hkLapShow(){
+  const r = hkRt(), s = $("hkLap"); if (!r) return; hkL = await lapValaszt(r, hkX, hkX && hkX.pair); s.innerHTML = "";
+  s.append(new Option(`${hkL.cur || (hkX && hkX.name) || "Berendezésjegyzék"} (a mostani fül${hkL.tele ? ", a régi adatokat felülírja" : ""})`, "c"), new Option("Új fül: " + hkL.uj, "u")); s.value = hkL.alap === hkL.uj ? "u" : "c"; await hkLapCh();
+}
+async function hkLapCh(){
+  const u = $("hkLap").value === "u", lap = u ? hkL.uj : hkL.cur; $("hkLjW").style.display = u ? "" : "none"; $("hkLj").value = "";
+  if (u && hkX) { const q = await xlJsz(hkX, lap); if (q) $("hkLj").placeholder = `${q.n} (${q.y}BI${String(q.n).padStart(3, "0")})`; } else $("hkLj").placeholder = "magától folytatja";
+  const n = new Map(), add = v => { if (v) n.set(v, (n.get(v) || 0) + 1); }; if (u || hkL.cur) DB.routes.forEach(q => q.stops.forEach(p => { if (p.kt && lapOf(p) === lap) add(p.kt === "jav" ? p.hkr : p.rend); })); else if (hkX && hkX.pair) hkX.pair.forEach(d => add(d.rend));
+  const v = ([...n].sort((a, b) => b[1] - a[1])[0] || [""])[0]; if (!$("hkRend").value.trim() || $("hkRend").value.trim() === hkAuto) $("hkRend").value = v; hkAuto = v;
+}
+let hkKezi = false;
+$("hkLap").onchange = () => { hkKezi = true; hkLapCh(); };
 
 /* Az összekapcsolt fájl (csak PC-n, Chrome/Edge): a böngésző megjegyzi, a kitöltés közvetlenül a fájlba megy. */
 const XL_FS = WEB && typeof window.showOpenFilePicker === "function";
@@ -3346,7 +3456,7 @@ const xget = async k => { const d = await xdb; return new Promise((res, rej) => 
 const xlLast = () => JSON.parse(localStorage.getItem("xlLast") || "{}");
 let xlH = null, xlBusy = false, xlT = null, xlErr = "";
 const rendPending = () => { const L = xlLast(); let n = 0; for (const [k, p] of rendJobs()) if (L["rsig|" + k] !== p.rend) n++; return n; };
-const xlPending = () => { const L = xlLast(); let n = 0; for (const [k, p] of xlJobs()) if (L["sig|" + k] !== jobSig(p)) n++; noDev().forEach(p => { if (L["sig|nodev|" + p.id] !== jobSig(p)) n++; }); return n; };
+const xlPending = () => { const L = xlLast(); let n = 0; for (const [k, p] of xlJobs()) if (L["sig|" + k] !== jobSig(p)) n++; noDev().forEach(p => { if (L["sig|nodev|" + p.id] !== jobSig(p)) n++; }); return n + xlNev().size; };
 async function xlPick(){
   const [h] = await showOpenFilePicker({types: [{description: "Excel", accept: {"application/vnd.openxmlformats-officedocument.spreadsheetml.sheet": [".xlsx"]}}]});
   const X = await xlRead(await (await h.getFile()).arrayBuffer());
@@ -3360,25 +3470,26 @@ async function xlFill(manual, force){
   try {
     const o = {mode: "readwrite"};
     if (await xlH.queryPermission(o) !== "granted" && !(manual && await xlH.requestPermission(o) === "granted")) { xlErr = "perm"; return null; }
-    const f0 = await xlH.getFile(), X = await xlRead(await f0.arrayBuffer()), L = xlLast(); devAttach(X); const rep = xlApply(X, L, force); rep.nodev = noDev(); rep.nodev.forEach(p => { rep.done["sig|nodev|" + p.id] = jobSig(p); });
+    const f0 = await xlH.getFile(), X = await xlRead(await f0.arrayBuffer()), L = xlLast(); devAttach(X); const rep = await xlAll(X, L, force); rep.nodev = noDev(); rep.nodev.forEach(p => { rep.done["sig|nodev|" + p.id] = jobSig(p); });
     if (rep.set.size) {
-      const blob = await xlBuild(X, rep.set); await xlRead(await blob.arrayBuffer());
+      const blob = await xlBuildAll(X, rep), Y = await xlRead(await blob.arrayBuffer()); for (const l of rep.uj) await xlLap(Y, l);
       if ((await xlH.getFile()).lastModified !== f0.lastModified) throw new Error("Az Excel közben megváltozott, próbáld újra.");
       const w = await xlH.createWritable(); await w.write(blob); await w.close();
     }
-    localStorage.setItem("xlLast", JSON.stringify({...L, ...rep.done})); xlErr = ""; rep.file = xlH.name; return rep;
+    localStorage.setItem("xlLast", JSON.stringify({...L, ...rep.done})); xlErr = ""; rep.file = xlH.name; xlNevKesz(rep); return rep;
   } catch(e) { xlErr = /NoModification|InvalidState|NotReadable/.test(e.name || "") ? "Az Excel-fájl foglalt. Zárd be az Excelben, és próbáld újra." : String(e && e.message || e); if (manual) throw new Error(xlErr); return null; }
   finally { xlBusy = false; xlBtn(); }
 }
 function xlBtn(){ const n = xlPending(); $("xlBtn").textContent = "📊 Excel kitöltése" + (n ? ` (${n} új)` : ""); $("xlBtn").classList.toggle("dz", !!(n && xlErr)); }
 function xlSoon(){
   clearTimeout(xlT);
-  xlT = setTimeout(async () => { xlBtn(); if (!xlH || !(xlPending() || rendPending())) return; const r = await xlFill(false); if (r && (r.n || r.rn)) toast("Excel frissítve: " + [r.n && `${r.n} munkalap beírva`, r.rn && `megrendelésszám ${r.rn} helyszínhez beírva`].filter(Boolean).join(", ") + "."); else if (xlErr && xlErr !== "perm") toast(xlErr); if ($("dlgXl").classList.contains("open")) xlShow(); }, 2500);
+  xlT = setTimeout(async () => { xlBtn(); if (!xlH || !(xlPending() || rendPending())) return; const r = await xlFill(false); if (r && (r.n || r.rn || r.nevek.length)) toast("Excel frissítve: " + [r.n && `${r.n} munkalap beírva`, r.rn && `megrendelésszám ${r.rn} helyszínhez beírva`, r.nevek.length && `átnevezve: ${r.nevek.join(", ")}`, r.uj.length && `új fül: ${r.uj.join(", ")}`].filter(Boolean).join(", ") + "."); else if (xlErr && xlErr !== "perm") toast(xlErr); if ($("dlgXl").classList.contains("open")) xlShow(); }, 2500);
 }
-const xlRepText = r => (r.n || r.rn ? [r.n && `${r.n} munkalap adatai beírva.`, r.rn && `Megrendelésszám ${r.rn} helyszínhez beírva.`].filter(Boolean).join("\n") : "Nincs új beírnivaló, az Excel naprakész.")
+const xlRepText = r => (r.n || r.rn || r.nevek.length ? [r.uj.length && `Új fül készült: ${r.uj.join(", ")}.`, r.nevek.length && `Átnevezve: ${r.nevek.join(", ")}.`, r.n && `${r.n} munkalap adatai beírva.`, r.rn && `Megrendelésszám ${r.rn} helyszínhez beírva.`].filter(Boolean).join("\n") : "Nincs új beírnivaló, az Excel naprakész.")
   + (r.miss.size ? "\nNem találtam egységárat ehhez: " + [...r.miss].map(k => (HIBAK.find(x => x[0] === k) || [0, "kalibrálás"])[1]).join(", ") + "." : "")
   + (r.conf.length ? `\nKézzel írt adat volt itt, nem írtam felül: ${r.conf.slice(0, 12).join(", ")}${r.conf.length > 12 ? "…" : ""}.` : "")
   + (r.nodev && r.nodev.length ? `\nNem találtam az Excelben: ${r.nodev.map(p => p.name).join(", ")}.` : "")
+  + (r.nevmiss.length ? `\nAz új nevet nem tudtam beírni, mert az átemelőt nem találtam az Excelben: ${r.nevmiss.join(", ")}.` : "")
   + (r.other.length ? `\n${r.other.length} munkalap másik megrendeléshez tartozik, vagy nincs a táblázatban.` : "")
   + (r.rother ? `\n${r.rother} helyszínnél az Excelben másik megrendelésszám van, azt nem írtam át.` : "");
 function xlShow(msg){
@@ -3408,8 +3519,8 @@ $("xlLink").onclick = async () => { try { const X = await xlPick(); xlShow(`Öss
 $("xlIn").onchange = async () => {
   const f = $("xlIn").files[0]; $("xlIn").value = ""; if (!f) return;
   try {
-    const X = await xlRead(await f.arrayBuffer()); devAttach(X); const r = xlApply(X, {}, false); r.nodev = noDev();
-    if (r.set.size) { const a = document.createElement("a"); a.href = URL.createObjectURL(await xlBuild(X, r.set)); a.download = f.name.replace(/\.xlsx$/i, "") + " kitöltve.xlsx"; document.body.append(a); a.click(); a.remove(); }
+    const X = await xlRead(await f.arrayBuffer()); devAttach(X); const r = await xlAll(X, {}, false); r.nodev = noDev();
+    if (r.set.size) { const a = document.createElement("a"); a.href = URL.createObjectURL(await xlBuildAll(X, r)); a.download = f.name.replace(/\.xlsx$/i, "") + " kitöltve.xlsx"; document.body.append(a); a.click(); a.remove(); }
     xlShow(xlRepText(r));
   } catch(e) { $("xlStatus").textContent = e.message; }
 };
@@ -3489,7 +3600,7 @@ let hkX = null, hkRid = null;
 const hkRt = () => DB.routes.find(r => r.id === hkRid), hkKey = p => String(p.id), hkStops = () => { const r = hkRt(); return r ? r.stops : []; };
 function openHk(r){
   hkX = null; hkRid = r.id; $("hkRend").value = ""; $("hkNm").textContent = `${r.name} (${r.stops.length} megálló)`; $("hkStatus").textContent = "";
-  $("hkS1").style.display = ""; $("hkS2").style.display = "none"; $("hkGo").textContent = "Tovább"; $("hkNoXl").style.display = "";
+  $("hkS1").style.display = ""; $("hkS2").style.display = "none"; $("hkGo").textContent = "Tovább"; $("hkNoXl").style.display = ""; hkAuto = ""; hkKezi = false; hkLapShow();
   close("dlgRt"); close("dlgRoutes"); open("dlgHk");
 }
 $("hkBtn").onclick = () => S.stops.length ? openHk(S) : toast("Ebben az útvonalban nincs megálló. Előbb nyisd meg azt, amelyikből a kör induljon.");
@@ -3497,8 +3608,7 @@ $("rtHk").onclick = () => openHk(rtCtx);
 $("rtJav").onclick = () => { S = rtCtx; save(); draw(); fit(); close("dlgRt"); close("dlgRoutes"); $("javBtn").onclick(); };
 function hkStep2(){
   const st = hkStops(), m = new Map([...devPair(hkX, st)].map(([p, d]) => [hkKey(p), d])), miss = st.filter(p => !m.has(hkKey(p))), used = new Set([...m.values()].map(d => d.id)), box = $("hkPair"); box.innerHTML = "";
-  if (!$("hkRend").value.trim()) { const n = new Map(); m.forEach(d => { if (d.rend) n.set(d.rend, (n.get(d.rend) || 0) + 1); }); $("hkRend").value = ([...n].sort((a, b) => b[1] - a[1])[0] || [""])[0]; }
-  hkX.pair = m; hkX.hand = new Set(); $("hkS1").style.display = "none"; $("hkS2").style.display = ""; $("hkNoXl").style.display = "none"; $("hkGo").textContent = "📋 Kör indítása"; $("hkStatus").textContent = "";
+  hkX.pair = m; hkLapShow().catch(e => { $("hkStatus").textContent = e.message; }); hkX.hand = new Set(); $("hkS1").style.display = "none"; $("hkS2").style.display = ""; $("hkNoXl").style.display = "none"; $("hkGo").textContent = "📋 Kör indítása"; $("hkStatus").textContent = "";
   $("hkSum").textContent = `${m.size} megállót megtaláltam az Excelben` + (miss.length ? `, ${miss.length} párja nincs meg. Ezeket itt kiválaszthatod:` : ".");
   const free = hkX.devs.filter(d => !used.has(d.id)).sort((a, b) => a.nev.localeCompare(b.nev, "hu"));
   miss.forEach(p => {
@@ -3513,10 +3623,13 @@ async function hkMake(){
   const rend = $("hkRend").value.trim(), pair = hkX ? hkX.pair : new Map(), ids = [...pair.values()].map(d => d.id);
   if (new Set(ids).size !== ids.length) return $("hkStatus").textContent = "Ugyanazt az eszközt két megállóhoz is kiválasztottad.";
   if (!await rendOk(rend)) return;
+  let lap = hkL && $("hkLap").value === "u" ? hkL.uj : hkL ? hkL.cur : "", lj = lap && $("hkLap").value === "u" ? +$("hkLj").value.replace(/\D/g, "") || 0 : 0;
   let r = hkRt(); if (!r) return $("hkStatus").textContent = "Ezt az útvonalat közben törölték.";
   const old = r.stops.filter(p => p.ml || p.hk).length;
   const el = old ? await ask("Új kör indítása", `Ebben az útvonalban már van ${old} kitöltött munkalap az előző körből. Mi legyen velük? Ami már az Excelben van, ott megmarad.`, [["📈 Előzményekbe teszem, és indul az új kör", "z", "pri"], ["Törlöm őket (tévedés volt)", "t", "danger"], ["Mégse", 0]]) : "t";
   if (!el) return;
+  /* Tévedésből indított kör újrakezdésekor marad a régi fül, ha nem választott mást. */
+  if (old && el === "t" && !hkKezi) { const q = r.stops.find(p => p.kt); if (q) { lap = lapOf(q); lj = q.lj || 0; } }
   /* A korábbi változat külön útvonalba tette a kört: az ottani munkalapokat átvesszük. */
   const devId = p => (pair.get(hkKey(p)) || p.dev || {}).id, mine = new Set(hkStops().map(devId).filter(Boolean));
   const sep = old ? null : DB.routes.find(x => x.id !== hkRid && x.stops.length && x.stops.every(p => p.kt === "hk") && x.stops.filter(p => p.dev && mine.has(p.dev.id)).length > x.stops.length / 2);
@@ -3526,9 +3639,9 @@ async function hkMake(){
     const z = Date.now();
     r.stops.forEach(p => {
       if (el === "z") korZarStop(p, z);
-      const d = pair.get(hkKey(p)); if (d) p.dev = devOf(d);
+      const d = pair.get(hkKey(p)); if (d) p.dev = devOf(d); if (lap && p.dev) p.dev = {...p.dev, rend: ""};
       const old = [p.hkr, p.kt ? p.rend : ""].filter(x => x && x !== rend);
-      ["ml", "hk", "hkr", "rend"].forEach(k => delete p[k]); p.kt = "hk"; if (rend) p.rend = rend; setDone(p, false);
+      ["ml", "hk", "hkr", "rend"].forEach(k => delete p[k]); delete p.lap; delete p.lj; if (lap) p.lap = lap; if (lj) p.lj = lj; p.kt = "hk"; if (rend) p.rend = rend; setDone(p, false);
       const q = take && p.dev && sep.stops.find(x => x.dev && x.dev.id === p.dev.id);
       if (q) { if (q.ml) p.ml = q.ml; p.dev = q.dev; old.push(...(q.ro || []), q.rend !== rend ? q.rend : ""); setDone(p, q.done); }
       const ro = [...new Set([...(p.ro || []), ...old.filter(Boolean)])].slice(-6); if (ro.length) p.ro = ro;
@@ -3550,7 +3663,7 @@ $("hkIn").onchange = async () => { const f = $("hkIn").files[0]; $("hkIn").value
 $("hkNoXl").onclick = () => { hkX = null; hkMake(); };
 /* Excel nélkül (pl. telefonon) indított körök megállói az első kitöltéskor kapják meg az eszközadatokat. */
 function devAttach(X){
-  let n = 0; DB.routes.forEach(r => { const pool = r.stops.filter(p => (p.kt || p.hist) && !p.dev); if (!pool.length) return; const used = new Set(r.stops.map(p => p.dev && p.dev.id)); for (const [p, d] of devPair(X, pool)) if (!used.has(d.id)) { p.dev = devOf(d); n++; } });
+  let n = 0; DB.routes.forEach(r => { const pool = r.stops.filter(p => (p.kt || p.hist || p.xn) && !p.dev).map(p => p.xn ? {...p, name: p.xn.o, q: p} : p); if (!pool.length) return; const used = new Set(r.stops.map(p => p.dev && p.dev.id)); for (const [p, d] of devPair(X, pool)) if (!used.has(d.id)) { const q = p.q || p; q.dev = devOf(d); if (q.lap) q.dev.rend = ""; if (q.xn) q.dev.nev = q.xn.n; n++; } });
   if (n) save();
 }
 const noDev = () => DB.routes.flatMap(r => r.stops.filter(p => p.kt && p.ml && !p.dev));
@@ -3599,11 +3712,11 @@ const evente = (n, kor) => { if (!n) return ""; const y = kor * KARB / 12 / n; r
 
 function korZarStop(p, z){
   if (!p.kt) return;
-  const add = (kt, ml, rend) => { if (ml) (p.hist = p.hist || []).push({z, kt, ml, rend: rend || "", ...(p.dev && p.dev.rend ? {dr: p.dev.rend} : {})}); };
+  const add = (kt, ml, rend) => { if (ml) (p.hist = p.hist || []).push({z, kt, ml, rend: rend || "", ...(p.dev && p.dev.rend ? {dr: p.dev.rend} : {}), ...(p.lap ? {lap: p.lap} : {}), ...(p.lj ? {lj: p.lj} : {})}); };
   if (p.kt === "jav") { add("hk", p.hk, p.hkr); add("jav", p.ml, p.rend); } else add("hk", p.ml, p.rend);
   /* A régi megrendelésszámokat megjegyezzük, hogy az új kör száma az Excelben a helyükre kerülhessen. */
   const ro = [...new Set([...(p.ro || []), p.hkr, p.rend].filter(Boolean))].slice(-6); if (ro.length) p.ro = ro;
-  ["ml", "hk", "hkr", "rend", "kt"].forEach(k => delete p[k]); setDone(p, false);
+  ["ml", "hk", "hkr", "rend", "kt", "lap", "lj"].forEach(k => delete p[k]); setDone(p, false);
 }
 async function korZar(r){
   const kr = r.stops.filter(p => p.kt); if (!kr.length) return toast("Ebben az útvonalban nincs elindított kör.");
@@ -3624,7 +3737,7 @@ const pct = (a, b) => Math.round(a / b * 100) + "%";
 function openHist(all){ $("hsScope").value = all ? "all" : "r"; $("hsQ").value = ""; $("hsScope").options[0].textContent = S.name; renderHist(); open("dlgHist"); }
 function renderHist(){
   const all = $("hsScope").value === "all", q = norm($("hsQ").value).split(/\s+/).filter(Boolean);
-  const l = [...histIx().values()].filter(o => o.kor && (all || o.routes.has(S)) && !o.stops.every(p => p.kt && !p.dev && [...o.routes].some(r => isSgn(p, r)))).map(o => ({o, st: hibaStat(o), sz: szenzor(o)}));
+  const l = [...histIx().values()].filter(o => o.kor && (all || o.routes.has(S)) && (o.e.length || !o.stops.every(p => p.kt && !p.dev && [...o.routes].some(r => isSgn(p, r))))).map(o => ({o, st: hibaStat(o), sz: szenzor(o)}));
   const box = $("hsSum"), li = $("hsList"); box.innerHTML = ""; li.innerHTML = "";
   const kor = l.reduce((a, x) => a + x.st.kor, 0), life = l.flatMap(x => x.sz.life), due = l.filter(x => x.sz.due), un = l.filter(x => !x.sz.st).length;
   const add = (to, cls, t) => { const e = jobEl("div", cls, t); to.append(e); return e; };
@@ -3660,7 +3773,7 @@ function renderDev(){
     const m = x.ml, d = jobEl("div", "jcard" + (x.kt === "hk" && hibaK(m).length ? " hot" : x.kt === "jav" ? "" : " dn")), v = m.tav != null || m.sca != null ? `${m.tav == null ? "–" : m.tav} / ${m.sca == null ? "–" : m.sca} ppm`.replace(/\./g, ",") : "";
     add(d, "hsb", `${huDate(m.d)} ${x.kt === "jav" ? "Javítás" : "Hibafeltárás, kalibrálás"}${x.cur ? " (mostani kör)" : ""}`);
     add(d, "jl", x.kt === "jav" ? "Javítva: " + (faultsOf(m).join(", ") || "nincs megjelölve") : faultsOf(m).join(", ") || (hibaK(m).length || m.el ? "" : "Nem volt hiba")); if (m.el) add(d, "jl", m.el);
-    add(d, "jl", [v, x.rend && "megr.: " + x.rend, m.by].filter(Boolean).join(" · ")); box.append(d);
+    add(d, "jl", [v, (x.rend || x.mr) && "megr.: " + (x.rend || x.mr), x.lap || (x.imp && "régi Excelből"), m.by].filter(Boolean).join(" · ")); box.append(d);
   });
 }
 $("dvSave").onclick = () => {
