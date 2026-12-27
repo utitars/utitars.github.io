@@ -1,0 +1,2336 @@
+<!DOCTYPE html>
+<html lang="hu">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0f766e">
+<title>Útvonal</title>
+<link rel="stylesheet" href="leaflet/leaflet.css">
+<script src="leaflet/leaflet.js"></script>
+<style>
+:root{--bg:#ffffff;--card:#f3f5f7;--tx:#14202b;--mut:#6b7885;--pri:#0f766e;--pri2:#14b8a6;--acc:#f59e0b;--bd:#e3e8ec;--shadow:0 4px 18px rgba(0,0,0,.2)}
+@media(prefers-color-scheme:dark){:root{--bg:#161b22;--card:#212830;--tx:#e8edf2;--mut:#93a1ae;--bd:#2d363f;--shadow:0 4px 18px rgba(0,0,0,.6)}}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%;font-family:system-ui,-apple-system,Roboto,sans-serif;color:var(--tx);overflow:hidden}
+#map{position:absolute;inset:0}
+#top{position:absolute;left:0;right:0;top:0;z-index:1100;padding:calc(env(safe-area-inset-top) + 8px) 10px 0;pointer-events:none}
+#top>*{pointer-events:auto}
+.search{display:flex;align-items:center;background:var(--bg);border-radius:26px;box-shadow:var(--shadow);overflow:hidden}
+#routeBtn{flex:none;border:0;background:var(--acc);color:#1b1300;font-weight:700;font-size:13px;padding:9px 12px;border-radius:20px;margin:5px;max-width:40vw;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.search input{flex:1;border:0;background:transparent;color:var(--tx);padding:12px 6px;font-size:16px;outline:0;min-width:0}
+#go{border:0;background:transparent;font-size:20px;padding:0 14px;color:var(--tx)}
+#res{margin-top:6px;background:var(--bg);border-radius:16px;box-shadow:var(--shadow);overflow:hidden;max-height:55vh;overflow-y:auto}
+#res:empty{display:none}
+#res div{padding:12px 16px;border-bottom:1px solid var(--bd);font-size:14px}
+#res div.hd{padding:6px 16px;font-size:11px;font-weight:700;color:var(--mut);text-transform:uppercase;background:var(--card)}
+#res div.rt{font-weight:600}
+#res div small{display:block;color:var(--mut);font-weight:400;font-size:12px}
+#res div.info{color:var(--mut);font-size:13px}
+#tray{display:none;gap:8px;margin-top:8px}
+#tray.open{display:flex}
+.chip{flex:none;white-space:nowrap;border:0;background:var(--bg);color:var(--tx);padding:9px 14px;border-radius:20px;font-size:14px;font-weight:600;box-shadow:var(--shadow)}
+.chip.on{background:var(--pri);color:#fff}
+#banner{display:none;margin:8px auto 0;width:max-content;max-width:92%;background:var(--pri);color:#fff;border-radius:16px;padding:7px 14px;font-size:13px;font-weight:600;box-shadow:var(--shadow);text-align:center}
+#banner.show{display:block}
+#fabs{position:absolute;right:10px;top:calc(env(safe-area-inset-top) + 72px);z-index:999;display:flex;flex-direction:column;gap:10px}
+.fab{position:relative;width:44px;height:44px;border-radius:50%;border:0;background:var(--bg);color:var(--tx);font-size:19px;box-shadow:var(--shadow)}
+.fab.on{background:var(--pri);color:#fff}
+.fab .cnt{position:absolute;top:-4px;right:-4px;background:var(--acc);color:#1b1300;border-radius:10px;font-size:11px;font-weight:700;min-width:18px;height:18px;line-height:18px;padding:0 4px}
+#sheet{position:absolute;left:0;right:0;bottom:0;z-index:1000;background:var(--bg);border-radius:22px 22px 0 0;box-shadow:var(--shadow);padding:2px 12px calc(env(safe-area-inset-bottom) + 10px);display:flex;flex-direction:column;max-height:72vh}
+#sheet.s0 #more,#sheet.s0 #list{display:none}
+#sheet.s1 #list{display:none}
+#sheet.s2 #list{max-height:40vh}
+#handle{width:44px;height:5px;border-radius:3px;background:var(--bd);margin:6px auto 8px;flex:none;padding:8px 0;background-clip:content-box}
+#peek{display:flex;align-items:center;gap:8px;margin-bottom:6px}
+.pk{flex:1;min-width:0}
+.cur-name{font-size:16px;font-weight:700;margin:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.sub{font-size:12px;color:var(--mut);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.rbtn{flex:none;width:52px;height:52px;border-radius:16px;border:0;font-size:22px;font-weight:700;background:var(--card);color:var(--tx)}
+.rbtn.ok{background:linear-gradient(135deg,var(--pri),var(--pri2));color:#fff}
+.prog{display:flex;align-items:center;gap:10px;font-size:13px;color:var(--mut);margin:6px 0 8px}
+.bar{flex:1;height:8px;background:var(--card);border-radius:4px;overflow:hidden}
+.bar i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--pri),var(--pri2));transition:width .3s}
+.btns{display:flex;gap:8px;margin-bottom:8px}
+.btn{flex:1;border:0;border-radius:14px;padding:13px 8px;font-size:15px;font-weight:700;background:var(--card);color:var(--tx)}
+.btn.pri{background:linear-gradient(135deg,var(--pri),var(--pri2));color:#fff}
+.btn.danger{background:#dc2626;color:#fff}
+.btn.sq{flex:none;width:52px}
+#menu{display:none;background:var(--card);border-radius:14px;padding:10px;margin-bottom:8px;gap:8px;flex-wrap:wrap;max-height:34vh;overflow-y:auto}
+#menu.open{display:flex}
+#menu select,#menu button{flex:1 1 45%;border:0;border-radius:10px;padding:11px;font-size:14px;background:var(--bg);color:var(--tx)}
+#ver{flex:1 1 100%;text-align:center;font-size:11px;color:var(--mut)}
+#list{overflow-y:auto;flex:1;min-height:0}
+.row{display:flex;align-items:center;gap:4px;padding:8px 6px;border-radius:14px;background:var(--card);margin-bottom:6px;position:relative}
+.row.cur{outline:2px solid var(--acc)}
+.row.done .nm{opacity:.55}
+.row.done .nm .t{text-decoration:line-through}
+.nm small.dn{color:#15803d;font-weight:600}
+.row.drag{z-index:5;box-shadow:var(--shadow);opacity:.95}
+.row.shift{transition:transform .12s}
+.grip{flex:none;touch-action:none;user-select:none;-webkit-user-select:none;color:var(--mut);font-size:22px;line-height:1;padding:6px 6px}
+.badge{flex:none;width:28px;height:28px;border-radius:50%;background:var(--pri);color:#fff;font-weight:700;font-size:12px;display:flex;align-items:center;justify-content:center}
+.badge.s{background:#16a34a}.badge.e{background:#111}.badge.d{background:#9aa5b1}
+.nm{flex:1;font-size:15px;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;padding-left:4px}
+.nm small{display:block;color:var(--mut);font-size:11px;overflow:hidden;text-overflow:ellipsis}
+.nm small.un{color:#b45309;font-weight:700}
+.ib{border:0;background:transparent;color:var(--mut);font-size:17px;padding:5px 4px}
+.chk{width:22px;height:22px;accent-color:var(--pri);flex:none}
+.pw{position:relative;width:28px;height:28px}
+.pin{width:28px;height:28px;border-radius:50% 50% 50% 0;transform:rotate(-45deg);background:var(--pri);border:3px solid #fff;box-shadow:0 2px 8px rgba(0,0,0,.4);display:flex;align-items:center;justify-content:center}
+.pin b{transform:rotate(45deg);color:#fff;font-size:11px}
+.pin.s{background:#16a34a}.pin.e{background:#111}.pin.d{background:#9aa5b1}.pin.cur{background:var(--acc);width:34px;height:34px}
+.pin.cur b{color:#1b1300}
+.nflag{position:absolute;top:-9px;right:-9px;width:18px;height:18px;border-radius:50%;background:#f59e0b;color:#1b1300;font:700 12px/18px system-ui;text-align:center;border:2px solid #fff;box-shadow:0 1px 4px rgba(0,0,0,.4)}
+.empty{text-align:center;color:var(--mut);padding:14px;font-size:14px}
+.leaflet-control-zoom{display:none}
+.leaflet-control-attribution{font-size:9px}
+.leaflet-marker-draggable{cursor:grab}
+.dlg{position:fixed;inset:0;z-index:3000;background:rgba(0,0,0,.55);display:none;align-items:center;justify-content:center;padding:14px}
+.dlg.open{display:flex}
+.box{background:var(--bg);border-radius:22px;width:min(100%,520px);max-height:90vh;overflow:auto;padding:18px;box-shadow:var(--shadow)}
+.box h3{margin:0 0 12px;font-size:18px}
+.box label{display:block;font-size:12px;color:var(--mut);margin:0 0 4px 2px}
+.box input,.box select,.box textarea{width:100%;border:1px solid var(--bd);background:var(--card);color:var(--tx);border-radius:12px;padding:12px;font-size:15px;margin-bottom:10px;font-family:inherit}
+.box input[type=checkbox]{width:22px;height:22px;margin:0;accent-color:var(--pri);flex:none}
+.box textarea{min-height:90px}
+.box small,.hint{color:var(--mut);font-size:12px;display:block;margin:-4px 0 10px}
+.box .btns{margin-top:6px}
+.btns.wrap{flex-wrap:wrap}
+.btns.wrap .btn{flex:1 1 45%}
+.rrow{display:flex;align-items:center;gap:6px;padding:10px;border-radius:14px;background:var(--card);margin-bottom:8px}
+.rrow.sel{outline:2px solid var(--pri)}
+.rrow .nm{font-weight:600}
+.rrow .nm small{font-weight:400}
+.rrow .cnt{color:var(--mut);font-size:12px}
+.rrow.un{border-left:5px solid var(--acc)}
+.hd2{font-size:11px;font-weight:700;color:var(--mut);text-transform:uppercase;margin:10px 2px 6px}
+.cbrow{display:flex;align-items:center;gap:10px;padding:8px 10px;border-radius:12px;background:var(--card);margin-bottom:6px;font-size:15px}
+.expta{font-family:ui-monospace,Menlo,monospace;font-size:12px;min-height:160px}
+.strip{display:flex;flex-wrap:wrap;margin-bottom:6px}
+.th{width:72px;height:72px;object-fit:cover;border-radius:10px;margin:0 6px 6px 0;cursor:pointer;background:var(--card)}
+.th.s{width:48px;height:48px;margin:6px 6px 0 0}
+#phImg{max-width:100%;max-height:68vh;display:block;margin:0 auto 12px;border-radius:12px}
+#dlgAsk{z-index:3600}
+#toast{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(env(safe-area-inset-bottom) + 96px);z-index:4000;background:#1f2937;color:#fff;border-radius:14px;padding:8px 8px 8px 16px;display:none;align-items:center;gap:10px;font-size:14px;box-shadow:var(--shadow);max-width:94vw}
+#toast.show{display:flex}
+#toast span{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#toast button{flex:none;border:0;background:transparent;color:#5eead4;font-weight:800;font-size:14px;padding:8px 10px}
+.msec{flex:1 1 100%;font-size:11px;font-weight:700;color:var(--mut);text-transform:uppercase;margin:6px 2px 0}
+#menu button.dz{color:#dc2626;font-weight:700}
+.warn{background:#fef3c7;color:#78350f;border-radius:12px;padding:10px 12px;margin-bottom:10px;font-size:13px}
+.rrow .more{font-size:20px;padding:4px 10px}
+#impStatus,#expStatus,#mvStatus,#syStatus{font-size:13px;color:var(--mut);white-space:pre-wrap;margin:6px 0}
+#webLogin{display:none;border:0;background:var(--acc);color:#1b1300;font-weight:700;font-size:14px;padding:11px 16px;border-radius:20px;margin-top:8px;box-shadow:var(--shadow);cursor:pointer}
+body.web .noweb{display:none}
+@media(min-width:900px){
+ body.web button,body.web select,body.web .grip{cursor:pointer}
+ body.web #sheet{top:0;right:auto;width:400px;max-height:none;border-radius:0;padding-top:12px}
+ body.web #handle{display:none}
+ body.web #sheet #more{display:block}
+ body.web #sheet #list{display:block;max-height:none}
+ body.web #menu{max-height:50vh}
+ body.web #map{left:400px}
+ body.web #top{left:400px;right:64px;max-width:660px}
+ body.web #fabs{top:12px}
+ body.web .leaflet-control-zoom{display:block}
+ body.web [data-phone]{display:none}
+ body.web .box{width:min(100%,620px)}
+}
+</style>
+</head>
+<body>
+<script>if (!(window.Capacitor && Capacitor.isNativePlatform && Capacitor.isNativePlatform())) document.body.classList.add("web");</script>
+<div id="map"></div>
+<div id="toast"><span id="toastTxt"></span><button id="toastUndo">Visszavonás</button></div>
+<div id="top">
+ <div class="search">
+  <button id="routeBtn">📁 Útvonal ▾</button>
+  <input id="q" type="search" placeholder="Útvonal, megálló, jegyzék vagy cím…" enterkeyhint="search" autocomplete="off" autocorrect="off" spellcheck="false">
+  <button id="go">🔍</button>
+ </div>
+ <div id="res"></div>
+ <div id="tray">
+  <button class="chip" id="mStart">Start</button>
+  <button class="chip" id="mStop">Megálló</button>
+  <button class="chip" id="mEnd">Vég</button>
+  <button class="chip" id="mOff">Ki</button>
+ </div>
+ <button id="webLogin">🔑 Bejelentkezés a szinkronhoz</button>
+ <div id="banner"></div>
+</div>
+<div id="fabs">
+ <button class="fab" id="modeBtn" title="Pont hozzáadása koppintással">📍</button>
+ <button class="fab" id="editBtn" title="Pontok mozgatása / szerkesztése a térképen">✥</button>
+ <button class="fab" id="addBtn" title="Hely hozzáadása">＋</button>
+ <button class="fab" id="bookBtn" title="Címjegyzék">📒</button>
+ <button class="fab" id="notesBtn" title="Jegyzetek">📝<span class="cnt" id="noteCnt" style="display:none">0</span></button>
+ <button class="fab" id="gps" title="Saját pozíció">⌖</button>
+ <button class="fab" id="fit" title="Térkép igazítása">⤢</button>
+</div>
+
+<div id="sheet" class="s0">
+ <div id="handle"></div>
+ <div id="peek">
+  <div class="pk" id="pk"><p class="cur-name" id="curname">Nincs megálló</p><div class="sub" id="sub"></div></div>
+  <button class="rbtn" id="nav">➤</button>
+  <button class="rbtn ok" id="next">✓</button>
+ </div>
+ <div id="more">
+  <div class="prog"><span id="info">0/0</span><div class="bar"><i id="barfill"></i></div></div>
+  <div class="btns">
+   <button class="btn pri" id="opt">⚡ Optimalizálás</button>
+   <button class="btn sq" id="menuBtn">⋯</button>
+  </div>
+  <div id="menu">
+   <div class="msec">Ez az útvonal</div>
+   <select id="startMode"><option value="gps">Start: jelenlegi pozíció</option><option value="manual">Start: saját pont</option></select>
+   <select id="endMode"><option value="fix">Végpont: külön pont</option><option value="auto">Végpont: automatikus</option></select>
+   <button id="moveBtn">↔ Megállók átvitele…</button>
+   <button id="reset">↺ Pipák törlése…</button>
+   <div class="msec">Adatok</div>
+   <button id="syncBtn">☁ Szinkron</button>
+   <button id="impBtn">⇪ Import</button>
+   <button id="expJson">Export (JSON)</button>
+   <button id="expKml">Export (KML)</button>
+   <button id="expAll">Biztonsági export (minden)</button>
+   <div class="msec">App</div>
+   <button id="ovBtn" class="noweb">Waze-sáv: Ki</button>
+   <button id="updBtn" class="noweb">⟳ Frissítés keresése</button>
+   <div class="msec">Veszélyes</div>
+   <button id="clear" class="dz">🗑 Az útvonal összes pontjának törlése…</button>
+   <div id="ver">Verzió: v16 (böngészős változat PC-re)</div>
+  </div>
+ </div>
+ <div id="list"></div>
+</div>
+
+<div class="dlg" id="dlgAct"><div class="box">
+ <h3 id="actTitle"></h3>
+ <div id="actDesc" style="white-space:pre-wrap;margin-bottom:8px;color:var(--mut)"></div>
+ <div id="actNote" style="white-space:pre-wrap;margin-bottom:10px;font-weight:600"></div>
+ <div class="btns wrap">
+  <button class="btn pri" id="actNav">&#10148; Navigálás</button>
+  <button class="btn" id="actEdit">&#9998; Szerkesztés</button>
+  <button class="btn" id="actDone">&#10003; Kész</button>
+  <button class="btn" data-close>Bezár</button>
+ </div>
+</div></div>
+<div class="dlg" id="dlgRoutes"><div class="box">
+ <h3>Útvonalak</h3>
+ <div id="rtDup"></div>
+ <small>Koppints a névre a megnyitáshoz. Átnevezés, másolat és törlés a ⋯ gombbal.</small>
+ <div id="routeList"></div>
+ <input id="newName" placeholder="Új útvonal neve">
+ <div class="btns"><button class="btn pri" id="newRoute">＋ Új útvonal</button><button class="btn" data-close>Bezár</button></div>
+</div></div>
+
+<div class="dlg" id="dlgPt"><div class="box">
+ <h3 id="ptTitle">Pont szerkesztése</h3>
+ <label for="ptName">Név</label>
+ <input id="ptName" placeholder="Név">
+ <div id="ptNoteWrap">
+  <label for="ptDesc">Leírás (pl. a KML-ből jött szöveg, nem ad jelzést)</label>
+  <textarea id="ptDesc" placeholder="Leírás"></textarea>
+  <label for="ptNote">Jegyzet (jelzést ad, jóváhagyás kell)</label>
+  <textarea id="ptNote" placeholder="Pl. kapukód, nyitvatartás, kit keressek…"></textarea>
+  <label>Képek</label>
+  <div id="ptPhotos" class="strip"></div>
+  <div class="btns">
+   <button class="btn" id="ptShoot" data-phone>📷 Fénykép</button>
+   <button class="btn" id="ptGallery">🖼 Kép csatolása</button>
+  </div>
+ </div>
+ <label for="ptCoord">Koordináta (szélesség, hosszúság – tizedespont) vagy Google Maps link</label>
+ <input id="ptCoord" inputmode="text" autocomplete="off" placeholder="46.633000, 18.285000">
+ <div id="ptStatus" class="hint"></div>
+ <div class="btns wrap">
+  <button class="btn pri" id="ptSave">Mentés</button>
+  <button class="btn" id="ptNav">➤ Navigálás</button>
+  <button class="btn" id="ptDone">✓ Kész</button>
+  <button class="btn" id="ptEnd">🏁 Legyen végpont</button>
+  <button class="btn" id="ptBook">📒 Címjegyzékbe</button>
+  <button class="btn" id="ptMove">↔ Átvitel</button>
+  <button class="btn danger" id="ptDel">🗑 Törlés</button>
+  <button class="btn" data-close>Bezár</button>
+ </div>
+</div></div>
+
+<div class="dlg" id="dlgPhoto"><div class="box">
+ <img id="phImg" alt="">
+ <div class="btns">
+  <button class="btn danger" id="phDel">🗑 Kép törlése</button>
+  <button class="btn" data-close>Bezár</button>
+ </div>
+</div></div>
+
+<div class="dlg" id="dlgNotes"><div class="box">
+ <h3>📝 Jegyzetek</h3>
+ <small>A narancs jelölésű jegyzetek még nincsenek jóváhagyva. Jóváhagyás után eltűnik a jelzés a térképről és a listából.</small>
+ <div id="notesList"></div>
+ <div class="btns wrap">
+  <button class="btn pri" id="notesAckAll">✓ Ennek az útvonalnak mind jóváhagyása</button>
+  <button class="btn" data-close>Bezár</button>
+ </div>
+</div></div>
+
+<div class="dlg" id="dlgBook"><div class="box">
+ <h3>📒 Címjegyzék</h3>
+ <input id="bookQ" placeholder="Keresés a jegyzékben…">
+ <div id="bookList"></div>
+ <div class="btns wrap">
+  <button class="btn" id="bookNew">＋ Új hely a jegyzékbe</button>
+  <button class="btn" id="bookSaveAll">Útvonal pontjainak mentése ide</button>
+  <button class="btn" data-close>Bezár</button>
+ </div>
+</div></div>
+
+<div class="dlg" id="dlgMove"><div class="box">
+ <h3>↔ Megállók átvitele</h3>
+ <div class="hd2">Jelöld ki a megállókat (jelenlegi útvonal)</div>
+ <div id="mvList"></div>
+ <label for="mvTarget">Cél útvonal</label>
+ <select id="mvTarget"></select>
+ <input id="mvNewName" placeholder="Új útvonal neve" style="display:none">
+ <div id="mvStatus"></div>
+ <div class="btns wrap">
+  <button class="btn pri" id="mvMove">Áthelyezés</button>
+  <button class="btn" id="mvCopy">Másolás</button>
+  <button class="btn" data-close>Bezár</button>
+ </div>
+</div></div>
+
+<div class="dlg" id="dlgSync"><div class="box">
+ <h3>☁ Szinkron több készülék között</h3>
+ <div class="hd2">Google Drive (automatikus)</div>
+ <small>Bekapcsolva az app magától szinkronizál: induláskor, minden módosítás után és percenként. Minden készüléken ugyanazzal a Google-fiókkal kell belépni. A Drive-on az „Utitars” mappában láthatók az adatok és a képek.</small>
+ <div id="gdInfo" style="white-space:pre-wrap;margin:8px 0;font-weight:600"></div>
+ <div class="btns wrap" style="margin-bottom:12px">
+  <button class="btn pri" id="gdOn">🔑 Bejelentkezés és bekapcsolás</button>
+  <button class="btn" id="gdNow">⟳ Szinkron most</button>
+  <button class="btn" id="gdOff">Kikapcsolás</button>
+  <button class="btn" id="devNameBtn" style="flex-basis:100%">✎ Készülék neve</button>
+  <button class="btn" id="gdForce" style="flex-basis:100%">⬆ Ennek a készüléknek az adatai legyenek a közösek…</button>
+ </div>
+ <div class="hd2">Biztonsági mentések (ezen a készüléken)</div>
+ <small>Minden nagyobb változás előtt (szinkron-összefésülés, import, összevonás, közös adatok cseréje) automatikus mentés készül. Az utolsó 8 marad meg.</small>
+ <div id="bakList"></div>
+ <details style="margin-top:10px"><summary class="hd2" style="cursor:pointer">Haladó: kézi szinkronfájl (Drive nélkül)</summary>
+ <small>Egy szinkronfájl tartalmazza az összes útvonalat, megállót, jegyzetet, képet és a címjegyzéket. A betöltés összefésüli a két készülék adatait: az újabban módosított útvonal/bejegyzés nyer, a törlések is átjönnek.</small>
+ <div class="hd2">1. Mentés a OneDrive-ra</div>
+ <small>A „Mentés / küldés" a megosztó menüt nyitja: válaszd a OneDrive-ot, és mindig ugyanabba a mappába mentsd, a régi fájl cseréjével.</small>
+ <button class="btn pri" id="syShare" style="width:100%;margin-bottom:12px">📤 Mentés / küldés</button>
+ <div class="hd2">2. Betöltés a másik készüléken</div>
+ <small>A „Betöltés" fájlválasztót nyit: a Fájlok/OneDrive listából válaszd ki az utvonal-szinkron.json fájlt.</small>
+ <input type="file" id="syFile" accept=".json,application/json">
+ <button class="btn" id="syLoad" style="width:100%;margin-bottom:6px">📥 Betöltés és összefésülés</button>
+ <div id="syStatus"></div>
+ </details>
+ <div class="btns"><button class="btn" data-close>Bezár</button></div>
+</div></div>
+
+<div class="dlg" id="dlgExp"><div class="box">
+ <h3 id="expTitle">Export</h3>
+ <small>A „Megosztás / mentés" gomb a telefon megosztó menüjét nyitja (pl. Drive, Telegram, E-mail, Fájlok). Ha az nem működik, használd a „Másolás" gombot, és illeszd be az Import ablak szövegmezőjébe vagy egy üzenetbe.</small>
+ <textarea id="expText" class="expta" readonly></textarea>
+ <div id="expStatus"></div>
+ <div class="btns wrap">
+  <button class="btn pri" id="expShare">📤 Megosztás / mentés</button>
+  <button class="btn" id="expCopy">📋 Másolás</button>
+  <button class="btn" data-close>Bezár</button>
+ </div>
+</div></div>
+
+<div class="dlg" id="dlgName"><div class="box">
+ <h3>Mi legyen ennek a készüléknek a neve?</h3>
+ <small>A pipák mellé ez kerül, így látszik, ki és mikor végezte a megállót (pl. „Tablet”, „Márk telefonja”). Később a ☁ Szinkron menüben módosítható.</small>
+ <input id="devNameIn" placeholder="pl. Tablet" autocomplete="off" maxlength="30">
+ <div class="btns"><button class="btn pri" id="devNameOk">Mentés</button><button class="btn" data-close>Később</button></div>
+</div></div>
+
+<div class="dlg" id="dlgAsk"><div class="box">
+ <h3 id="askTitle"></h3>
+ <div id="askText" style="white-space:pre-wrap;margin-bottom:14px;font-size:14px"></div>
+ <div class="btns wrap" id="askBtns"></div>
+</div></div>
+
+<div class="dlg" id="dlgRt"><div class="box">
+ <h3 id="rtTitle"></h3>
+ <div id="rtInfo" class="hint"></div>
+ <label for="rtName">Név</label>
+ <input id="rtName" autocomplete="off">
+ <div class="btns wrap">
+  <button class="btn pri" id="rtSave">Átnevezés mentése</button>
+  <button class="btn" id="rtCopy">⧉ Másolat készítése…</button>
+  <button class="btn danger" id="rtDel">🗑 Útvonal törlése…</button>
+  <button class="btn" data-close>Bezár</button>
+ </div>
+</div></div>
+
+<div class="dlg" id="dlgAdd"><div class="box">
+ <h3>Hely hozzáadása</h3>
+ <button class="btn pri" id="addHere" style="width:100%;margin-bottom:6px">📍 Ahol most állok</button>
+ <small>A pontos helyedet menti el (GPS), utána nevet, jegyzetet és fotót adhatsz hozzá.</small>
+ <div class="hd2">Vagy cím / koordináta alapján</div>
+ <input id="addName" placeholder="Név (nem kötelező)">
+ <input id="addWhere" placeholder="Cím, koordináta (46.63, 18.28) vagy Google Maps link">
+ <select id="addRole"><option value="stop">Megálló</option><option value="start">Start</option><option value="end">Vég</option><option value="book">Csak a címjegyzékbe</option></select>
+ <small>Rövid linket (maps.app.goo.gl) nem tudok feloldani: nyisd meg a Google Térképen, és másold ki a teljes címet vagy a koordinátát.</small>
+ <div id="addStatus" class="hint"></div>
+ <div class="btns"><button class="btn" id="addOk">Hozzáadás</button><button class="btn" data-close>Mégse</button></div>
+</div></div>
+
+<div class="dlg" id="dlgImp"><div class="box">
+ <h3>Import (Google Térkép és más)</h3>
+ <input type="file" id="impFile" multiple accept=".kml,.kmz,.gpx,.csv,.json,.geojson,.txt">
+ <small>Támogatott: Google My Maps KML/KMZ és CSV, Google Takeout (Saved Places.json és mentett listák CSV-je), GPX, GeoJSON, saját JSON. A jegyzetek is átjönnek, ha a fájl tartalmazza őket. Az Export ablakból kimásolt JSON-t is beillesztheted ide.</small>
+ <textarea id="impText" placeholder="Vagy illessz be címeket / koordinátákat / Google Maps linkeket (soronként egyet), illetve exportált JSON-t"></textarea>
+ <div id="impGroups"></div>
+ <select id="impTarget"><option value="new">Új útvonalba</option><option value="cur">A jelenlegi útvonalhoz</option></select>
+ <input id="impName" placeholder="Új útvonal neve (nem kötelező)">
+ <div id="impStatus"></div>
+ <div class="btns"><button class="btn pri" id="impOk">Importálás</button><button class="btn" data-close>Bezár</button></div>
+</div></div>
+
+<script>
+const OSRM = "https://router.project-osrm.org";
+const APP_BUILD = 14;
+const $ = id => document.getElementById(id);
+const CAP = window.Capacitor, NATIVE = !!(CAP && CAP.isNativePlatform && CAP.isNativePlatform());
+const plug = n => (CAP && CAP.Plugins && CAP.Plugins[n]) || null;
+const getPlug = n => plug(n) || (NATIVE && CAP && typeof CAP.registerPlugin === "function" ? CAP.registerPlugin(n) : null);
+const sleep = ms => new Promise(r => setTimeout(r, ms));
+const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2,6);
+const norm = s => String(s).normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
+async function fetchT(url, opt = {}, ms = 15000){
+  const ac = new AbortController(); const tm = setTimeout(() => ac.abort(), ms);
+  try { return await fetch(url, {...opt, signal: ac.signal}); } finally { clearTimeout(tm); }
+}
+const newRoute = name => ({id:uid(), name, u:Date.now(), start:null, end:null, autoEnd:false, startGps:true, activeId:null, stops:[], nid:1, sdel:{}});
+
+/* ---------- Adatok és módosítási időbélyeg (szinkronhoz) ---------- */
+function loadDB(){
+  let d = JSON.parse(localStorage.getItem("utv2") || "null");
+  if (!d) {
+    const r = newRoute("Útvonal 1");
+    const old = JSON.parse(localStorage.getItem("utv") || "null");
+    if (old) Object.assign(r, {start:old.start, end:old.end, autoEnd:!!old.autoEnd, stops:old.stops || [], nid:old.nid || 1});
+    d = {routes:[r], cur:r.id, book:[]};
+  }
+  if (!Array.isArray(d.book)) d.book = [];
+  if (!d.del) d.del = {routes:{}, book:{}};
+  d.routes.forEach(r => {
+    if (r.startGps === undefined) r.startGps = true;
+    if (r.activeId === undefined) r.activeId = null;
+    if (r.u == null) r.u = Date.now();
+    if (!r.sdel) r.sdel = {};
+    r.stops.forEach(p => { if (p.u == null) p.u = r.u; });
+  });
+  d.book.forEach(b => { if (b.u == null) b.u = Date.now(); });
+  return d;
+}
+let DB = loadDB();
+let S = DB.routes.find(r => r.id === DB.cur) || DB.routes[0];
+const HASH = new Map();
+/* Útvonal-fejléc (név, start/vég, sorrend) és megállók külön időbélyeggel: két készülék párhuzamos módosításai is összefésülhetők. */
+const rhash = r => JSON.stringify({n:r.name, s: r.startGps ? null : r.start, e:r.end, a:r.autoEnd, g:r.startGps, o:r.stops.map(p => String(p.id))});
+const shash = p => JSON.stringify({...p, u: 0});
+const bhash = b => JSON.stringify({...b, u: 0});
+const SKEYS = new Map();
+function rebuildHash(){
+  HASH.clear(); SKEYS.clear();
+  DB.routes.forEach(r => { HASH.set("r"+r.id, rhash(r)); SKEYS.set(r.id, new Set(r.stops.map(p => String(p.id)))); r.stops.forEach(p => HASH.set("s"+r.id+":"+p.id, shash(p))); });
+  DB.book.forEach(b => HASH.set("b"+b.id, bhash(b)));
+}
+function stampAll(){
+  const now = Date.now();
+  DB.routes.forEach(r => {
+    const h = rhash(r), k = "r"+r.id;
+    if (HASH.get(k) !== h) { if (HASH.has(k) || !r.u) r.u = now; HASH.set(k, h); }
+    if (!r.sdel) r.sdel = {};
+    const prev = SKEYS.get(r.id) || new Set(), cur = new Set();
+    r.stops.forEach(p => {
+      const sid = String(p.id), sk = "s"+r.id+":"+sid, sh = shash(p); cur.add(sid);
+      if (HASH.get(sk) !== sh) { if (HASH.has(sk) || !p.u) p.u = now; HASH.set(sk, sh); }
+    });
+    prev.forEach(sid => { if (!cur.has(sid)) { r.sdel[sid] = now; HASH.delete("s"+r.id+":"+sid); } });
+    SKEYS.set(r.id, cur);
+  });
+  DB.book.forEach(b => { const h = bhash(b), k = "b"+b.id; if (HASH.get(k) !== h) { if (HASH.has(k) || !b.u) b.u = now; HASH.set(k, h); } });
+}
+rebuildHash();
+let saveWarned = false;
+const save = () => {
+  DB.cur = S.id; stampAll();
+  try { localStorage.setItem("utv2", JSON.stringify(DB)); }
+  catch(e) { if (!saveWarned) { saveWarned = true; alert("A mentés nem sikerült (megtelt a tárhely?): " + (e && e.message || e)); } }
+  if (typeof gdSoon === "function") gdSoon();
+};
+let mode = null, editMode = false, sheetN = 0, totalTxt = "";
+
+/* ---------- Képek (IndexedDB) ---------- */
+const idb = new Promise((res, rej) => {
+  const rq = indexedDB.open("utvonal-photos", 1);
+  rq.onupgradeneeded = () => rq.result.createObjectStore("p", {keyPath:"id"});
+  rq.onsuccess = () => res(rq.result); rq.onerror = () => rej(rq.error);
+});
+const idbTx = async (m, fn) => { const db = await idb; return new Promise((res, rej) => { const t = db.transaction("p", m); const r = fn(t.objectStore("p")); t.oncomplete = () => res(r && r.result); t.onerror = () => rej(t.error); }); };
+const photoPut = (id, data) => idbTx("readwrite", s => s.put({id, data}));
+const photoGet = id => idbTx("readonly", s => s.get(id)).then(r => r && r.data);
+const photoDel = id => idbTx("readwrite", s => s.delete(id));
+function allPhotoRefs(){
+  const set = new Set();
+  DB.routes.forEach(r => r.stops.forEach(p => (p.photos || []).forEach(i => set.add(i))));
+  DB.book.forEach(b => (b.photos || []).forEach(i => set.add(i)));
+  return set;
+}
+/* ---------- Kérdés-ablak, visszavonás, biztonsági mentés ---------- */
+function ask(title, text, buttons){
+  return new Promise(res => {
+    $("askTitle").textContent = title; $("askText").textContent = text || "";
+    const box = $("askBtns"); box.innerHTML = "";
+    let fin = false; const done = v => { if (fin) return; fin = true; $("dlgAsk").classList.remove("open"); res(v); };
+    buttons.forEach(([label, val, cls]) => { const b = document.createElement("button"); b.className = "btn" + (cls ? " " + cls : ""); b.style.flexBasis = "100%"; b.textContent = label; b.onclick = () => done(val); box.append(b); });
+    $("dlgAsk").onclick = e => { if (e.target === $("dlgAsk")) done(null); };
+    $("dlgAsk").classList.add("open");
+  });
+}
+const snapDB = () => JSON.stringify(DB);
+let undoSnap = null, toastT = null;
+function toast(msg, snap){
+  $("toastTxt").textContent = msg;
+  undoSnap = snap || null;
+  $("toastUndo").style.display = snap ? "" : "none";
+  $("toast").classList.add("show");
+  clearTimeout(toastT);
+  toastT = setTimeout(() => { $("toast").classList.remove("show"); undoSnap = null; }, snap ? 10000 : 4000);
+}
+function undoable(msg, fn){ const s = snapDB(); const r = fn(); toast(msg, s); return r; }
+function undoLast(){
+  if (!undoSnap) return;
+  const old = JSON.parse(undoSnap), now = Date.now();
+  undoSnap = null; $("toast").classList.remove("show");
+  const cr = new Map(DB.routes.map(r => [r.id, r])), cb = new Map(DB.book.map(b => [b.id, b]));
+  if (!old.del) old.del = {routes:{}, book:{}};
+  old.routes.forEach(r => {
+    const c = cr.get(r.id);
+    const cs = new Map((c ? c.stops : []).map(p => [String(p.id), shash(p)]));
+    if (!c || rhash(c) !== rhash(r)) r.u = now;
+    if (!r.sdel) r.sdel = {};
+    r.stops.forEach(p => { if (cs.get(String(p.id)) !== shash(p)) p.u = now; delete r.sdel[String(p.id)]; });
+    delete old.del.routes[r.id];
+  });
+  DB.routes.forEach(r => { if (!old.routes.some(x => x.id === r.id)) old.del.routes[r.id] = now; });
+  old.book.forEach(b => { const c = cb.get(b.id); if (!c || bhash(c) !== bhash(b)) b.u = now; delete old.del.book[b.id]; });
+  DB.book.forEach(b => { if (!old.book.some(x => x.id === b.id)) old.del.book[b.id] = now; });
+  DB = old;
+  S = DB.routes.find(r => r.id === S.id) || DB.routes.find(r => r.id === DB.cur) || DB.routes[0];
+  save(); draw();
+  if ($("dlgRoutes").classList.contains("open")) renderRoutes();
+  if ($("dlgBook").classList.contains("open")) renderBook();
+  toast("Visszavonva.");
+}
+$("toastUndo").onclick = undoLast;
+const isBak = k => String(k).startsWith("__bak_");
+async function backupNow(label){
+  try {
+    await photoPut("__bak_" + Date.now(), JSON.stringify({label, t: Date.now(), db: DB}));
+    const keys = ((await idbTx("readonly", s => s.getAllKeys())) || []).filter(isBak).sort();
+    for (const k of keys.slice(0, Math.max(0, keys.length - 8))) await photoDel(k);
+  } catch(e) {}
+}
+function normDB(d){
+  if (!Array.isArray(d.book)) d.book = [];
+  if (!d.del) d.del = {routes:{}, book:{}};
+  if (!d.del.routes) d.del.routes = {};
+  if (!d.del.book) d.del.book = {};
+  d.routes = (d.routes || []).filter(Boolean);
+  d.routes.forEach(r => { if (r.startGps === undefined) r.startGps = true; if (!r.sdel) r.sdel = {}; r.stops = r.stops || []; r.stops.forEach(p => { if (p.u == null) p.u = 0; }); });
+  if (!d.routes.length) d.routes.push(newRoute("Útvonal 1"));
+  return d;
+}
+async function renderBackups(){
+  const box = $("bakList"); if (!box) return; box.innerHTML = "";
+  let keys = [];
+  try { keys = ((await idbTx("readonly", s => s.getAllKeys())) || []).filter(isBak).sort().reverse(); } catch(e) {}
+  if (!keys.length) { box.innerHTML = '<div class="empty">Még nincs mentés.</div>'; return; }
+  for (const k of keys) {
+    let b; try { b = JSON.parse(await photoGet(k)); } catch(e) { continue; }
+    const d = document.createElement("div"); d.className = "rrow";
+    const n = document.createElement("div"); n.className = "nm"; n.style.whiteSpace = "normal";
+    n.textContent = new Date(b.t).toLocaleString("hu-HU");
+    const s = document.createElement("small"); s.textContent = `${b.label} · ${b.db.routes.length} útvonal`; n.append(s);
+    const btn = document.createElement("button"); btn.className = "btn"; btn.style.flex = "none"; btn.style.padding = "9px 10px"; btn.style.fontSize = "13px"; btn.textContent = "Visszaállítás";
+    btn.onclick = () => restoreBackup(b);
+    d.append(n, btn); box.append(d);
+  }
+}
+async function restoreBackup(b){
+  const a = await ask("Mentés visszaállítása", `Visszaállítod a(z) ${new Date(b.t).toLocaleString("hu-HU")}-i állapotot (${b.label})?\n\n` + (gs.on ? "Ez lesz a közös állapot: a többi készülék is erre cserélődik." : "Csak ezen a készüléken."), [["Visszaállítás", 1, "pri"], ["Mégse", 0]]);
+  if (!a) return;
+  await backupNow("Visszaállítás előtt");
+  const act = new Map(DB.routes.map(r => [r.id, r.activeId]));
+  DB = normDB(JSON.parse(JSON.stringify(b.db)));
+  DB.routes.forEach(r => { r.activeId = act.get(r.id) || null; });
+  S = DB.routes.find(r => r.id === S.id) || DB.routes[0];
+  rebuildHash(); save(); draw(); fit();
+  if (gs.on) await gdForce();
+  renderBackups(); toast("Mentés visszaállítva.");
+}
+const rKey = n => norm(n || "").replace(/\s+/g, " ").trim();
+const sKey = p => norm(p.name || "").replace(/\s+/g, " ").trim() + "|" + (+p.lat).toFixed(5) + "|" + (+p.lon).toFixed(5);
+const fmtD = t => t ? new Date(t).toLocaleDateString("hu-HU", {month: "short", day: "numeric"}) : "–";
+function dupGroups(){
+  const g = new Map();
+  DB.routes.forEach(r => { const k = rKey(r.name); if (!g.has(k)) g.set(k, []); g.get(k).push(r); });
+  return [...g.values()].filter(a => a.length > 1);
+}
+/* Azonos útvonal több példánya: a legutóbb módosított marad (megállók, sorrend), a többiből átjönnek a pipák, jegyzetek, képek. */
+function combineGroup(g){
+  const mu = r => Math.max(r.u || 0, ...r.stops.map(p => p.u || 0));
+  const sorted = g.slice().sort((a, c) => mu(c) - mu(a)), base = sorted[0], others = sorted.slice(1), now = Date.now();
+  const idx = new Map();
+  others.forEach(o => o.stops.forEach(p => { const k = sKey(p); if (!idx.has(k)) idx.set(k, []); idx.get(k).push(p); }));
+  base.stops.forEach(p => (idx.get(sKey(p)) || []).forEach(q => {
+    if (q.done && !p.done) { p.done = true; if (q.doneAt) p.doneAt = q.doneAt; if (q.doneBy) p.doneBy = q.doneBy; }
+    if (q.noteAck && !p.noteAck) p.noteAck = true;
+    if (!p.note && q.note) p.note = q.note;
+    if (!p.desc && q.desc) p.desc = q.desc;
+    if (q.photos && q.photos.length) p.photos = [...new Set([...(p.photos || []), ...q.photos])];
+  }));
+  others.forEach(o => { DB.routes = DB.routes.filter(r => r !== o); DB.del.routes[o.id] = now; if (S === o) S = base; });
+  return base;
+}
+async function mergeDuplicates(){
+  const dups = dupGroups(); if (!dups.length) return;
+  const mu = r => Math.max(r.u || 0, ...r.stops.map(p => p.u || 0));
+  const lines = dups.map(g => { const b = g.slice().sort((a, c) => mu(c) - mu(a))[0]; return `• ${b.name}: ${g.length} példány → 1 (marad: ${b.stops.length} megálló, mód.: ${fmtD(mu(b))})`; });
+  const a = await ask("Példányok összevonása", "Minden azonos nevű útvonalból egy marad: a legutóbb módosított példány a megállóival és a sorrendjével. A többi példány pipái, jegyzetei és képei átkerülnek az egyező megállókra.\n\n" + lines.join("\n") + "\n\nElőtte biztonsági mentés készül, utána pár másodpercig visszavonható.", [["Összevonás", 1, "pri"], ["Mégse", 0]]);
+  if (!a) return;
+  await backupNow("Összevonás előtt");
+  undoable(`${dups.length} útvonal összevonva`, () => { dups.forEach(combineGroup); save(); draw(); });
+  renderRoutes();
+}
+/* ---------- Ki és mikor pipálta ki ---------- */
+const devName = () => (localStorage.getItem("devName") || "").trim();
+function setDone(p, v){
+  p.done = !!v;
+  if (v) { p.doneAt = Date.now(); const n = devName(); if (n) p.doneBy = n; else delete p.doneBy; }
+  else { delete p.doneAt; delete p.doneBy; }
+}
+function fmtWhen(t){
+  const d = new Date(t), hm = d.toLocaleTimeString("hu-HU", {hour: "2-digit", minute: "2-digit"});
+  return d.toDateString() === new Date().toDateString() ? "ma " + hm : d.toLocaleDateString("hu-HU", {month: "short", day: "numeric"}) + " " + hm;
+}
+const doneInfo = p => p.done && p.doneAt ? "✓ " + (p.doneBy ? p.doneBy + ", " : "") + fmtWhen(p.doneAt) : "";
+function askDevName(){ $("devNameIn").value = devName(); open("dlgName"); setTimeout(() => $("devNameIn").focus(), 50); }
+async function gcPhotos(){
+  try {
+    const keys = await idbTx("readonly", s => s.getAllKeys()) || [];
+    const refs = allPhotoRefs();
+    for (const k of keys) if (!refs.has(k) && !isBak(k)) await photoDel(k);
+  } catch(e) {}
+}
+const hasNote = p => !!(p && (p.note || (p.photos && p.photos.length)));
+const unack = p => hasNote(p) && !p.noteAck;
+
+function shrink(dataUrl, max, q){
+  return new Promise((res, rej) => {
+    const im = new Image();
+    im.onload = () => {
+      const k = Math.min(1, max / Math.max(im.width, im.height));
+      const w = Math.round(im.width * k), h = Math.round(im.height * k);
+      const c = document.createElement("canvas"); c.width = w; c.height = h;
+      c.getContext("2d").drawImage(im, 0, 0, w, h);
+      res(c.toDataURL("image/jpeg", q));
+    };
+    im.onerror = rej; im.src = dataUrl;
+  });
+}
+const fileToDataUrl = f => new Promise((res, rej) => { const r = new FileReader(); r.onload = () => res(r.result); r.onerror = rej; r.readAsDataURL(f); });
+function chooseImageFile(camera){
+  return new Promise(res => {
+    const i = document.createElement("input"); i.type = "file"; i.accept = "image/*";
+    if (camera) i.setAttribute("capture", "environment");
+    i.onchange = () => res(i.files[0] || null); i.click();
+  });
+}
+async function pickPhoto(source){
+  const C = getPlug("Camera");
+  let data;
+  if (NATIVE && C) {
+    const r = await C.getPhoto({quality:80, resultType:"dataUrl", source, correctOrientation:true, width:1600});
+    data = r.dataUrl;
+  } else {
+    const f = await chooseImageFile(source === "CAMERA");
+    if (!f) return null;
+    data = await fileToDataUrl(f);
+  }
+  return await shrink(data, 1600, 0.75);
+}
+async function addPhotoTo(p, source, after){
+  try {
+    const data = await pickPhoto(source); if (!data) return;
+    const id = uid(); await photoPut(id, data);
+    if (!p.photos) p.photos = [];
+    p.photos.push(id); p.noteAck = false;
+    save(); if (after) after(); draw();
+  } catch(e) {
+    const m = String(e && e.message || e);
+    if (!/cancel|dismiss|no image/i.test(m)) alert("Képhiba: " + m);
+  }
+}
+async function renderStrip(box, p, small, onTap){
+  box.innerHTML = "";
+  for (const id of (p.photos || [])) {
+    const d = await photoGet(id); if (!d) continue;
+    const im = document.createElement("img"); im.src = d; im.className = "th" + (small ? " s" : "");
+    if (onTap) im.onclick = () => onTap(id, d);
+    box.append(im);
+  }
+}
+let phCtx = null;
+function showPhoto(p, id, d){ phCtx = {p, id}; $("phImg").src = d; open("dlgPhoto"); }
+$("phDel").onclick = async () => {
+  const {p, id} = phCtx; if (!confirm("Törlöd ezt a képet?")) return;
+  p.photos = (p.photos || []).filter(x => x !== id);
+  save();
+  if (!allPhotoRefs().has(id)) { try { await photoDel(id); } catch(e) {} }
+  close("dlgPhoto"); refreshPtPhotos(); draw();
+};
+
+const map = L.map("map", {zoomControl:false}).setView([46.63,18.285], 10);
+if (!NATIVE) L.control.zoom({position:"bottomright"}).addTo(map);
+L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png", {maxZoom:19, attribution:"© OpenStreetMap"}).addTo(map);
+const layer = L.layerGroup().addTo(map);
+let line = null;
+
+/* ---------- Aktuális cél ---------- */
+const curStop = () => {
+  const a = S.stops.find(p => p.id === S.activeId && !p.done);
+  return a || S.stops.find(p => !p.done);
+};
+const endStopOf = () => S.stops.find(p => p.isEnd);
+const effEnd = () => endStopOf() ? null : (S.autoEnd ? null : S.end);
+function orderFrom(c){
+  const i = S.stops.indexOf(c);
+  const after = S.stops.slice(i+1).filter(p => !p.done && !p.isEnd);
+  const before = S.stops.slice(0, Math.max(i,0)).filter(p => !p.done && !p.isEnd);
+  const es = S.stops.find(p => p.isEnd && !p.done);
+  const list = [];
+  if (c && !c.done) list.push(c);
+  list.push(...after, ...before);
+  if (es && es !== c) list.push(es);
+  return list;
+}
+
+/* ---------- Waze-sáv (natív overlay) ---------- */
+const OverlayBridge = NATIVE && CAP && typeof CAP.registerPlugin === "function"
+  ? CAP.registerPlugin("Overlay") : plug("Overlay");
+const OV = () => OverlayBridge;
+let ovOn = localStorage.getItem("ovOn") === "1";
+function ovLabel(){ $("ovBtn").textContent = "Waze-sáv: " + (ovOn ? "Be" : "Ki"); }
+function ovQueue(){
+  const c = curStop();
+  const q = (c ? orderFrom(c) : []).map(p => ({id:p.id, name:p.name, note:(p.note || "").replace(/\s+/g, " ").trim(), lat:p.lat, lon:p.lon}));
+  const ee = effEnd(); if (ee) q.push({id:-1, name:ee.name || "Vég", note:"", lat:ee.lat, lon:ee.lon});
+  return q;
+}
+async function pullDone(applyCur = true){
+  const O = OV(); if (!NATIVE || !O) return false;
+  try {
+    const r = await O.getDone({clear:true});
+    const rt = DB.routes.find(x => x.id === r.routeId);
+    const ids = (r.ids || []).map(String);
+    let ch = false;
+    if (rt) {
+      rt.stops.forEach(p => { if (ids.includes(String(p.id)) && !p.done) { setDone(p, true); ch = true; } });
+      if (applyCur && ids.length && r.cur) { const cs = rt.stops.find(p => String(p.id) === String(r.cur) && !p.done); if (cs && rt.activeId !== cs.id) { rt.activeId = cs.id; ch = true; } }
+    }
+    if (ch) { save(); draw(); return true; }
+  } catch(e) {}
+  return false;
+}
+async function ovStartLaunch(p){
+  const O = OV(); if (!NATIVE || !O || !ovOn) return false;
+  try {
+    await pullDone(false);
+    const q = ovQueue();
+    if (!q.length) return false;
+    const perm = await O.hasPermission();
+    if (!perm.granted) return false;
+    const total = S.stops.length + (effEnd() ? 1 : 0);
+    await O.start({stops:JSON.stringify(q), routeId:S.id, total:total, doneCount:total-q.length, launchLat:p ? String(p.lat) : "", launchLon:p ? String(p.lon) : ""});
+    return true;
+  } catch(e) { return false; }
+}
+async function ovStop(){ const O = OV(); if (!NATIVE || !O) return; try { await O.stop(); } catch(e) {} }
+$("ovBtn").onclick = async () => {
+  const O = OV();
+  if (!NATIVE || !O) return alert("A Waze feletti sáv csak az Android-appban működik (a natív kiegészítéssel).");
+  if (!ovOn) {
+    const g = (await O.hasPermission()).granted;
+    if (!g) { await O.requestPermission(); alert("Kapcsold be a „Megjelenés más alkalmazások felett” engedélyt ennek az appnak, majd térj vissza, és nyomd meg újra ezt a gombot."); return; }
+    ovOn = true;
+  } else ovOn = false;
+  localStorage.setItem("ovOn", ovOn ? "1" : "0"); ovLabel();
+  if (!ovOn) ovStop(); else { const c = curStop(); if (c) ovStartLaunch(null).catch(()=>{}); }
+};
+document.addEventListener("visibilitychange", async () => {
+  if (!document.hidden) {
+    pullDone();
+    clearTimeout(window.__ovT);
+    window.__ovT = setTimeout(async () => { if (!document.hidden) { await pullDone(); await ovStop(); if (S.startGps) updateStart(); } }, 3000);
+  } else { clearTimeout(window.__ovT); }
+});
+
+async function navigal(p){
+  const app = `waze://?ll=${p.lat},${p.lon}&navigate=yes`;
+  const web = `https://waze.com/ul?ll=${p.lat},${p.lon}&navigate=yes`;
+  const AL = plug("AppLauncher");
+  if (AL) {
+    const q0 = ovQueue()[0];
+    if (q0 && q0.lat === p.lat && q0.lon === p.lon && await ovStartLaunch(p)) return;
+    try {
+      const r = await AL.openUrl({url: app});
+      if (r && r.completed === false) await AL.openUrl({url: web});
+    } catch(e) {
+      try { await AL.openUrl({url: web}); } catch(_) {}
+    }
+  } else {
+    if (WEB && !/Android|iPhone|iPad/i.test(navigator.userAgent)) { window.open(web, "_blank", "noopener"); return; }
+    location.href = app;
+    setTimeout(() => { if (!document.hidden) window.open(web, "_blank"); }, 1500);
+  }
+}
+async function navigalStop(p){
+  if (p.note) toast("📝 " + p.name + ": " + p.note);
+  await pullDone(false);
+  S.activeId = p.id; save(); draw();
+  await navigal(p);
+}
+const pin = (t, c, flag) => L.divIcon({html:`<div class="pw"><div class="pin ${c||""}"><b>${t}</b></div>${flag ? '<span class="nflag">!</span>' : ''}</div>`, className:"", iconSize:[28,28], iconAnchor:[14,28]});
+
+/* ---------- Hozzáadás- és szerkesztő mód: alapból KI ---------- */
+const MODE_LBL = {stop:"megálló", start:"START", end:"VÉG"};
+function updateBanner(){
+  const t = [];
+  if (mode) t.push(`Hozzáadás BE: ${MODE_LBL[mode]} – koppints a térképre`);
+  if (editMode) t.push("Szerkesztés BE: húzd a jelölőket, koppints rájuk");
+  $("banner").textContent = t.join(" · ") + (t.length ? " (ide koppintva kikapcsolod)" : "");
+  $("banner").classList.toggle("show", t.length > 0);
+}
+function setMode(m){
+  mode = m || null;
+  [["Start","start"],["Stop","stop"],["End","end"]].forEach(([id,v]) => $("m"+id).classList.toggle("on", mode===v));
+  $("mOff").classList.toggle("on", mode === null);
+  $("tray").classList.remove("open");
+  $("modeBtn").classList.toggle("on", mode !== null);
+  updateBanner();
+}
+function setEdit(v){
+  editMode = !!v;
+  $("editBtn").classList.toggle("on", editMode);
+  updateBanner(); draw();
+}
+$("modeBtn").onclick = () => $("tray").classList.toggle("open");
+$("editBtn").onclick = () => setEdit(!editMode);
+$("mStart").onclick = () => setMode("start");
+$("mStop").onclick = () => setMode("stop");
+$("mEnd").onclick = () => setMode("end");
+$("mOff").onclick = () => setMode(null);
+$("banner").onclick = () => { setMode(null); if (editMode) setEdit(false); };
+setMode(null);
+
+function setSheet(n){
+  const s = $("sheet"); s.classList.remove("s0","s1","s2"); s.classList.add("s"+n); sheetN = n;
+}
+let ty = null;
+[$("handle"), $("peek")].forEach(el => {
+  el.addEventListener("touchstart", e => { ty = e.touches[0].clientY; }, {passive:true});
+  el.addEventListener("touchend", e => {
+    if (ty === null) return;
+    const dy = e.changedTouches[0].clientY - ty; ty = null;
+    if (dy < -30) setSheet(Math.min(2, sheetN+1)); else if (dy > 30) setSheet(Math.max(0, sheetN-1));
+  }, {passive:true});
+});
+$("handle").onclick = () => setSheet((sheetN+1) % 3);
+$("pk").onclick = () => setSheet((sheetN+1) % 3);
+
+function placeAs(role, p, nev){
+  if (role === "start") { S.start = {lat:p.lat, lon:p.lon, name:"Start"}; S.startGps = false; }
+  else if (role === "end") S.end = {lat:p.lat, lon:p.lon, name:"Vég"};
+  else S.stops.push({lat:p.lat, lon:p.lon, id:uid(), name:nev || p.name || ("Pont "+S.nid), note:p.note || "", desc:p.desc || "", photos:p.photos ? [...p.photos] : [], noteAck:false, done:false});
+}
+function pontBerak(p, nev, role){
+  const snap = snapDB(), rl = role || mode || "stop";
+  placeAs(rl, p, nev);
+  if (mode === "start" || mode === "end") setMode(null);
+  save(); draw();
+  toast(rl === "start" ? "Start beállítva" : rl === "end" ? "Végpont beállítva" : "Megálló hozzáadva (" + S.stops.length + ".)", snap);
+}
+map.on("click", e => {
+  $("res").innerHTML = ""; $("tray").classList.remove("open");
+  if (!mode) return;
+  pontBerak({lat:+e.latlng.lat.toFixed(6), lon:+e.latlng.lng.toFixed(6)});
+});
+
+/* ---------- Keresés ---------- */
+async function geo(q, n){
+  const r = await fetchT("https://nominatim.openstreetmap.org/search?format=json&limit="+(n||1)+"&q=" + encodeURIComponent(q), {headers:{"Accept-Language":"hu"}}, 12000);
+  return (await r.json()).map(x => ({name:x.display_name, lat:+x.lat, lon:+x.lon}));
+}
+function switchRoute(r, focusStop){
+  S = r; save(); draw();
+  if (focusStop) map.setView([focusStop.lat, focusStop.lon], 16); else fit();
+  updateStart();
+  $("res").innerHTML = ""; $("q").value = ""; $("q").blur();
+}
+function addFromBook(b){
+  S.stops.push({lat:b.lat, lon:b.lon, id:uid(), name:b.name, note:b.note || "", desc:b.desc || "", photos:b.photos ? [...b.photos] : [], noteAck:false, done:false});
+  save(); draw();
+}
+function renderRes(q, geoList, status){
+  const box = $("res"); box.innerHTML = "";
+  const mk = (cls, txt, fn, sub) => {
+    const d = document.createElement("div"); if (cls) d.className = cls;
+    d.textContent = txt;
+    if (sub) { const s = document.createElement("small"); s.textContent = sub; d.append(s); }
+    if (fn) d.onclick = fn; box.append(d);
+  };
+  const toks = norm(q).split(/\s+/).filter(Boolean);
+  const match = s => { const t = norm(s); return toks.length > 0 && toks.every(k => t.includes(k)); };
+  const rm = DB.routes.filter(r => match(r.name));
+  if (rm.length) {
+    mk("hd", "Útvonalaim");
+    rm.forEach(r => mk("rt", `📁 ${r.name}`, () => switchRoute(r), `${r.stops.filter(p=>p.done).length}/${r.stops.length} kész`));
+  }
+  const sm = [];
+  DB.routes.forEach(r => r.stops.forEach(p => { if (sm.length < 12 && match(p.name + " " + (p.note || "") + " " + (p.desc || ""))) sm.push({r, p}); }));
+  if (sm.length) {
+    mk("hd", "Megállók");
+    sm.forEach(({r,p}) => mk("", `📍 ${p.name}`, () => switchRoute(r, p), r.name + (p.note ? " · " + p.note : "")));
+  }
+  const bm = DB.book.filter(b => match(b.name + " " + (b.note || ""))).slice(0, 8);
+  if (bm.length) {
+    mk("hd", "Címjegyzék (koppintás: hozzáadás az útvonalhoz)");
+    bm.forEach(b => mk("", `📒 ${b.name}`, () => { addFromBook(b); $("res").innerHTML = ""; $("q").value = ""; map.setView([b.lat,b.lon], 14); }, b.note || ""));
+  }
+  if (geoList && geoList.length) {
+    mk("hd", "Címek");
+    geoList.forEach(x => mk("", x.name, () => {
+      pontBerak(x, x.name.split(",").slice(0,2).join(","));
+      map.setView([x.lat,x.lon], 14); box.innerHTML = ""; $("q").value = "";
+    }));
+  }
+  if (status) mk("info", status);
+}
+function onType(){
+  const q = $("q").value.trim();
+  if (!q) { $("res").innerHTML = ""; return; }
+  renderRes(q, null, "Cím kereséséhez nyomd meg a 🔍 gombot vagy az Entert.");
+}
+async function keres(){
+  const q = $("q").value.trim(); if (!q) return;
+  renderRes(q, null, "Cím keresése…");
+  try {
+    const list = await geo(q, 6);
+    renderRes(q, list, list.length ? "" : "Nincs címtalálat");
+  } catch(e) { renderRes(q, null, "Hiba a címkeresésnél"); }
+}
+$("go").onclick = keres;
+$("q").addEventListener("keydown", e => { if (e.key === "Enter") keres(); });
+["input","keyup","change","compositionend","paste","focus"].forEach(ev => $("q").addEventListener(ev, () => setTimeout(onType, 0)));
+
+async function getPos(fresh){
+  try {
+    const G = plug("Geolocation");
+    const opt = {enableHighAccuracy:true, timeout: fresh ? 20000 : 10000, maximumAge: fresh ? 0 : 30000};
+    if (G) {
+      await G.requestPermissions();
+      const c = (await G.getCurrentPosition(opt)).coords;
+      return {lat:c.latitude, lon:c.longitude, acc:c.accuracy};
+    }
+    return await new Promise(ok => navigator.geolocation
+      ? navigator.geolocation.getCurrentPosition(p => ok({lat:p.coords.latitude, lon:p.coords.longitude, acc:p.coords.accuracy}), () => ok(null), opt)
+      : ok(null));
+  } catch(e) { return null; }
+}
+async function revGeo(p){
+  try {
+    const j = await (await fetchT(`https://nominatim.openstreetmap.org/reverse?format=json&zoom=18&lat=${p.lat}&lon=${p.lon}`, {headers:{"Accept-Language":"hu"}}, 8000)).json();
+    const a = j.address || {};
+    const street = [a.road || a.pedestrian || a.footway || a.path, a.house_number].filter(Boolean).join(" ");
+    const town = a.village || a.town || a.city || a.municipality || "";
+    return [town, street].filter(Boolean).join(", ") || (j.display_name || "").split(",").slice(0, 2).join(",").trim();
+  } catch(e) { return ""; }
+}
+async function updateStart(redraw){
+  if (!S.startGps) return false;
+  const p = await getPos(); if (!p) return false;
+  const moved = !S.start || Math.abs(S.start.lat-p.lat) > 0.0003 || Math.abs(S.start.lon-p.lon) > 0.0003;
+  S.start = {lat:p.lat, lon:p.lon, name:"Jelenlegi helyem"};
+  save();
+  if (moved && redraw !== false) draw();
+  return true;
+}
+$("gps").onclick = async () => {
+  S.startGps = true; save();
+  if (await updateStart()) map.setView([S.start.lat, S.start.lon], 14);
+  else { draw(); alert("Nem sikerült a helymeghatározás. Engedélyezd a helyhozzáférést."); }
+};
+$("startMode").onchange = () => { S.startGps = $("startMode").value === "gps"; save(); if (S.startGps) updateStart(); else draw(); };
+$("endMode").onchange = () => { S.autoEnd = $("endMode").value === "auto"; save(); draw(); };
+
+function setEndStop(stop){
+  if (stop.isEnd) stop.isEnd = false;
+  else { S.stops.forEach(p => p.isEnd = false); stop.isEnd = true; S.stops = S.stops.filter(p => p !== stop).concat(stop); }
+  save(); draw();
+}
+
+function updateSub(){
+  const nd = S.stops.filter(p => p.done).length, n = S.stops.length;
+  $("sub").textContent = `${nd}/${n} kész` + (totalTxt ? ` · ${totalTxt}` : "");
+  $("info").textContent = `${nd}/${n}`;
+  $("barfill").style.width = n ? (nd/n*100)+"%" : "0";
+}
+function updateNoteBadge(){
+  const n = S.stops.filter(unack).length;
+  $("noteCnt").textContent = n; $("noteCnt").style.display = n ? "" : "none";
+}
+function optLabel(){
+  const todo = S.stops.filter(p => !p.done).length, done = S.stops.length - todo;
+  $("opt").textContent = done ? `⚡ Optimalizálás (${todo} nem kész)` : "⚡ Optimalizálás";
+}
+
+let dragSnap = null;
+function draw(){
+  layer.clearLayers(); $("list").innerHTML = "";
+  $("routeBtn").textContent = "📁 " + S.name + " ▾";
+  $("endMode").value = S.autoEnd ? "auto" : "fix";
+  $("startMode").value = S.startGps ? "gps" : "manual";
+  const cur = curStop(), ee = effEnd();
+  const add = (p, t, c, kind) => {
+    const mk = L.marker([p.lat,p.lon], {icon:pin(t,c,kind==="stop" && unack(p)), draggable: editMode}).addTo(layer);
+    mk.on("click", () => editMode ? editPoint(p, kind) : openAct(p, kind));
+    mk.on("dragstart", () => { dragSnap = snapDB(); });
+    mk.on("dragend", () => {
+      const ll = mk.getLatLng();
+      p.lat = +ll.lat.toFixed(6); p.lon = +ll.lng.toFixed(6);
+      if (kind === "start") S.startGps = false;
+      save(); draw();
+      toast("Pont áthelyezve", dragSnap);
+    });
+  };
+  if (S.start) { add(S.start,"S","s","start"); $("list").append(row("S", S.start.name || "Start", S.start, null, -1, "start")); }
+  S.stops.forEach((p,i) => { add(p, p.isEnd ? "V" : i+1, p.isEnd ? "e" : (p.done ? "d" : (p===cur ? "cur" : "")), "stop"); $("list").append(row(p.isEnd ? "V" : i+1, p.name, p, p, i, "stop")); });
+  if (ee) { add(ee,"V","e","end"); $("list").append(row("V", ee.name || "Vég", ee, null, -1, "end")); }
+  if (!S.start && !S.stops.length && !S.end) $("list").innerHTML = '<div class="empty">Keress címet, kapcsold be a 📍 gombbal a térképes hozzáadást, vagy használd a ＋ és 📒 gombot.<br>A start a jelenlegi pozíciód. A végpontot a ⚐ gombbal jelölheted ki a megállók közül.</div>';
+  const n = S.stops.length;
+  $("curname").textContent = cur ? `▶ ${cur.name}${unack(cur) ? " 📝" : ""}` : (n ? "Minden megálló kész ✓" : "Nincs megálló");
+  updateSub(); updateNoteBadge(); optLabel(); drawLine(); frissitErtesites();
+}
+
+/* ---------- Pont szerkesztése: név, jegyzet, képek, koordináta ---------- */
+let ptCtx = null;
+function refreshPtPhotos(){
+  if (!ptCtx) return;
+  renderStrip($("ptPhotos"), ptCtx.p, false, (id, d) => showPhoto(ptCtx.p, id, d));
+}
+function editPoint(p, kind){
+  ptCtx = {p, kind};
+  const stop = kind === "stop", book = kind === "book";
+  $("ptTitle").textContent = book ? "Címjegyzék-bejegyzés" : (stop ? "Megálló szerkesztése" : (kind === "start" ? "Start szerkesztése" : "Végpont szerkesztése"));
+  $("ptName").value = p.name || ""; $("ptName").disabled = kind === "start" && S.startGps;
+  $("ptNoteWrap").style.display = (stop || book) ? "" : "none";
+  $("ptNote").value = p.note || "";
+  $("ptDesc").value = p.desc || "";
+  $("ptCoord").value = `${p.lat}, ${p.lon}`;
+  $("ptStatus").textContent = "";
+  $("ptDone").style.display = stop ? "" : "none";
+  $("ptEnd").style.display = stop ? "" : "none";
+  $("ptBook").style.display = stop ? "" : "none";
+  $("ptMove").style.display = stop ? "" : "none";
+  $("ptNav").style.display = book ? "none" : "";
+  $("ptDone").textContent = p.done ? "↺ Nem kész" : "✓ Kész";
+  $("ptEnd").textContent = p.isEnd ? "Végpont-jelölés törlése" : "🏁 Legyen végpont";
+  if (stop || book) refreshPtPhotos();
+  open("dlgPt");
+}
+$("ptShoot").onclick = () => addPhotoTo(ptCtx.p, "CAMERA", refreshPtPhotos);
+$("ptGallery").onclick = () => addPhotoTo(ptCtx.p, "PHOTOS", refreshPtPhotos);
+$("ptSave").onclick = () => {
+  const {p, kind} = ptCtx;
+  const t = $("ptCoord").value.trim();
+  const c = parseCoordPair(t) || parseGoogleUrl(t);
+  if (!c) { $("ptStatus").textContent = "Hibás koordináta. Formátum: 46.633, 18.285 (tizedespont, nem vessző)."; return; }
+  const lat = +c.lat.toFixed(6), lon = +c.lon.toFixed(6);
+  const moved = lat !== p.lat || lon !== p.lon;
+  p.lat = lat; p.lon = lon;
+  if (kind === "stop" || kind === "book") {
+    p.name = $("ptName").value.trim() || p.name;
+    const nn = $("ptNote").value.trim();
+    p.desc = $("ptDesc").value.trim();
+    if (nn !== (p.note || "")) { p.note = nn; p.noteAck = false; }
+  }
+  else if (!$("ptName").disabled) p.name = $("ptName").value.trim() || p.name;
+  if (kind === "start" && moved) S.startGps = false;
+  save(); close("dlgPt");
+  if (kind === "book") renderBook(); else { draw(); if (moved) map.panTo([lat, lon]); }
+};
+$("ptNav").onclick = () => { const {p, kind} = ptCtx; close("dlgPt"); if (kind === "stop") navigalStop(p); else navigal(p); };
+$("ptDone").onclick = () => { setDone(ptCtx.p, !ptCtx.p.done); save(); draw(); close("dlgPt"); };
+$("ptEnd").onclick = () => { setEndStop(ptCtx.p); close("dlgPt"); };
+$("ptBook").onclick = () => { bookAdd(ptCtx.p); $("ptStatus").textContent = "Elmentve a címjegyzékbe."; };
+$("ptMove").onclick = () => { const p = ptCtx.p; close("dlgPt"); openMove(p); };
+$("ptDel").onclick = () => {
+  const {p, kind} = ptCtx;
+  undoable("Törölve: " + (p.name || "pont"), () => {
+    if (kind === "stop") S.stops = S.stops.filter(q => q !== p);
+    else if (kind === "book") { DB.book = DB.book.filter(q => q !== p); DB.del.book[p.id] = Date.now(); }
+    else if (kind === "start") { S.start = null; S.startGps = false; }
+    else S.end = null;
+    save();
+  });
+  close("dlgPt");
+  if (kind === "book") { renderBook(); open("dlgBook"); } else draw();
+};
+
+/* ---------- Címjegyzék ---------- */
+function bookAdd(p){
+  const dup = DB.book.find(b => b.name === p.name && Math.abs(b.lat-p.lat) < 1e-5 && Math.abs(b.lon-p.lon) < 1e-5);
+  if (dup) { if (p.note && !dup.note) dup.note = p.note; save(); return false; }
+  DB.book.push({id:uid(), u:Date.now(), name:p.name || "Hely", note:p.note || "", desc:p.desc || "", photos:p.photos ? [...p.photos] : [], lat:p.lat, lon:p.lon});
+  save(); return true;
+}
+function renderBook(){
+  const box = $("bookList"); box.innerHTML = "";
+  const toks = norm($("bookQ").value).split(/\s+/).filter(Boolean);
+  const list = DB.book.filter(b => { const t = norm(b.name + " " + (b.note || "")); return toks.every(k => t.includes(k)); })
+                      .sort((a,b) => a.name.localeCompare(b.name, "hu"));
+  if (!list.length) { box.innerHTML = '<div class="empty">A címjegyzék üres vagy nincs találat.</div>'; return; }
+  list.forEach(b => {
+    const d = document.createElement("div"); d.className = "rrow";
+    const n = document.createElement("div"); n.className = "nm"; n.textContent = b.name;
+    if (b.note || (b.photos && b.photos.length)) { const s = document.createElement("small"); s.textContent = (b.note || "") + (b.photos && b.photos.length ? " 📷" + b.photos.length : ""); n.append(s); }
+    n.onclick = () => { map.setView([b.lat,b.lon], 15); close("dlgBook"); };
+    const a = document.createElement("button"); a.className = "ib"; a.textContent = "＋"; a.title = "Hozzáadás az aktuális útvonalhoz";
+    a.onclick = () => { addFromBook(b); a.textContent = "✓"; };
+    const e = document.createElement("button"); e.className = "ib"; e.textContent = "✎";
+    e.onclick = () => { close("dlgBook"); editPoint(b, "book"); };
+    const x = document.createElement("button"); x.className = "ib"; x.textContent = "✕";
+    x.onclick = () => undoable("Törölve a jegyzékből: " + b.name, () => { DB.book = DB.book.filter(q => q !== b); DB.del.book[b.id] = Date.now(); save(); renderBook(); });
+    d.append(n, a, e, x); box.append(d);
+  });
+}
+$("bookBtn").onclick = () => { renderBook(); open("dlgBook"); };
+$("bookQ").addEventListener("input", renderBook);
+$("bookNew").onclick = () => { close("dlgBook"); $("addStatus").textContent = ""; $("addRole").value = "book"; open("dlgAdd"); };
+$("bookSaveAll").onclick = () => {
+  let n = 0; S.stops.forEach(p => { if (bookAdd(p)) n++; });
+  renderBook(); alert(`${n} új hely mentve a címjegyzékbe.`);
+};
+
+/* ---------- Megállók átvitele ---------- */
+function openMove(pre){
+  const box = $("mvList"); box.innerHTML = "";
+  if (!S.stops.length) { box.innerHTML = '<div class="empty">Ebben az útvonalban nincs megálló.</div>'; }
+  S.stops.forEach((p,i) => {
+    const d = document.createElement("label"); d.className = "cbrow"; d.style.margin = "0 0 6px";
+    const cb = document.createElement("input"); cb.type = "checkbox"; cb.dataset.i = i; cb.checked = (p === pre);
+    d.append(cb, document.createTextNode(`${i+1}. ${p.name}`)); box.append(d);
+  });
+  const sel = $("mvTarget"); sel.innerHTML = "";
+  DB.routes.filter(r => r !== S).forEach(r => { const o = document.createElement("option"); o.value = r.id; o.textContent = r.name; sel.append(o); });
+  const on = document.createElement("option"); on.value = "__new"; on.textContent = "＋ Új útvonal…"; sel.append(on);
+  $("mvNewName").style.display = sel.value === "__new" ? "" : "none";
+  $("mvStatus").textContent = "";
+  open("dlgMove");
+}
+$("mvTarget").onchange = () => { $("mvNewName").style.display = $("mvTarget").value === "__new" ? "" : "none"; };
+$("moveBtn").onclick = () => openMove(null);
+function doMove(copy){
+  const snap = snapDB();
+  const sel = [...$("mvList").querySelectorAll("input:checked")].map(c => S.stops[+c.dataset.i]).filter(Boolean);
+  if (!sel.length) { $("mvStatus").textContent = "Jelölj ki legalább egy megállót."; return; }
+  let tr;
+  if ($("mvTarget").value === "__new") { tr = newRoute($("mvNewName").value.trim() || ("Útvonal " + (DB.routes.length+1))); DB.routes.push(tr); }
+  else tr = DB.routes.find(r => r.id === $("mvTarget").value);
+  if (!tr) { $("mvStatus").textContent = "Válassz cél útvonalat."; return; }
+  sel.forEach(p => { const q = {...p, photos:p.photos ? [...p.photos] : [], id:uid(), u:0, isEnd:false}; setDone(q, false); tr.stops.push(q); });
+  if (!copy) { S.stops = S.stops.filter(p => !sel.includes(p)); if (!S.stops.find(p => p.id === S.activeId)) S.activeId = null; }
+  save(); draw(); close("dlgMove");
+  toast(`${sel.length} megálló ${copy ? "átmásolva" : "áthelyezve"} ide: ${tr.name}`, snap);
+}
+$("mvMove").onclick = () => doMove(false);
+$("mvCopy").onclick = () => doMove(true);
+
+/* ---------- Jegyzetek ---------- */
+function renderNotes(){
+  const box = $("notesList"); box.innerHTML = ""; let any = false;
+  DB.routes.forEach(r => {
+    const items = r.stops.filter(hasNote);
+    if (!items.length) return; any = true;
+    const h = document.createElement("div"); h.className = "hd2"; h.textContent = r.name + (r === S ? " (aktuális)" : ""); box.append(h);
+    items.sort((a,b) => (a.noteAck ? 1 : 0) - (b.noteAck ? 1 : 0)).forEach(p => {
+      const d = document.createElement("div"); d.className = "rrow" + (p.noteAck ? "" : " un");
+      const n = document.createElement("div"); n.className = "nm"; n.style.whiteSpace = "normal"; n.textContent = p.name;
+      if (p.note) { const s = document.createElement("small"); s.textContent = p.note; s.style.display = "block"; n.append(s); }
+      if (p.photos && p.photos.length) { const st = document.createElement("div"); st.className = "strip"; n.append(st); renderStrip(st, p, true, (id, dd) => showPhoto(p, id, dd)); }
+      n.onclick = (ev) => { if (ev.target.tagName === "IMG") return; close("dlgNotes"); switchRoute(r, p); };
+      const b = document.createElement("button"); b.className = "btn"; b.style.flex = "none"; b.style.padding = "9px 10px"; b.style.fontSize = "13px";
+      b.textContent = p.noteAck ? "↺ Újra jelez" : "✓ Jóváhagyom";
+      b.onclick = () => ackNote([p]);
+      d.append(n, b); box.append(d);
+    });
+  });
+  if (!any) box.innerHTML = '<div class="empty">Még nincs jegyzet. Jegyzetet vagy képet a megálló szerkesztő ablakában (✎) adhatsz hozzá.</div>';
+}
+$("notesBtn").onclick = () => { renderNotes(); open("dlgNotes"); };
+async function ackNote(list){
+  if (list.length === 1 && list[0].noteAck) { list[0].noteAck = false; save(); draw(); renderNotes(); return; }
+  const todo = list.filter(p => !p.noteAck);
+  if (!todo.length) return toast("Nincs jóváhagyandó jegyzet.");
+  const withText = todo.filter(p => p.note);
+  const text = todo.length === 1 ? `${todo[0].name}\n📝 ${todo[0].note || "(csak kép)"}` : `${todo.length} jegyzet ebben az útvonalban.`;
+  const btns = withText.length
+    ? [["✓ Jóváhagyom és törlöm a jegyzetet", "del", "pri"], ["✓ Jóváhagyom, a jegyzet maradjon", "keep"], ["Mégse", null]]
+    : [["✓ Jóváhagyom", "keep", "pri"], ["Mégse", null]];
+  const a = await ask("Jegyzet jóváhagyása", text + (withText.length ? "\n\nTöröljem a jegyzetet is? (A képek megmaradnak.)" : ""), btns);
+  if (!a) return;
+  undoable(a === "del" ? (todo.length > 1 ? `${todo.length} jegyzet jóváhagyva és törölve` : "Jegyzet jóváhagyva és törölve") : "Jegyzet jóváhagyva", () => {
+    todo.forEach(p => { p.noteAck = true; if (a === "del") p.note = ""; });
+    save(); draw();
+  });
+  renderNotes();
+}
+$("notesAckAll").onclick = () => ackNote(S.stops.filter(hasNote));
+
+/* ---------- Térkép-vonal, igazítás ---------- */
+let lineTok = 0, lineKey = "";
+async function drawLine(){
+  const pts = [S.start, ...S.stops, effEnd()].filter(Boolean);
+  const c = pts.map(p => p.lon+","+p.lat).join(";");
+  if (line && c === lineKey) { updateSub(); return; }
+  const tok = ++lineTok;
+  if (line) { map.removeLayer(line); line = null; }
+  lineKey = "";
+  if (pts.length < 2) { totalTxt = ""; updateSub(); return; }
+  try {
+    const j = await (await fetchT(`${OSRM}/route/v1/driving/${c}?overview=full&geometries=geojson`, {}, 20000)).json();
+    if (tok !== lineTok) return;
+    const r = j.routes[0];
+    line = L.geoJSON(r.geometry, {style:{color:"#0f766e", weight:5, opacity:.85}, interactive:false}).addTo(map);
+    totalTxt = `${(r.distance/1000).toFixed(0)} km · ${Math.round(r.duration/60)} perc`;
+    lineKey = c;
+  } catch(e) {
+    if (tok !== lineTok) return;
+    line = L.polyline(pts.map(p => [p.lat,p.lon]), {color:"#0f766e", dashArray:"6", interactive:false}).addTo(map);
+    totalTxt = "";
+  }
+  updateSub();
+}
+function fit(){
+  const pts = [S.start, ...S.stops, effEnd()].filter(Boolean).map(p => [p.lat,p.lon]);
+  if (!pts.length) return;
+  const wide = !NATIVE && matchMedia("(min-width:900px)").matches;
+  const sh = wide ? 0 : $("sheet").offsetHeight;
+  map.fitBounds(pts, {paddingTopLeft:[20,80], paddingBottomRight:[70, sh + 24]});
+}
+$("fit").onclick = fit;
+
+/* ---------- Átrendezés húzással ---------- */
+function attachDrag(grip, rowEl){
+  grip.addEventListener("pointerdown", e => {
+    e.preventDefault();
+    try { grip.setPointerCapture(e.pointerId); } catch(_) {}
+    const list = $("list");
+    const rows = [...list.querySelectorAll(".row[data-i]")];
+    const from = rows.indexOf(rowEl);
+    if (from < 0) return;
+    const h = rowEl.offsetHeight + 6;
+    const centers = rows.map(r => { const b = r.getBoundingClientRect(); return b.top + b.height/2 + list.scrollTop; });
+    const startY = e.clientY, startScroll = list.scrollTop;
+    let to = from, lastY = e.clientY;
+    rowEl.classList.add("drag");
+    rows.forEach(r => { if (r !== rowEl) r.classList.add("shift"); });
+    const layout = () => {
+      const pointer = lastY + list.scrollTop;
+      let cnt = 0;
+      centers.forEach((c,i) => { if (i !== from && c < pointer) cnt++; });
+      to = cnt;
+      rowEl.style.transform = `translateY(${lastY - startY + (list.scrollTop - startScroll)}px)`;
+      rows.forEach((r,i) => {
+        if (i === from) return;
+        let dy = 0;
+        if (from < to && i > from && i <= to) dy = -h;
+        if (from > to && i >= to && i < from) dy = h;
+        r.style.transform = dy ? `translateY(${dy}px)` : "";
+      });
+    };
+    const move = ev => {
+      lastY = ev.clientY;
+      const lb = list.getBoundingClientRect();
+      if (ev.clientY < lb.top + 40) list.scrollTop -= 12;
+      else if (ev.clientY > lb.bottom - 40) list.scrollTop += 12;
+      layout();
+    };
+    const up = () => {
+      grip.removeEventListener("pointermove", move);
+      grip.removeEventListener("pointerup", up);
+      grip.removeEventListener("pointercancel", up);
+      if (to !== from) {
+        const snap = snapDB();
+        setTimeout(() => toast("Sorrend módosítva", snap), 0);
+        const [m] = S.stops.splice(from, 1);
+        S.stops.splice(to, 0, m);
+        const es = S.stops.find(p => p.isEnd);
+        if (es) {
+          if (m === es) es.isEnd = false;
+          else if (S.stops[S.stops.length-1] !== es) S.stops = S.stops.filter(p => p !== es).concat(es);
+        }
+        save();
+      }
+      draw();
+    };
+    grip.addEventListener("pointermove", move);
+    grip.addEventListener("pointerup", up);
+    grip.addEventListener("pointercancel", up);
+  });
+}
+
+function row(label, name, p, stop, idx, kind){
+  const d = document.createElement("div");
+  d.className = "row" + (stop && stop.done ? " done" : "") + (stop && stop === curStop() ? " cur" : "");
+  if (stop) {
+    d.dataset.i = idx;
+    const g = document.createElement("div"); g.className = "grip"; g.textContent = "≡"; g.title = "Húzd az átrendezéshez";
+    d.append(g); attachDrag(g, d);
+    const cb = document.createElement("input"); cb.type = "checkbox"; cb.className = "chk"; cb.checked = stop.done;
+    cb.onchange = () => { setDone(stop, cb.checked); save(); draw(); };
+    d.append(cb);
+  }
+  const b = document.createElement("div"); b.className = "badge " + (label==="S" ? "s" : label==="V" ? "e" : (stop && stop.done ? "d" : "")); b.textContent = label;
+  const n = document.createElement("div"); n.className = "nm";
+  const nt = document.createElement("span"); nt.className = "t"; nt.textContent = name; n.append(nt);
+  n.onclick = () => stop ? openAct(stop) : (kind ? openAct(p, kind) : navigal(p));
+  if (stop && hasNote(stop)) {
+    const s = document.createElement("small");
+    s.textContent = (unack(stop) ? "📝 " : "") + (stop.note || "") + (stop.photos && stop.photos.length ? " 📷" + stop.photos.length : "");
+    if (unack(stop)) s.className = "un"; n.append(s);
+  }
+  if (stop && doneInfo(stop)) { const s = document.createElement("small"); s.className = "dn"; s.textContent = doneInfo(stop); n.append(s); }
+  d.append(b, n);
+  if (stop) {
+    const fl = document.createElement("button"); fl.className = "ib"; fl.textContent = stop.isEnd ? "🏁" : "⚐";
+    fl.onclick = () => setEndStop(stop);
+    const r = document.createElement("button"); r.className = "ib"; r.textContent = "✎";
+    r.onclick = () => editPoint(stop, "stop");
+    const x = document.createElement("button"); x.className = "ib"; x.textContent = "✕";
+    x.onclick = () => undoable("Megálló törölve: " + stop.name, () => { S.stops = S.stops.filter(q => q !== stop); save(); draw(); });
+    d.append(fl, r, x);
+  } else if (kind) {
+    const r = document.createElement("button"); r.className = "ib"; r.textContent = "✎";
+    r.onclick = () => editPoint(p, kind);
+    d.append(r);
+  }
+  return d;
+}
+
+/* ---------- Optimalizálás (csak a nem kész megállók) ---------- */
+const hav = (a,b) => {
+  const r = Math.PI/180, dl = (b.lat-a.lat)*r, dn = (b.lon-a.lon)*r;
+  const h = Math.sin(dl/2)**2 + Math.cos(a.lat*r)*Math.cos(b.lat*r)*Math.sin(dn/2)**2;
+  return 2*6371*Math.asin(Math.sqrt(h))*1000/12;
+};
+async function matrix(nodes){
+  try {
+    if (nodes.length > 100) throw 0;
+    const c = nodes.map(p => p.lon+","+p.lat).join(";");
+    const j = await (await fetchT(`${OSRM}/table/v1/driving/${c}?annotations=duration`, {}, 20000)).json();
+    if (!j.durations) throw 0;
+    return j.durations.map(r => r.map(x => x == null ? 1e9 : x));
+  } catch(e) { return nodes.map(a => nodes.map(b => hav(a,b))); }
+}
+function nullaVeg(D){ const n = D.length, E = D.map(r => [...r,0]); E.push(new Array(n+1).fill(0)); return E; }
+function solve(D){
+  const n = D.length, last = n-1;
+  const cost = p => p.reduce((s,v,i) => i ? s + D[p[i-1]][v] : 0, 0);
+  const left = new Set(); for (let i = 1; i < last; i++) left.add(i);
+  let path = [0], cur = 0;
+  while (left.size) { let b=-1, bd=Infinity; for (const j of left) if (D[cur][j] < bd) { bd = D[cur][j]; b = j; } path.push(b); left.delete(b); cur = b; }
+  path.push(last);
+  let best = cost(path), improved = true;
+  const tLim = performance.now() + 4000;
+  while (improved && performance.now() < tLim) {
+    improved = false;
+    for (let i = 1; i < path.length-2; i++) for (let k = i+1; k < path.length-1; k++) {
+      const np = path.slice(0,i).concat(path.slice(i,k+1).reverse(), path.slice(k+1));
+      const c = cost(np); if (c < best-1e-9) { path = np; best = c; improved = true; }
+    }
+    for (let i = 1; i < path.length-1; i++) for (let k = 1; k < path.length-1; k++) {
+      if (i === k) continue;
+      const np = path.slice(); const [v] = np.splice(i,1); np.splice(k,0,v);
+      const c = cost(np); if (c < best-1e-9) { path = np; best = c; improved = true; }
+    }
+  }
+  return path;
+}
+function solveBest(D){
+  const n = D.length;
+  const base = solve(D);
+  if (n < 5) return base;
+  const cost = p => { let s = 0; for (let i = 1; i < p.length; i++) s += D[p[i-1]][p[i]]; return s; };
+  const improveOnce = p => {
+    const cur = cost(p), m = p.length;
+    for (let i = 1; i < m-2; i++) for (let k = i+1; k < m-1; k++) {
+      const np = p.slice(0,i).concat(p.slice(i,k+1).reverse(), p.slice(k+1));
+      if (cost(np) < cur-1e-9) return np;
+    }
+    for (let L = 1; L <= 3; L++) for (let i = 1; i+L <= m-1; i++) {
+      const seg = p.slice(i,i+L), rest = p.slice(0,i).concat(p.slice(i+L));
+      for (let j = 1; j < rest.length; j++) for (let r = 0; r < 2; r++) {
+        if (r && L === 1) continue;
+        if (j === i && r === 0) continue;
+        const sg = r ? seg.slice().reverse() : seg;
+        const np = rest.slice(0,j).concat(sg, rest.slice(j));
+        if (cost(np) < cur-1e-9) return np;
+      }
+    }
+    return null;
+  };
+  const tHard = performance.now() + 9000;
+  const descend = p => { for (let g = 0; g < 300 && performance.now() < tHard; g++) { const q = improveOnce(p); if (!q) break; p = q; } return p; };
+  let best = descend(base), bc = cost(best);
+  const t0 = performance.now(), T = Math.min(n > 60 ? 3500 : 2000, Math.max(0, tHard - t0));
+  while (performance.now() - t0 < T) {
+    const m = best.length;
+    if (m < 6) break;
+    const pts = [1 + Math.floor(Math.random()*(m-2)), 1 + Math.floor(Math.random()*(m-2)), 1 + Math.floor(Math.random()*(m-2))].sort((a,b) => a-b);
+    const a = pts[0], b = pts[1], c = pts[2];
+    if (a === b || b === c) continue;
+    let p = best.slice(0,a).concat(best.slice(b,c), best.slice(a,b), best.slice(c));
+    p = descend(p);
+    const pc = cost(p);
+    if (pc < bc-1e-9) { best = p; bc = pc; }
+  }
+  return best;
+}
+function solveAsync(D){
+  return new Promise(res => {
+    let done = false; const fin = v => { if (!done) { done = true; res(v); } };
+    try {
+      const src = [solve, solveBest].map(f => f.toString()).join("\n") + "\nonmessage = e => postMessage(solveBest(e.data));";
+      const url = URL.createObjectURL(new Blob([src], {type:"text/javascript"}));
+      const w = new Worker(url);
+      const tm = setTimeout(() => { w.terminate(); fin(solve(D)); }, 30000);
+      w.onmessage = e => { clearTimeout(tm); w.terminate(); URL.revokeObjectURL(url); fin(e.data); };
+      w.onerror = () => { clearTimeout(tm); w.terminate(); URL.revokeObjectURL(url); fin(solveBest(D)); };
+      w.postMessage(D);
+    } catch(e) { fin(solveBest(D)); }
+  });
+}
+$("opt").onclick = async () => {
+  const btn = $("opt"); btn.textContent = "Számolok…";
+  try {
+    await updateStart(false);
+    if (!S.start) return alert("Nincs start: engedélyezd a helyhozzáférést, vagy a ⋯ menüben válaszd a „Start: saját pont” opciót, és jelölj ki egy pontot.");
+    const endStop = S.stops.find(p => p.isEnd && !p.done);
+    const done = S.stops.filter(p => p.done);
+    const todo = S.stops.filter(p => !p.done && p !== endStop);
+    if (!todo.length) return alert("Nincs olyan nem kész megálló, amit optimalizálni lehetne.");
+    if (todo.length < 2 && !endStop && (S.autoEnd || !S.end)) return alert("Csak egy nem kész megálló maradt, nincs mit rendezni.");
+    let D;
+    if (endStop) D = await matrix([S.start, ...todo, endStop]);
+    else if (S.autoEnd || !S.end) D = nullaVeg(await matrix([S.start, ...todo]));
+    else D = await matrix([S.start, ...todo, S.end]);
+    const path = await solveAsync(D);
+    const snap = snapDB();
+    S.stops = done.concat(path.slice(1,-1).map(i => todo[i-1]), endStop ? [endStop] : []);
+    S.activeId = null;
+    save(); draw(); fit();
+    toast("Sorrend optimalizálva", snap);
+  } finally { optLabel(); }
+};
+
+/* ---------- Navigálás / kész ---------- */
+$("nav").onclick = () => { const c = curStop(); if (c) navigalStop(c); else if (effEnd()) navigal(effEnd()); };
+function doneNext(){
+  const c = curStop();
+  let nx = null;
+  if (c) { const snap = snapDB(); setDone(c, true); S.activeId = null; nx = orderFrom(c).find(p => p !== c && !p.done) || null; save(); draw(); toast("Kész: " + c.name, snap); }
+  else nx = curStop();
+  if (nx) navigalStop(nx); else if (effEnd()) navigal(effEnd()); else alert("Minden megálló kész!");
+}
+$("next").onclick = doneNext;
+
+let lastNotif = null;
+async function frissitErtesites(){
+  const LN = plug("LocalNotifications"); if (!NATIVE || !LN) return;
+  const nx = curStop();
+  const key = nx ? S.name + "|" + nx.id + "|" + nx.name + "|" + (nx.note || "") : "";
+  if (key === lastNotif) return;
+  lastNotif = key;
+  try {
+    if (!nx) { await LN.cancel({notifications:[{id:1}]}); return; }
+    await LN.schedule({notifications:[{id:1, title:S.name+" – következő: "+nx.name, body: nx.note || "Koppints a Kész gombra a továbblépéshez", actionTypeId:"STOP", ongoing:true, autoCancel:false}]});
+  } catch(e) {}
+}
+(async () => {
+  const LN = plug("LocalNotifications"); if (!NATIVE || !LN) return;
+  await LN.requestPermissions();
+  await LN.registerActionTypes({types:[{id:"STOP", actions:[{id:"done", title:"Kész ✓"}]}]});
+  LN.addListener("localNotificationActionPerformed", e => { if (e.actionId === "done") doneNext(); });
+  frissitErtesites();
+})();
+
+/* ---------- Dialógusok, útvonalak ---------- */
+const open = id => $(id).classList.add("open");
+const close = id => $(id).classList.remove("open");
+document.querySelectorAll("[data-close]").forEach(b => b.onclick = () => b.closest(".dlg").classList.remove("open"));
+document.querySelectorAll(".dlg").forEach(d => d.addEventListener("click", e => { if (e.target === d) d.classList.remove("open"); }));
+
+function renderRoutes(){
+  const box = $("routeList"); box.innerHTML = "";
+  const dups = dupGroups(), dupIds = new Set(dups.flat().map(r => r.id));
+  const w = $("rtDup"); w.innerHTML = ""; w.className = "";
+  if (dups.length) {
+    w.className = "warn";
+    w.append(`⚠ ${dups.length} útvonal több példányban is megvan (azonos névvel), ezért könnyű rossz példányt megnyitni.`);
+    const b = document.createElement("button"); b.className = "btn pri"; b.style.width = "100%"; b.style.marginTop = "8px";
+    b.textContent = "Példányok összevonása…"; b.onclick = mergeDuplicates; w.append(b);
+  }
+  DB.routes.forEach(r => {
+    const d = document.createElement("div"); d.className = "rrow" + (r.id === S.id ? " sel" : "");
+    const n = document.createElement("div"); n.className = "nm"; n.textContent = r.name;
+    const s = document.createElement("small");
+    s.textContent = `${r.stops.filter(p => p.done).length}/${r.stops.length} kész · mód.: ${fmtD(maxU(r))}` + (dupIds.has(r.id) ? " · ⚠ több példány" : "");
+    n.append(s);
+    n.onclick = () => { S = r; save(); draw(); fit(); close("dlgRoutes"); updateStart(); };
+    const m = document.createElement("button"); m.className = "ib more"; m.textContent = "⋯"; m.title = "Átnevezés, másolat, törlés";
+    m.onclick = () => openRouteMenu(r);
+    d.append(n, m); box.append(d);
+  });
+}
+let rtCtx = null;
+function openRouteMenu(r){
+  rtCtx = r;
+  $("rtTitle").textContent = r.name; $("rtName").value = r.name;
+  $("rtInfo").textContent = `${r.stops.length} megálló, ${r.stops.filter(p => p.done).length} kész · utoljára módosítva: ${new Date(maxU(r)).toLocaleString("hu-HU")}`;
+  open("dlgRt");
+}
+$("rtSave").onclick = async () => {
+  const r = rtCtx, v = $("rtName").value.trim();
+  if (!v || v === r.name) return close("dlgRt");
+  if (DB.routes.some(x => x !== r && rKey(x.name) === rKey(v))) {
+    const a = await ask("Már van ilyen nevű útvonal", `„${v}” néven már létezik útvonal. Két azonos nevű útvonalat könnyű összekeverni.`, [["Mégse", 0, "pri"], ["Mégis így nevezem el", 1]]);
+    if (!a) return;
+  }
+  r.name = v; save(); close("dlgRt"); renderRoutes(); draw();
+};
+$("rtCopy").onclick = async () => {
+  const r = rtCtx;
+  const a = await ask("Másolat készítése", `Új, különálló útvonal készül „${r.name} (másolat)” néven, pipák nélkül. A két útvonal ezután egymástól függetlenül változik.\n\nCsak akkor kell, ha ugyanazt a kört külön listaként újra be akarod járni.`, [["⧉ Másolat készítése", 1, "pri"], ["Mégse", 0]]);
+  if (!a) return;
+  undoable("Másolat elkészült", () => {
+    const k = JSON.parse(JSON.stringify(r)); k.id = uid(); k.u = Date.now(); k.name = r.name + " (másolat)"; k.sdel = {}; k.activeId = null;
+    k.stops.forEach(p => { p.id = uid(); p.u = 0; setDone(p, false); });
+    DB.routes.push(k); save();
+  });
+  close("dlgRt"); renderRoutes();
+};
+$("rtDel").onclick = async () => {
+  const r = rtCtx;
+  const a = await ask("Útvonal törlése", `Törlöd: „${r.name}” (${r.stops.length} megálló)?\nA többi készülékről is eltűnik. Pár másodpercig visszavonható.`, [["🗑 Törlés", 1, "danger"], ["Mégse", 0]]);
+  if (!a) return;
+  undoable("Útvonal törölve: " + r.name, () => {
+    DB.routes = DB.routes.filter(q => q !== r); DB.del.routes[r.id] = Date.now();
+    if (!DB.routes.length) DB.routes.push(newRoute("Útvonal 1"));
+    if (S === r) S = DB.routes[0];
+    save(); draw();
+  });
+  close("dlgRt"); renderRoutes();
+};
+$("routeBtn").onclick = () => { renderRoutes(); open("dlgRoutes"); };
+$("newRoute").onclick = async () => {
+  const nm = $("newName").value.trim() || ("Útvonal " + (DB.routes.length+1));
+  const ex = DB.routes.find(x => rKey(x.name) === rKey(nm));
+  if (ex) {
+    const a = await ask("Már van ilyen útvonal", `„${ex.name}” már létezik (${ex.stops.length} megálló). Azt nyissam meg, vagy mégis új, azonos nevű útvonal legyen?`, [["Meglévő megnyitása", "open", "pri"], ["Új létrehozása", "new"], ["Mégse", null]]);
+    if (!a) return;
+    if (a === "open") { S = ex; $("newName").value = ""; save(); draw(); fit(); close("dlgRoutes"); updateStart(); return; }
+  }
+  const r = newRoute(nm); DB.routes.push(r); S = r; $("newName").value = "";
+  save(); draw(); close("dlgRoutes"); updateStart();
+};
+
+function parseCoordPair(t){
+  const m = t.trim().match(/^(-?\d{1,3}(?:\.\d+)?)\s*[,;\s]\s*(-?\d{1,3}(?:\.\d+)?)$/);
+  if (!m) return null;
+  let a = +m[1], b = +m[2];
+  if (Math.abs(a) > 90 && Math.abs(b) <= 90) [a,b] = [b,a];
+  if (Math.abs(a) > 90 || Math.abs(b) > 180) return null;
+  return {lat:a, lon:b};
+}
+function parseGoogleUrl(u){
+  let m, out = null;
+  if ((m = u.match(/!3d(-?\d+\.\d+)!4d(-?\d+\.\d+)/))) out = {lat:+m[1], lon:+m[2]};
+  else if ((m = u.match(/@(-?\d+\.\d+),(-?\d+\.\d+)/))) out = {lat:+m[1], lon:+m[2]};
+  else if ((m = u.match(/[?&](?:q|ll|query|destination|daddr|center)=(-?\d+\.\d+)(?:,|%2C)(-?\d+\.\d+)/i))) out = {lat:+m[1], lon:+m[2]};
+  if (!out) return null;
+  const pm = u.match(/\/place\/([^\/@?]+)/);
+  if (pm) { try { out.name = decodeURIComponent(pm[1].replace(/\+/g," ")); } catch(e) {} }
+  return out;
+}
+const isShort = t => /(maps\.app\.goo\.gl|goo\.gl\/maps)/i.test(t);
+
+async function resolveText(t){
+  t = t.trim(); if (!t) return null;
+  const c = parseCoordPair(t); if (c) return c;
+  if (/^https?:\/\//i.test(t)) {
+    const g = parseGoogleUrl(t); if (g) return g;
+    if (isShort(t)) return {error:"short"};
+    const pm = t.match(/\/place\/([^\/@?]+)/);
+    if (pm) t = decodeURIComponent(pm[1].replace(/\+/g," "));
+    else return null;
+  }
+  const r = await geo(t, 1);
+  return r.length ? {lat:r[0].lat, lon:r[0].lon, name:t} : null;
+}
+
+$("addHere").onclick = async () => {
+  const role = $("addRole").value;
+  $("addStatus").textContent = "Helymeghatározás…"; $("addHere").disabled = true;
+  try {
+    const pos = await getPos(true);
+    if (!pos) { $("addStatus").textContent = "Nem sikerült a helymeghatározás. Kapcsold be a helyadatokat, és engedélyezd az appnak."; return; }
+    const lat = +pos.lat.toFixed(6), lon = +pos.lon.toFixed(6);
+    const typed = $("addName").value.trim();
+    $("addStatus").textContent = "Cím keresése…";
+    const nm = typed || await revGeo({lat, lon}) || ("Saját hely " + new Date().toLocaleTimeString("hu-HU", {hour:"2-digit", minute:"2-digit"}));
+    const snap = snapDB();
+    let obj = null, kind = role;
+    if (role === "book") { bookAdd({name:nm, lat, lon, note:""}); obj = DB.book[DB.book.length - 1]; save(); }
+    else { placeAs(role, {lat, lon}, nm); if (role === "start") S.startGps = false; save(); draw(); map.setView([lat, lon], 17); obj = role === "stop" ? S.stops.find(q => q.lat === lat && q.lon === lon && q.name === nm) : (role === "start" ? S.start : S.end); }
+    $("addName").value = ""; close("dlgAdd");
+    toast((role === "book" ? "Címjegyzékbe mentve" : role === "stop" ? "Megálló mentve" : role === "start" ? "Start mentve" : "Végpont mentve") + (pos.acc ? ` (±${Math.round(pos.acc)} m)` : ""), snap);
+    if (obj) editPoint(obj, kind);
+  } finally { $("addHere").disabled = false; if ($("dlgAdd").classList.contains("open")) {} }
+};
+$("addBtn").onclick = () => { $("addStatus").textContent = ""; $("addRole").value = mode || "stop"; open("dlgAdd"); };
+$("addOk").onclick = async () => {
+  const w = $("addWhere").value.trim(); if (!w) return;
+  $("addStatus").textContent = "Keresés…";
+  try {
+    const p = await resolveText(w);
+    if (!p) { $("addStatus").textContent = "Nem találom ezt a helyet."; return; }
+    if (p.error === "short") { $("addStatus").textContent = "Rövid link: nem oldható fel. Másold ki a teljes címet vagy a koordinátát."; return; }
+    const nm = $("addName").value.trim() || p.name || w;
+    const role = $("addRole").value;
+    if (role === "book") { bookAdd({name:nm, lat:p.lat, lon:p.lon, note:""}); renderBook(); }
+    else { placeAs(role, p, nm); save(); draw(); map.setView([p.lat,p.lon], 14); }
+    $("addName").value = ""; $("addWhere").value = ""; close("dlgAdd");
+    if (role === "book") open("dlgBook");
+  } catch(e) { $("addStatus").textContent = "Hiba: nincs internet vagy a keresés nem elérhető."; }
+};
+
+/* ---------- Import ---------- */
+function parseCSV(text){
+  const delim = (text.split("\n")[0].match(/;/g) || []).length > (text.split("\n")[0].match(/,/g) || []).length ? ";" : ",";
+  const rows = []; let row = [], f = "", q = false;
+  for (let i = 0; i < text.length; i++) {
+    const ch = text[i];
+    if (q) { if (ch === '"') { if (text[i+1] === '"') { f += '"'; i++; } else q = false; } else f += ch; }
+    else if (ch === '"') q = true;
+    else if (ch === delim) { row.push(f); f = ""; }
+    else if (ch === "\n") { row.push(f); rows.push(row); row = []; f = ""; }
+    else if (ch !== "\r") f += ch;
+  }
+  if (f.length || row.length) { row.push(f); rows.push(row); }
+  return rows.filter(r => r.some(c => c.trim()));
+}
+function fromCSV(text){
+  const rows = parseCSV(text.replace(/^\uFEFF/, "")); const items = [], pending = [];
+  if (rows.length < 2) return {items, pending};
+  const h = rows[0].map(x => x.trim().toLowerCase());
+  const find = re => h.findIndex(x => re.test(x));
+  const iLat = find(/^(lat|latitude|szélesség|y)$/), iLon = find(/^(lon|lng|long|longitude|hosszúság|x)$/);
+  const iWkt = find(/^wkt$/), iName = find(/^(name|title|név|megnevezés)$/);
+  const iAddr = find(/(address|cím|location)/), iUrl = find(/(url|link)/);
+  const iNote = find(/^(note|notes|comment|comments|megjegyzés|jegyzet)$/);
+  const iDesc = find(/^(description|desc|leírás|leiras)$/);
+  for (const r of rows.slice(1)) {
+    const name = ((iName >= 0 ? r[iName] : "") || "").trim();
+    const note = ((iNote >= 0 ? r[iNote] : "") || "").trim();
+    const desc = ((iDesc >= 0 ? r[iDesc] : "") || "").trim();
+    let p = null;
+    if (iLat >= 0 && iLon >= 0 && r[iLat] && r[iLon] && !isNaN(+r[iLat]) && !isNaN(+r[iLon])) p = {lat:+r[iLat], lon:+r[iLon]};
+    if (!p && iWkt >= 0) { const m = (r[iWkt]||"").match(/POINT\s*\(\s*(-?[\d.]+)\s+(-?[\d.]+)/i); if (m) p = {lat:+m[2], lon:+m[1]}; }
+    if (!p && iUrl >= 0 && r[iUrl]) p = parseGoogleUrl(r[iUrl]);
+    const addr = (iAddr >= 0 ? r[iAddr] : "") || "";
+    if (p) items.push({...p, name: name || p.name, note, desc});
+    else if (addr.trim() || name) pending.push({q: addr.trim() || name, name: name || addr.trim(), note, desc});
+  }
+  return {items, pending};
+}
+function fromKML(xml){
+  const doc = new DOMParser().parseFromString(xml, "text/xml"); const items = [];
+  doc.querySelectorAll("Placemark").forEach(pm => {
+    const pt = pm.querySelector("Point > coordinates"); if (!pt) return;
+    const [lon, lat] = pt.textContent.trim().split(/[,\s]+/).map(Number);
+    const nm = (pm.querySelector("name") || {}).textContent || "";
+    const ds = ((pm.querySelector("description") || {}).textContent || "").replace(/<[^>]*>/g, " ").replace(/\s+/g, " ").trim();
+    if (!isNaN(lat) && !isNaN(lon)) items.push({lat, lon, name: nm.trim(), desc: ds});
+  });
+  return {items, pending:[]};
+}
+function fromGPX(xml){
+  const doc = new DOMParser().parseFromString(xml, "text/xml"); const items = [];
+  doc.querySelectorAll("wpt, rtept").forEach(w => {
+    const nm = w.querySelector("name"), ds = w.querySelector("desc, cmt");
+    items.push({lat:+w.getAttribute("lat"), lon:+w.getAttribute("lon"), name: nm ? nm.textContent.trim() : "", desc: ds ? ds.textContent.trim() : ""});
+  });
+  return {items, pending:[]};
+}
+function fromGeoJSON(o){
+  const items = [], pending = [];
+  (o.features || []).forEach(f => {
+    const g = f.geometry || {}, pr = f.properties || {}, loc = pr.Location || pr.location || {};
+    const name = pr.name || pr.Name || pr.title || pr.Title || loc["Business Name"] || "";
+    const note = pr.Comment || pr.comment || pr.note || pr.Note || "";
+    const desc = pr.description || pr.Description || "";
+    let p = null;
+    if (g.type === "Point" && g.coordinates && !(g.coordinates[0] === 0 && g.coordinates[1] === 0)) p = {lat:g.coordinates[1], lon:g.coordinates[0]};
+    if (!p && loc["Geo Coordinates"]) { const gc = loc["Geo Coordinates"]; if (+gc.Latitude || +gc.Longitude) p = {lat:+gc.Latitude, lon:+gc.Longitude}; }
+    if (!p) { const u = pr["Google Maps URL"] || pr.google_maps_url || pr.url || pr.URL; if (u) p = parseGoogleUrl(u); }
+    if (p) items.push({...p, name: name || p.name, note, desc});
+    else if (g.type === "Point" || g.type === undefined) { const a = loc.Address || pr.address || ""; if (name || a) pending.push({q: (name ? name + " " : "") + a, name, note, desc}); }
+  });
+  return {items, pending};
+}
+async function kmzToKml(buf){
+  const dv = new DataView(buf); let e = buf.byteLength - 22;
+  while (e >= 0 && dv.getUint32(e, true) !== 0x06054b50) e--;
+  if (e < 0) throw new Error("Nem ZIP");
+  let pos = dv.getUint32(e+16, true); const cnt = dv.getUint16(e+10, true), td = new TextDecoder();
+  for (let i = 0; i < cnt; i++) {
+    if (dv.getUint32(pos, true) !== 0x02014b50) break;
+    const method = dv.getUint16(pos+10, true), csize = dv.getUint32(pos+20, true);
+    const nl = dv.getUint16(pos+28, true), el = dv.getUint16(pos+30, true), cl = dv.getUint16(pos+32, true), lho = dv.getUint32(pos+42, true);
+    const name = td.decode(buf.slice(pos+46, pos+46+nl));
+    if (/\.kml$/i.test(name)) {
+      const start = lho + 30 + dv.getUint16(lho+26, true) + dv.getUint16(lho+28, true);
+      const data = buf.slice(start, start + csize);
+      if (method === 0) return td.decode(data);
+      return await new Response(new Blob([data]).stream().pipeThrough(new DecompressionStream("deflate-raw"))).text();
+    }
+    pos += 46 + nl + el + cl;
+  }
+  throw new Error("Nincs KML a KMZ-ben");
+}
+async function fromText(t){
+  const items = [], pending = [];
+  for (const ln of t.split(/\r?\n/).map(s => s.trim()).filter(Boolean)) {
+    const c = parseCoordPair(ln); if (c) { items.push(c); continue; }
+    if (/^https?:\/\//i.test(ln)) {
+      const g = parseGoogleUrl(ln); if (g) { items.push(g); continue; }
+      if (isShort(ln)) { pending.push({short:true, q:ln}); continue; }
+      const pm = ln.match(/\/place\/([^\/@?]+)/);
+      if (pm) { pending.push({q: decodeURIComponent(pm[1].replace(/\+/g," ")), name: decodeURIComponent(pm[1].replace(/\+/g," "))}); continue; }
+      continue;
+    }
+    pending.push({q: ln, name: ln});
+  }
+  return {items, pending};
+}
+function parseJsonText(t){
+  const o = JSON.parse(t);
+  if (o.routes) return {own:o.routes, book:o.book};
+  if (o.stops || o.start) return {own:[o]};
+  return fromGeoJSON(o);
+}
+async function parseFile(file){
+  const ext = (file.name.split(".").pop() || "").toLowerCase();
+  if (ext === "kmz") return fromKML(await kmzToKml(await file.arrayBuffer()));
+  const text = await file.text(); const t = text.trim();
+  if (t.startsWith("<")) return /<gpx/i.test(t.slice(0,500)) ? fromGPX(t) : fromKML(t);
+  if (t.startsWith("{") || t.startsWith("[")) return parseJsonText(t);
+  if (ext === "csv" || t.split("\n")[0].includes(",") || t.split("\n")[0].includes(";")) {
+    const r = fromCSV(text); if (r.items.length || r.pending.length) return r;
+  }
+  return await fromText(text);
+}
+
+let actP = null;
+let actKind = "stop";
+function openAct(p, kind){
+  actP = p; actKind = kind || "stop";
+  $("actTitle").textContent = actKind === "stop" ? (S.stops.indexOf(p) + 1) + ". " + p.name : (actKind === "end" ? "🏁 " : "▶ ") + (p.name || (actKind === "end" ? "Vég" : "Start"));
+  $("actDone").style.display = actKind === "stop" ? "" : "none";
+  $("actDesc").textContent = p.desc || "";
+  $("actNote").textContent = (p.note ? "\u{1F4DD} " + p.note : "") + ((p.photos && p.photos.length) ? "  \u{1F4F7}" + p.photos.length : "");
+  $("actDone").textContent = p.done ? "\u21BA Nem k\u00E9sz" : "\u2713 K\u00E9sz";
+  if (doneInfo(p)) $("actNote").textContent += ($("actNote").textContent ? "\n" : "") + doneInfo(p);
+  open("dlgAct");
+}
+$("actNav").onclick = () => { const p = actP; close("dlgAct"); if (actKind === "stop") navigalStop(p); else navigal(p); };
+$("actEdit").onclick = () => { const p = actP; close("dlgAct"); editPoint(p, actKind); };
+$("actDone").onclick = () => { setDone(actP, !actP.done); save(); draw(); close("dlgAct"); };
+
+function renderImpGroups(){
+  const box = $("impGroups"); box.innerHTML = "";
+  const files = [...$("impFile").files];
+  if (files.length < 2) return;
+  const h = document.createElement("div"); h.className = "hd2"; h.textContent = "Melyik f\u00E1jl hova ker\u00FClj\u00F6n?"; box.append(h);
+  const sm = document.createElement("small"); sm.textContent = "Azonos csoportsz\u00E1m\u00FA f\u00E1jlok egy \u00FAtvonalba ker\u00FClnek, a \u201EK\u00FCl\u00F6n \u00FAtvonal\u201D mindegyiknek saj\u00E1t \u00FAtvonalat ad."; box.append(sm);
+  files.forEach((f, i) => {
+    const d = document.createElement("div"); d.className = "cbrow";
+    const n = document.createElement("span"); n.textContent = f.name; n.style.flex = "1"; n.style.minWidth = "0"; n.style.overflow = "hidden"; n.style.textOverflow = "ellipsis"; n.style.whiteSpace = "nowrap";
+    const s = document.createElement("select"); s.dataset.i = i; s.style.width = "auto"; s.style.margin = "0"; s.style.padding = "8px";
+    s.innerHTML = '<option value="0">K\u00FCl\u00F6n \u00FAtvonal</option><option value="1">1. csoport (egybe)</option><option value="2">2. csoport (egybe)</option><option value="3">3. csoport (egybe)</option><option value="4">4. csoport (egybe)</option><option value="-1">Kihagy</option>';
+    d.append(n, s); box.append(d);
+  });
+}
+$("impFile").addEventListener("change", renderImpGroups);
+$("impBtn").onclick = () => { $("impStatus").textContent = ""; open("dlgImp"); };
+$("impOk").onclick = async () => {
+  const files = [...$("impFile").files], txt = $("impText").value;
+  if (!files.length && !txt.trim()) return $("impStatus").textContent = "V\u00E1lassz f\u00E1jlt, vagy illessz be sz\u00F6veget.";
+  const st = m => $("impStatus").textContent = m;
+  const sel = [...$("impGroups").querySelectorAll("select")];
+  const sources = [];
+  try {
+    for (let i = 0; i < files.length; i++) {
+      const g = sel.length ? +sel[i].value : 0;
+      if (g === -1) continue;
+      st("Beolvas\u00E1s: " + files[i].name);
+      sources.push({name: files[i].name.replace(/\.[^.]+$/, ""), g, r: await parseFile(files[i])});
+    }
+    if (txt.trim()) {
+      const tt = txt.trim();
+      const r = (tt.startsWith("{") || tt.startsWith("[")) ? parseJsonText(tt) : await fromText(txt);
+      sources.push({name: "Beillesztett", g: 0, r});
+    }
+  } catch(e) { return st("Hiba az olvas\u00E1skor: " + e.message + "\nHa KMZ, export\u00E1ld KML-k\u00E9nt is."); }
+
+  await backupNow("Import előtt");
+  const impSnap = snapDB();
+  let ownCount = 0, ownUpd = 0, bookCount = 0, dupSkip = 0;
+  const groups = new Map(), owns = [];
+  sources.forEach((s, idx) => {
+    if (s.r.own) {
+      s.r.own.forEach(o => owns.push({o, fname: s.name}));
+      if (Array.isArray(s.r.book)) s.r.book.forEach(b => { if (b && b.lat != null) { bookAdd({name:b.name, lat:b.lat, lon:b.lon, note:b.note}); bookCount++; } });
+      return;
+    }
+    const key = s.g > 0 ? "g" + s.g : "s" + idx;
+    if (!groups.has(key)) groups.set(key, {names:[], items:[], pending:[]});
+    const G = groups.get(key);
+    G.names.push(s.name); G.items.push(...s.r.items); G.pending.push(...s.r.pending);
+  });
+
+  if (owns.length) {
+    const same = owns.filter(({o}) => !(o.id && DB.routes.some(x => x.id === o.id)) && DB.routes.some(x => rKey(x.name) === rKey(o.name)));
+    let how = "merge";
+    if (same.length) {
+      how = await ask("Már meglévő útvonalak", `Az importban ${same.length} útvonal azonos névvel már megvan:\n${same.slice(0, 8).map(({o}) => "• " + o.name).join("\n")}${same.length > 8 ? "\n…" : ""}\n\nMit tegyek velük?`,
+        [["Összevonás a meglévővel (ajánlott)", "merge", "pri"], ["Külön példányként (duplikátum!)", "new"], ["Ezeket kihagyom", "skip"]]) || "skip";
+    }
+    for (const {o, fname} of owns) {
+      const r = Object.assign(newRoute(o.name || fname || "Import"), JSON.parse(JSON.stringify(o)));
+      if (r.startGps === undefined) r.startGps = true;
+      r.activeId = null; r.sdel = r.sdel || {}; r.u = r.u || 0;
+      r.stops = (r.stops || []).map(p => ({done: false, ...p, u: p.u || 0}));
+      const si = o.id ? DB.routes.findIndex(x => x.id === o.id) : -1;
+      if (si >= 0) { DB.routes[si] = mergeRoute(DB.routes[si], r); if (S.id === r.id) S = DB.routes[si]; ownUpd++; continue; }
+      const ex = DB.routes.find(x => rKey(x.name) === rKey(r.name));
+      if (ex && how === "skip") continue;
+      r.id = uid(); r.stops.forEach(p => { p.id = uid(); }); r.sdel = {};
+      DB.routes.push(r);
+      if (ex && how === "merge") { S = combineGroup([ex, r]); ownUpd++; } else { S = r; ownCount++; }
+    }
+  }
+  const toNew = $("impTarget").value === "new";
+  const userName = $("impName").value.trim();
+  const push = (tr, p) => {
+    if (p.name && tr.stops.some(q => sKey(q) === sKey(p))) { dupSkip++; return false; }
+    tr.stops.push({lat:p.lat, lon:p.lon, id:uid(), name:p.name || ("Pont " + (tr.stops.length + 1)), note:p.note || "", desc:p.desc || "", noteAck:false, done:false});
+    return true;
+  };
+  let ok = 0, short = 0, routesMade = 0; const fail = [];
+  let lastTarget = null;
+  for (const G of groups.values()) {
+    let tr = S;
+    if (toNew) {
+      const nm = (groups.size === 1 && userName) ? userName : (G.names.length > 1 ? G.names[0] + " + " + (G.names.length - 1) : G.names[0]);
+      const ex = DB.routes.find(x => rKey(x.name) === rKey(nm || ""));
+      let a = "new";
+      if (ex) a = await ask("Már van ilyen nevű útvonal", `„${ex.name}” már létezik (${ex.stops.length} megálló). Hova kerüljenek az importált helyek? (A már meglévő helyeket nem veszem fel újra.)`, [["A meglévőhöz adom", "add", "pri"], ["Új, azonos nevű útvonalba", "new"], ["Kihagyom", "skip"]]) || "skip";
+      if (a === "skip") continue;
+      if (a === "add") tr = ex;
+      else { tr = newRoute(nm || ("Import " + (DB.routes.length + 1))); DB.routes.push(tr); routesMade++; }
+    }
+    G.items.forEach(p => { if (push(tr, p)) ok++; });
+    for (let i = 0; i < G.pending.length; i++) {
+      const p = G.pending[i];
+      if (p.short) { short++; continue; }
+      st(`C\u00EDm keres\u00E9se (${G.names[0]}) ${i+1}/${G.pending.length}: ${p.q}\n(Nominatim: ~1 keres\u00E9s/mp)`);
+      try { const r = await geo(p.q, 1); if (r.length) { if (push(tr, {lat:r[0].lat, lon:r[0].lon, name:p.name, note:p.note, desc:p.desc})) ok++; } else fail.push(p.q); }
+      catch(e) { fail.push(p.q); }
+      await sleep(1100);
+    }
+    lastTarget = tr;
+  }
+  if (lastTarget) S = lastTarget;
+  save(); draw(); fit(); updateStart();
+  let msg = `K\u00E9sz: ${ok} hely` + (routesMade ? `, ${routesMade} \u00FAj \u00FAtvonal` : "") + (ownCount ? `, ${ownCount} saj\u00E1t \u00FAtvonal` : "") + (ownUpd ? `, ${ownUpd} megl\u00E9v\u0151 \u00FAtvonal friss\u00EDtve` : "") + (bookCount ? `, ${bookCount} c\u00EDmjegyz\u00E9k-bejegyz\u00E9s` : "") + " import\u00E1lva.";
+  if (dupSkip) msg += `\n${dupSkip} hely m\u00E1r szerepelt az \u00FAtvonalban, nem vettem fel \u00FAjra.`;
+  toast("Import kész", impSnap);
+  if (short) msg += `\n${short} r\u00F6vid Google-link kihagyva (nem oldhat\u00F3 fel).`;
+  if (fail.length) msg += `\nNem tal\u00E1ltam (${fail.length}): ` + fail.slice(0,5).join("; ") + (fail.length > 5 ? "\u2026" : "");
+  st(msg);
+  $("impFile").value = ""; $("impText").value = ""; $("impGroups").innerHTML = "";
+};
+/* ---------- Export / megosztás ---------- */
+async function shareCore(name, text, mime, st){
+  const FS = getPlug("Filesystem"), SH = getPlug("Share");
+  if (NATIVE && FS && SH) {
+    try {
+      await FS.writeFile({path:name, data:text, directory:"CACHE", encoding:"utf8"});
+      const u = await FS.getUri({path:name, directory:"CACHE"});
+      await SH.share({title:name, dialogTitle:"Exportálás", url:u.uri});
+      return st("Megosztás megnyitva.");
+    } catch(e) {
+      const msg = String(e && e.message || e);
+      if (/cancel/i.test(msg)) return st("Megosztás megszakítva.");
+      st("A megosztás nem sikerült: " + msg);
+    }
+  }
+  try {
+    const f = new File([text], name, {type:mime});
+    if (navigator.canShare && navigator.canShare({files:[f]})) { await navigator.share({files:[f], title:name}); return st("Megosztás megnyitva."); }
+  } catch(e) { if (e && e.name === "AbortError") return st("Megosztás megszakítva."); }
+  try {
+    const a = document.createElement("a");
+    a.href = URL.createObjectURL(new Blob([text], {type:mime})); a.download = name;
+    document.body.append(a); a.click(); a.remove();
+    st("Letöltés elindítva (böngészőben).");
+  } catch(e) { st("A mentés nem sikerült."); }
+}
+let expCtx = null;
+function exportFile(name, text, mime){
+  expCtx = {name, text, mime};
+  $("expTitle").textContent = "Export: " + name;
+  $("expText").value = text;
+  $("expStatus").textContent = "";
+  open("dlgExp");
+}
+$("expShare").onclick = () => shareCore(expCtx.name, expCtx.text, expCtx.mime, m => $("expStatus").textContent = m);
+$("expCopy").onclick = async () => {
+  const ta = $("expText"); const st = m => $("expStatus").textContent = m;
+  try {
+    if (navigator.clipboard && navigator.clipboard.writeText) { await navigator.clipboard.writeText(ta.value); return st("Vágólapra másolva."); }
+    throw 0;
+  } catch(e) {
+    try { ta.removeAttribute("readonly"); ta.focus(); ta.select(); const ok = document.execCommand("copy"); ta.setAttribute("readonly", ""); st(ok ? "Vágólapra másolva." : "Nem sikerült: jelöld ki a szöveget kézzel (hosszú nyomás), és másold."); }
+    catch(_) { st("Nem sikerült: jelöld ki a szöveget kézzel (hosszú nyomás), és másold."); }
+  }
+};
+const safe = s => s.replace(/[^\w\-]+/g, "_");
+const esc = s => String(s).replace(/[<>&"]/g, c => ({"<":"&lt;",">":"&gt;","&":"&amp;",'"':"&quot;"}[c]));
+const stripPhotos = o => JSON.parse(JSON.stringify(o, (k, v) => k === "photos" ? undefined : v));
+$("expJson").onclick = () => exportFile(safe(S.name)+".json", JSON.stringify(stripPhotos(S),null,1), "application/json");
+$("expAll").onclick = () => exportFile("osszes-utvonal.json", JSON.stringify(stripPhotos(DB),null,1), "application/json");
+$("expKml").onclick = () => {
+  const pm = (p,n) => `<Placemark><name>${esc(n)}</name>${(p.desc || p.note) ? `<description>${esc([p.desc, p.note].filter(Boolean).join("\n"))}</description>` : ""}<Point><coordinates>${p.lon},${p.lat},0</coordinates></Point></Placemark>`;
+  const out = [S.start && pm(S.start,"Start"), ...S.stops.map((p,i) => pm(p, (i+1)+". "+p.name)), effEnd() && pm(effEnd(),"Vég")].filter(Boolean).join("\n");
+  exportFile(safe(S.name)+".kml", `<?xml version="1.0" encoding="UTF-8"?><kml xmlns="http://www.opengis.net/kml/2.2"><Document><name>${esc(S.name)}</name>\n${out}\n</Document></kml>`, "application/vnd.google-earth.kml+xml");
+};
+
+/* ---------- Szinkronfájl (OneDrive a megosztón / fájlválasztón át) ---------- */
+async function buildSync(){
+  const photos = {};
+  for (const id of allPhotoRefs()) { const d = await photoGet(id); if (d) photos[id] = d; }
+  return {app:"utvonal", v:2, t:Date.now(), routes:DB.routes, book:DB.book, del:DB.del, photos};
+}
+const maxU = r => Math.max(r.u || 0, ...r.stops.map(p => p.u || 0));
+function mergeRoute(L, R){
+  const rNewer = (R.u || 0) > (L.u || 0);
+  const W = rNewer ? R : L, O = rNewer ? L : R;
+  const sdel = {...(L.sdel || {})};
+  for (const [k,v] of Object.entries(R.sdel || {})) sdel[k] = Math.max(sdel[k] || 0, v);
+  const pick = new Map();
+  for (const p of L.stops) pick.set(String(p.id), p);
+  for (const p of R.stops) { const k = String(p.id), m = pick.get(k); if (!m || (p.u || 0) > (m.u || 0) || ((p.u || 0) === (m.u || 0) && p.done && !m.done)) pick.set(k, p); }
+  for (const [k,p] of [...pick]) if (sdel[k] && sdel[k] >= (p.u || 0)) pick.delete(k);
+  const order = [], seen = new Set();
+  for (const src of [W.stops, O.stops]) for (const p of src) { const k = String(p.id); if (pick.has(k) && !seen.has(k)) { seen.add(k); order.push(pick.get(k)); } }
+  let endSeen = false;
+  order.forEach(p => { if (p.isEnd) { if (endSeen) p.isEnd = false; endSeen = true; } });
+  const es = order.find(p => p.isEnd);
+  const stops = es ? order.filter(p => p !== es).concat(es) : order;
+  const m = {...W, stops, sdel, activeId: L.activeId, nid: Math.max(L.nid || 1, R.nid || 1)};
+  if (L.startGps && m.startGps) m.start = L.start;
+  return m;
+}
+async function mergeSync(inc){
+  let added = 0, updated = 0, removed = 0, bAdded = 0, bUpdated = 0, bRemoved = 0, pAdded = 0;
+  const maxMap = (a, b) => { for (const [k,v] of Object.entries(b || {})) a[k] = Math.max(a[k] || 0, v); };
+  maxMap(DB.del.routes, inc.del && inc.del.routes); maxMap(DB.del.book, inc.del && inc.del.book);
+  for (const r0 of (inc.routes || [])) {
+    const r = JSON.parse(JSON.stringify(r0));
+    if (!r.sdel) r.sdel = {};
+    r.stops = r.stops || []; r.stops.forEach(p => { if (p.u == null) p.u = r.u || 0; });
+    const dts = DB.del.routes[r.id] || 0;
+    if (dts && dts >= maxU(r)) continue;
+    const idx = DB.routes.findIndex(x => x.id === r.id);
+    if (idx < 0) { r.activeId = null; DB.routes.push(r); added++; }
+    else {
+      const before = JSON.stringify(DB.routes[idx]);
+      const m = mergeRoute(DB.routes[idx], r);
+      if (JSON.stringify(m) !== before) { DB.routes[idx] = m; if (S && S.id === m.id) S = m; updated++; }
+    }
+  }
+  DB.routes = DB.routes.filter(r => { const dts = DB.del.routes[r.id]; if (dts && dts >= maxU(r)) { removed++; return false; } return true; });
+  for (const b of (inc.book || [])) {
+    const dts = DB.del.book[b.id] || 0;
+    const idx = DB.book.findIndex(x => x.id === b.id);
+    if (dts && dts >= (b.u || 0)) continue;
+    if (idx < 0) { DB.book.push(b); bAdded++; }
+    else if ((b.u || 0) > (DB.book[idx].u || 0)) { DB.book[idx] = b; bUpdated++; }
+  }
+  DB.book = DB.book.filter(b => { const dts = DB.del.book[b.id]; if (dts && dts >= (b.u || 0)) { bRemoved++; return false; } return true; });
+  for (const [id, data] of Object.entries(inc.photos || {})) { if (!(await photoGet(id))) { await photoPut(id, data); pAdded++; } }
+  if (!DB.routes.length) DB.routes.push(newRoute("Útvonal 1"));
+  S = DB.routes.find(r => r.id === S.id) || DB.routes[0];
+  rebuildHash();
+  DB.cur = S.id;
+  try { localStorage.setItem("utv2", JSON.stringify(DB)); } catch(e) {}
+  return {added, updated, removed, bAdded, bUpdated, bRemoved, pAdded, total: added + updated + removed + bAdded + bUpdated + bRemoved + pAdded};
+}
+
+/* ---------- Google Drive: automatikus szinkron és app-frissítés ---------- */
+/* Böngészős változat (PC): a natív bővítmény helyett a Google saját belépőablaka ad kb. 1 órás engedélyt. */
+const WEB_CLIENT_ID = "8536909965-bo67gj3vvqd2pt0uer8g8uhpivlt2hav.apps.googleusercontent.com";
+const WEB_ACCOUNT = "utitarspege@gmail.com";
+const WEB = !NATIVE;
+const webAuth = {
+  load(){
+    return this.p || (this.p = new Promise((res, rej) => {
+      if (window.google && google.accounts && google.accounts.oauth2) return res();
+      const s = document.createElement("script"); s.src = "https://accounts.google.com/gsi/client"; s.async = true;
+      s.onload = () => res(); s.onerror = () => { this.p = null; rej(new Error("A Google belépőoldala nem érhető el. Van internet?")); };
+      document.head.append(s);
+    }));
+  },
+  saved(){ try { const t = JSON.parse(sessionStorage.getItem("gdWebTok") || "null"); return t && t.exp > Date.now() ? t : null; } catch(e) { return null; } },
+  drop(){ sessionStorage.removeItem("gdWebTok"); },
+  async getToken({interactive}){
+    const old = this.saved();
+    if (old && !interactive) return old;
+    if (!interactive) throw new Error("need_consent");
+    this.drop();
+    await this.load();
+    const t = await new Promise((res, rej) => {
+      google.accounts.oauth2.initTokenClient({client_id: WEB_CLIENT_ID, scope: "https://www.googleapis.com/auth/drive.file", login_hint: WEB_ACCOUNT, prompt: "",
+        callback: x => x.access_token ? res(x) : rej(new Error("A bejelentkezés nem sikerült: " + (x.error_description || x.error || "ismeretlen hiba"))),
+        error_callback: x => rej(new Error(x && x.type === "popup_failed_to_open" ? "A böngésző letiltotta a felugró ablakot. Engedélyezd ezen az oldalon, és próbáld újra." : "A bejelentkezés megszakadt."))
+      }).requestAccessToken();
+    });
+    const ab = await fetchT("https://www.googleapis.com/drive/v3/about?fields=user(emailAddress)", {headers: {Authorization: "Bearer " + t.access_token}});
+    if (!ab.ok) throw new Error("A Google Drive nem érhető el (" + ab.status + "). A belépéskor a Drive-engedélyt is be kell pipálni.");
+    const email = ((await ab.json()).user || {}).emailAddress || "";
+    if (email.toLowerCase() !== WEB_ACCOUNT) throw new Error("Másik fiókkal léptél be (" + email + "). A közös adatokhoz ez kell: " + WEB_ACCOUNT);
+    const out = {token: t.access_token, email, exp: Date.now() + Math.max(60, (+t.expires_in || 3600) - 120) * 1000};
+    sessionStorage.setItem("gdWebTok", JSON.stringify(out));
+    return out;
+  }
+};
+const GD = NATIVE ? getPlug("GDrive") : (WEB_CLIENT_ID ? webAuth : null);
+const GD_NONE = NATIVE ? "A Google Drive-szinkron nem érhető el ezen a készüléken." : "A Google Drive-szinkron ebben a böngészős változatban még nincs beállítva.";
+const DRV = "https://www.googleapis.com/drive/v3", UPL = "https://www.googleapis.com/upload/drive/v3";
+const FOLDER = "application/vnd.google-apps.folder";
+const gs = {on: localStorage.getItem("gdOn") === "1", email: localStorage.getItem("gdEmail") || "", tok: null, exp: 0,
+  folder: null, img: null, dataId: null, ver: null, lastText: null, imgSig: "", imgAt: 0, busy: false, again: false, err: "", timer: null,
+  epoch: +localStorage.getItem("gdEpoch") || 0, bakAt: 0};
+async function gToken(interactive){
+  if (gs.tok && Date.now() < gs.exp) return gs.tok;
+  if (!GD) throw new Error(GD_NONE);
+  const r = await GD.getToken({interactive: !!interactive});
+  gs.tok = r.token; gs.exp = r.exp || Date.now() + 45*60*1000;
+  if (r.email) { gs.email = r.email; localStorage.setItem("gdEmail", r.email); }
+  return gs.tok;
+}
+async function gfetch(url, opt = {}, retry = true){
+  const tk = await gToken(false);
+  const r = await fetchT(url, {...opt, headers: {...(opt.headers || {}), Authorization: "Bearer " + tk}}, 60000);
+  if (r.status === 401 && retry) { gs.tok = null; if (GD.drop) GD.drop(); return gfetch(url, opt, false); }
+  if (!r.ok) throw new Error("Drive " + r.status + ": " + (await r.text()).slice(0, 160));
+  return r;
+}
+async function gList(qq){
+  const out = []; let pt = "";
+  do {
+    const j = await (await gfetch(`${DRV}/files?q=${encodeURIComponent(qq)}&spaces=drive&orderBy=createdTime&pageSize=1000&fields=nextPageToken,files(id,name,version,createdTime)` + (pt ? "&pageToken=" + pt : ""))).json();
+    out.push(...(j.files || [])); pt = j.nextPageToken || "";
+  } while (pt);
+  return out;
+}
+const gEsc = s => s.replace(/\\/g, "\\\\").replace(/'/g, "\\'");
+async function gFolder(name, parent){
+  const f = await gList(`name='${gEsc(name)}' and mimeType='${FOLDER}' and trashed=false` + (parent ? ` and '${parent}' in parents` : ""));
+  if (f.length) return f[0].id;
+  const body = {name, mimeType: FOLDER}; if (parent) body.parents = [parent];
+  return (await (await gfetch(`${DRV}/files?fields=id`, {method: "POST", headers: {"Content-Type": "application/json"}, body: JSON.stringify(body)})).json()).id;
+}
+async function gUpload(id, name, parent, blob, mime){
+  const b = "utv" + Math.random().toString(36).slice(2);
+  const meta = id ? {} : {name, parents: [parent]};
+  const body = new Blob([`--${b}\r\nContent-Type: application/json; charset=UTF-8\r\n\r\n${JSON.stringify(meta)}\r\n--${b}\r\nContent-Type: ${mime}\r\n\r\n`, blob, `\r\n--${b}--\r\n`]);
+  const url = id ? `${UPL}/files/${id}?uploadType=multipart&fields=id,version` : `${UPL}/files?uploadType=multipart&fields=id,version`;
+  return (await gfetch(url, {method: id ? "PATCH" : "POST", headers: {"Content-Type": `multipart/related; boundary=${b}`}, body})).json();
+}
+function canon(v){
+  if (Array.isArray(v)) return "[" + v.map(canon).join(",") + "]";
+  if (v && typeof v === "object") return "{" + Object.keys(v).filter(k => v[k] !== undefined).sort().map(k => JSON.stringify(k) + ":" + canon(v[k])).join(",") + "}";
+  return JSON.stringify(v === undefined ? null : v);
+}
+function syncPayload(){
+  const routes = DB.routes.map(r => ({...r, activeId: null, start: r.startGps ? null : r.start})).sort((a,b) => a.id < b.id ? -1 : 1);
+  const book = [...DB.book].sort((a,b) => a.id < b.id ? -1 : 1);
+  return {app: "utvonal", v: 3, epoch: gs.epoch, routes, book, del: DB.del};
+}
+const payloadText = o => canon({routes: o.routes || [], book: o.book || [], del: o.del || {}, epoch: o.epoch || 0});
+function replaceFromRemote(inc){
+  const act = new Map(DB.routes.map(r => [r.id, r.activeId]));
+  DB = normDB({routes: JSON.parse(JSON.stringify(inc.routes || [])), book: JSON.parse(JSON.stringify(inc.book || [])), del: JSON.parse(JSON.stringify(inc.del || {})), cur: S.id});
+  DB.routes.forEach(r => { r.activeId = act.get(r.id) || null; });
+  S = DB.routes.find(r => r.id === DB.cur) || DB.routes[0];
+  rebuildHash();
+  try { localStorage.setItem("utv2", JSON.stringify(DB)); } catch(e) {}
+}
+/* Új, még üres készülék: ne kerüljön be a közös adatok közé a gyári „Útvonal 1”. */
+const isPristine = () => DB.routes.length === 1 && !S.stops.length && !S.end && (S.startGps || !S.start) && S.name === "Útvonal 1" && !DB.book.length
+  && !Object.keys(DB.del.routes || {}).length && !Object.keys(DB.del.book || {}).length;
+async function gdForce(){
+  gs.epoch = Date.now(); localStorage.setItem("gdEpoch", String(gs.epoch));
+  gs.lastText = null;
+  await gdSync("forceUp");
+}
+const blobToDataUrl = b => new Promise((res, rej) => { const r = new FileReader(); r.onload = () => res(r.result); r.onerror = rej; r.readAsDataURL(b); });
+function gdStatus(){
+  const t = localStorage.getItem("lastSync");
+  const lines = [];
+  if (!GD) lines.push(GD_NONE);
+  else if (!gs.on) lines.push("Google Drive-szinkron: KI");
+  else {
+    lines.push("Google Drive-szinkron: BE" + (gs.email ? " (" + gs.email + ")" : ""));
+    lines.push(gs.busy ? "Szinkronizálás folyamatban…" : (t ? "Utolsó szinkron: " + new Date(+t).toLocaleString("hu-HU") : "Még nem volt szinkron."));
+    if (gs.err) lines.push("Hiba: " + gs.err);
+  }
+  lines.push("Készülék neve: " + (devName() || "(nincs megadva)"));
+  if ($("gdInfo")) $("gdInfo").textContent = lines.join("\n");
+  if ($("devNameBtn")) $("devNameBtn").textContent = "✎ Készülék neve: " + (devName() || "nincs megadva");
+  $("syncBtn").textContent = "☁ Szinkron" + (gs.on ? (gs.err ? " ⚠" : (gs.busy ? " …" : " ✓")) : "");
+  if (WEB) $("webLogin").style.display = GD && !gs.busy && (!gs.on || /engedélyt kér/.test(gs.err)) ? "inline-block" : "none";
+}
+function gdSoon(){
+  try { if (!gs.on) return; } catch(e) { return; }
+  clearTimeout(gs.timer); gs.timer = setTimeout(() => gdSync("save"), 4000);
+}
+async function gdSync(reason){
+  if (!gs.on || !GD) return;
+  if (gs.busy) { gs.again = true; return; }
+  gs.busy = true; gdStatus();
+  try {
+    if (!gs.folder) { gs.folder = await gFolder("Utitars"); gs.img = await gFolder("kepek", gs.folder); }
+    const df = await gList(`name='adatok.json' and '${gs.folder}' in parents and trashed=false`);
+    const f = df[0] || null;
+    let remoteChanged = false;
+    if (f && reason !== "forceUp" && (f.version !== gs.ver || reason === "force")) {
+      const inc = await (await gfetch(`${DRV}/files/${f.id}?alt=media`)).json();
+      gs.lastText = payloadText(inc); gs.ver = f.version;
+      const ie = inc.epoch || 0;
+      if (ie >= gs.epoch && isPristine() && (inc.routes || []).length) {
+        replaceFromRemote(inc); gs.epoch = ie; localStorage.setItem("gdEpoch", String(ie));
+        remoteChanged = true; draw(); fit(); updateStart(false);
+      } else if (ie > gs.epoch) {
+        await backupNow("Közös adatok cseréje előtt");
+        replaceFromRemote(inc); gs.epoch = ie; localStorage.setItem("gdEpoch", String(ie));
+        remoteChanged = true; draw(); updateStart(false);
+        toast("A közös adatok lecserélődtek egy másik készülékről.");
+      } else if (ie === gs.epoch) {
+        if (Date.now() - gs.bakAt > 30*60*1000) { await backupNow("Szinkron előtt"); gs.bakAt = Date.now(); }
+        const r = await mergeSync(inc);
+        if (r.total) { remoteChanged = true; draw(); updateStart(false); }
+      }
+    }
+    const refs = allPhotoRefs(), sig = [...refs].sort().join(",");
+    let remoteImgs = null;
+    if (remoteChanged || sig !== gs.imgSig || reason === "force" || Date.now() - gs.imgAt > 10*60*1000) {
+      remoteImgs = new Map((await gList(`'${gs.img}' in parents and trashed=false`)).map(x => [x.name, x]));
+      for (const id of refs) if (!remoteImgs.has(id + ".jpg")) {
+        const d = await photoGet(id);
+        if (d) { const res = await gUpload(null, id + ".jpg", gs.img, await (await fetch(d)).blob(), "image/jpeg"); remoteImgs.set(id + ".jpg", {id: res.id, createdTime: new Date().toISOString()}); }
+      }
+    }
+    const pay = syncPayload(), txt = payloadText(pay);
+    if (!f || txt !== gs.lastText) {
+      const res = await gUpload(f ? f.id : null, "adatok.json", gs.folder, new Blob([JSON.stringify(pay)], {type: "application/json"}), "application/json");
+      gs.ver = res.version; gs.lastText = txt;
+    }
+    if (remoteImgs) {
+      let got = 0;
+      for (const id of refs) if (!(await photoGet(id))) {
+        const x = remoteImgs.get(id + ".jpg");
+        if (x) { await photoPut(id, await blobToDataUrl(await (await gfetch(`${DRV}/files/${x.id}?alt=media`)).blob())); got++; }
+      }
+      for (const [nm, x] of remoteImgs) {
+        const id = nm.replace(/\.jpg$/, "");
+        if (!refs.has(id) && x.createdTime && Date.now() - Date.parse(x.createdTime) > 24*3600*1000) { try { await gfetch(`${DRV}/files/${x.id}`, {method: "DELETE"}); } catch(e) {} }
+      }
+      gs.imgSig = sig; gs.imgAt = Date.now();
+      if (got) { draw(); refreshPtPhotos(); }
+    }
+    localStorage.setItem("lastSync", String(Date.now()));
+    gs.err = "";
+  } catch(e) {
+    const m = String(e && e.message || e);
+    gs.err = /need_consent/.test(m) ? "A Google újra engedélyt kér: nyisd meg a ☁ Szinkron menüt, és nyomd meg a Bejelentkezés gombot." + (WEB ? " Az addigi módosításaid megmaradnak ebben a böngészőben." : "") : m;
+    if (/40[34]/.test(m)) { gs.folder = null; }
+  } finally {
+    gs.busy = false; gdStatus();
+    if (gs.again) { gs.again = false; setTimeout(() => gdSync("again"), 1500); }
+  }
+}
+async function gdUpdate(force){
+  if (!gs.on || !NATIVE || !GD || !APP_BUILD) return;
+  const last = +localStorage.getItem("lastAutoUpd") || 0;
+  if (!force && Date.now() - last < 2*60*1000) return;
+  localStorage.setItem("lastAutoUpd", String(Date.now()));
+  try {
+    if (!gs.folder) { gs.folder = await gFolder("Utitars"); gs.img = await gFolder("kepek", gs.folder); }
+    const uf = await gList(`name='frissites' and mimeType='${FOLDER}' and '${gs.folder}' in parents and trashed=false`);
+    if (!uf.length) return force ? alert("Még nincs feltöltött app-frissítés a Drive-on.") : undefined;
+    const files = await gList(`'${uf[0].id}' in parents and trashed=false`);
+    const vf = files.find(x => x.name === "verzio.json"), af = files.find(x => x.name === "Utitars.apk");
+    if (!vf || !af) return;
+    const info = await (await gfetch(`${DRV}/files/${vf.id}?alt=media`)).json();
+    if (!(+info.versionCode > APP_BUILD)) return force ? alert(`Az app naprakész (build ${APP_BUILD}).`) : undefined;
+    const ci = await GD.canInstall();
+    if (!ci.allowed) {
+      if (confirm(`Új Utitárs-verzió érhető el (build ${info.versionCode}, nálad: ${APP_BUILD}).\nAz automatikus telepítéshez egyszer engedélyezni kell, hogy ez az app alkalmazást telepíthessen. Megnyitod a beállítást? Utána térj vissza az appba.`)) await GD.openInstallSettings();
+      localStorage.setItem("lastAutoUpd", "0");
+      return;
+    }
+    $("syncBtn").textContent = "⬇ Frissítés letöltése…";
+    toast(`Új verzió (build ${info.versionCode}) letöltése…`);
+    const tk = await gToken(false);
+    const r = await GD.download({url: `${DRV}/files/${af.id}?alt=media`, token: tk, name: "Utitars.apk"});
+    await GD.install({path: r.path});
+  } catch(e) { if (force) alert("Frissítés hiba: " + (e && e.message || e)); }
+  finally { gdStatus(); }
+}
+$("gdOn").onclick = async () => {
+  try {
+    gs.tok = null; await gToken(true); localStorage.removeItem("gdNoAsk");
+    gs.on = true; localStorage.setItem("gdOn", "1"); gs.err = "";
+    await gdSync("force"); gdUpdate(true);
+  } catch(e) { gs.err = String(e && e.message || e); }
+  gdStatus();
+};
+$("gdNow").onclick = () => gdSync("force");
+$("devNameBtn").onclick = askDevName;
+$("devNameOk").onclick = () => {
+  const v = $("devNameIn").value.trim().slice(0, 30);
+  if (v) localStorage.setItem("devName", v); else localStorage.removeItem("devName");
+  close("dlgName"); gdStatus(); draw();
+  toast(v ? "A készülék neve: " + v : "Készülék neve törölve.");
+};
+if (WEB && GD) webAuth.load().catch(() => {});
+$("webLogin").onclick = () => $("gdOn").click();
+/* Indításkor: ha nincs bejelentkezés (vagy a Google újra kéri), rákérdez; utána jöhet a készülék neve. */
+setTimeout(async () => {
+  const dlgOpen = () => document.querySelector(".dlg.open");
+  if (GD && localStorage.getItem("gdNoAsk") !== "1") {
+    for (let i = 0; i < 30 && (gs.busy || dlgOpen()); i++) await sleep(500);
+    const relogin = gs.on && /engedélyt kér|need_consent/.test(gs.err);
+    if ((!gs.on || relogin) && !dlgOpen()) {
+      const a = await ask("Bejelentkezés a szinkronhoz",
+        relogin ? "A Google újra bejelentkezést kér. Amíg nem lépsz be, a változások nem jutnak el a többi készülékre."
+                : "Nem vagy bejelentkezve a Google Drive-szinkronba, így a változások nem jutnak el a többi készülékre" + (WEB ? "." : ", és az app-frissítéseket sem kapod meg automatikusan."),
+        [["🔑 Bejelentkezés", "in", "pri"], ["Most nem", "later"], ["Ne kérdezd többet", "never"]]);
+      if (a === "in") $("gdOn").click();
+      else if (a === "never") { localStorage.setItem("gdNoAsk", "1"); toast("Rendben. Bejelentkezni a ☁ Szinkron menüben tudsz."); }
+      for (let i = 0; i < 120 && (gs.busy || dlgOpen()); i++) await sleep(500);
+    }
+  }
+  if (!devName() && !localStorage.getItem("devNameAsked") && !document.querySelector(".dlg.open")) { localStorage.setItem("devNameAsked", "1"); askDevName(); }
+}, 2500);
+$("gdOff").onclick = () => { gs.on = false; localStorage.setItem("gdOn", "0"); gdStatus(); };
+$("gdForce").onclick = async () => {
+  if (!gs.on) return toast("Előbb kapcsold be a Google Drive-szinkront.");
+  const a = await ask("Ennek a készüléknek az adatai legyenek a közösek?", "A Drive-on lévő adatok és minden más készülék adatai lecserélődnek arra, ami ezen a készüléken van (útvonalak, pipák, címjegyzék).\nA többi készüléken a csere előtt automatikus biztonsági mentés készül.\n\nAkkor használd, ha a készülékek adatai összekeveredtek, és ez a készülék a helyes.", [["Igen, ez legyen a közös", 1, "pri"], ["Mégse", 0]]);
+  if (!a) return;
+  await backupNow("Közössé tétel előtt");
+  await gdForce();
+  toast(gs.err ? "Hiba: " + gs.err : "Kész: ennek a készüléknek az adatai lettek a közösek.");
+};
+document.addEventListener("visibilitychange", () => { if (!document.hidden) { gdSync("resume"); gdUpdate(false); } });
+setInterval(() => { if (!document.hidden) gdSync("timer"); }, 60000);
+setTimeout(() => { gdStatus(); gdSync("start"); localStorage.removeItem("lastAutoUpd"); gdUpdate(false); }, 1500);
+setTimeout(gcPhotos, 20000);
+
+$("syncBtn").onclick = () => { $("syStatus").textContent = ""; gdStatus(); renderBackups(); open("dlgSync"); };
+$("syShare").onclick = async () => {
+  const st = m => $("syStatus").textContent = m;
+  st("Fájl készítése…");
+  try {
+    const data = JSON.stringify(await buildSync());
+    await shareCore("utvonal-szinkron.json", data, "application/json", st);
+    localStorage.setItem("lastSync", String(Date.now()));
+  } catch(e) { st("Hiba: " + (e && e.message || e)); }
+};
+$("syLoad").onclick = async () => {
+  const st = m => $("syStatus").textContent = m;
+  const f = $("syFile").files[0];
+  if (!f) return st("Előbb válaszd ki a szinkronfájlt (a OneDrive-ról is).");
+  try {
+    const o = JSON.parse(await f.text());
+    if (o.app !== "utvonal" || !Array.isArray(o.routes)) return st("Ez nem szinkronfájl. Használd az „Összes mentése”/Import menüt a régi exportokhoz.");
+    await backupNow("Kézi szinkron előtt");
+    const r = await mergeSync(o);
+    draw(); fit(); updateStart();
+    localStorage.setItem("lastSync", String(Date.now()));
+    st(`Összefésülve.\nÚtvonal: +${r.added} új, ${r.updated} frissítve, ${r.removed} törölve.\nCímjegyzék: +${r.bAdded} új, ${r.bUpdated} frissítve, ${r.bRemoved} törölve.\nÚj kép: ${r.pAdded}.`);
+    $("syFile").value = "";
+  } catch(e) { st("Hiba: " + (e && e.message || e)); }
+};
+
+$("updBtn").onclick = () => {
+  if (gs.on && NATIVE && GD) gdUpdate(true);
+  else toast("Az automatikus frissítéshez kapcsold be a Google Drive-szinkront (☁ Szinkron).");
+};
+$("ver").textContent = $("ver").textContent + (APP_BUILD ? " · build " + APP_BUILD : "");
+
+$("menuBtn").onclick = () => $("menu").classList.toggle("open");
+$("reset").onclick = async () => {
+  const n = S.stops.filter(p => p.done).length;
+  if (!n) return toast("Ebben az útvonalban nincs kipipált megálló.");
+  const a = await ask("Pipák törlése", `A(z) „${S.name}” útvonal ${n} kipipált megállója újra „nem kész” lesz (a többi készüléken is).`, [["↺ Pipák törlése", 1, "danger"], ["Mégse", 0]]);
+  if (!a) return;
+  undoable(`${n} pipa törölve`, () => { S.stops.forEach(p => setDone(p, false)); S.activeId = null; save(); draw(); });
+};
+$("clear").onclick = async () => {
+  const a = await ask("Összes pont törlése", `A(z) „${S.name}” útvonal mind a ${S.stops.length} megállója, a startja és a végpontja törlődik (a többi készüléken is).`, [["🗑 Mindet törlöm", 1, "danger"], ["Mégse", 0]]);
+  if (!a) return;
+  undoable("Az útvonal pontjai törölve", () => { Object.assign(S, {start:null,end:null,stops:[],nid:1,activeId:null}); save(); draw(); });
+  updateStart();
+};
+
+ovLabel();
+draw();
+if (S.stops.length || S.start) setTimeout(fit, 300);
+updateStart().then(ok => { if (ok && !S.stops.length) map.setView([S.start.lat, S.start.lon], 14); });
+</script>
+</body>
+</html>
