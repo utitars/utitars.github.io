@@ -126,6 +126,7 @@ input:disabled{opacity:.5}
 .kst{font-size:13px;color:var(--mut);white-space:pre-wrap;margin:6px 0}
 .mlinfo{background:var(--card);border-radius:12px;padding:10px 12px;margin-bottom:10px;font-size:13px;line-height:1.5}
 .ml2{display:grid;grid-template-columns:1fr 1fr;gap:0 10px;align-items:end}
+.box label.cbrow.need{background:#dc2626;color:#fff;font-weight:600}.box label.cbrow.need.ok{background:#15803d}
 .box label.cbrow{display:flex;font-size:15px;color:var(--tx);margin:0 0 6px;cursor:pointer}
 #hkList,#hkPair,#korList,#javList{max-height:42vh;overflow:auto;margin-bottom:8px}
 #webLogin{display:none;border:0;background:var(--acc);color:#1b1300;font-weight:700;font-size:14px;padding:11px 16px;border-radius:20px;margin-top:8px;box-shadow:var(--shadow);cursor:pointer}
@@ -211,7 +212,7 @@ body.web .noweb{display:none}
    <button id="updBtn" class="noweb">⟳ Frissítés keresése</button>
    <div class="msec">Veszélyes</div>
    <button id="clear" class="dz">🗑 Az útvonal összes pontjának törlése…</button>
-   <div id="ver">Verzió: v25 (hibás átemelők pirossal, rövidebb javítási kör)</div>
+   <div id="ver">Verzió: v27 (gyorsabb munkalap, külön jegyzet)</div>
   </div>
  </div>
  <button class="btn" id="rendBar" style="flex:none;width:100%;margin-bottom:6px;padding:6px 10px;min-height:0;font-size:13px;font-weight:500;display:none"></button>
@@ -428,6 +429,8 @@ body.web .noweb{display:none}
  <label class="cbrow" data-hk><input type="checkbox" id="mlTc">Távadó hibás, cseréje javasolt</label>
  <label for="mlEl" id="mlElL"></label>
  <textarea id="mlEl" rows="2" style="min-height:60px"></textarea>
+ <label for="mlNt">📝 Jegyzet (csak a Jegyzetek menüben, az Excelbe nem kerül)</label>
+ <textarea id="mlNt" rows="2" style="min-height:60px"></textarea>
  <div class="hd2" data-hk>Állapot</div>
  <label class="cbrow" data-hk><input type="checkbox" id="mlKal">Eszköz kalibrálható állapotban van</label>
  <label class="cbrow" data-hk><input type="checkbox" id="mlMv">Mintavételező és a mérő megfelelő állapotban van</label>
@@ -851,7 +854,7 @@ function ovLabel(){ $("ovBtn").textContent = "Waze-sáv: " + (ovOn ? "Be" : "Ki"
 function ovMl(p){
   if (!needMl(p)) return "";
   const d = p.dev || {}, rend = p.rend || (p.kt === "jav" ? "" : d.rend);
-  return JSON.stringify({kt: p.kt, info: [[d.tel, d.ut].filter(Boolean).join(", "), d.tip, d.gy && "gy. sz.: " + d.gy, d.id, rend && "megr.: " + rend].filter(Boolean).join(" · "), hk: p.kt === "jav" ? faultText(p.hk) : ""});
+  return JSON.stringify({kt: p.kt, info: [[d.tel, d.ut].filter(Boolean).join(", "), d.tip, d.gy && "gy. sz.: " + d.gy, d.id, rend && "megr.: " + rend].filter(Boolean).join(" · "), nt: p.note || "", ...(p.kt === "jav" ? {hk: hkOther(p), hkf: Object.keys((p.hk || {}).f || {})} : {}), ...hkPpm(p)});
 }
 function ovQueue(){
   const c = curStop();
@@ -869,7 +872,9 @@ async function pullDone(applyCur = true){
     if (rt) {
       const mls = r.ml || {}, by = devName();
       rt.stops.forEach(p => {
-        const m = mls[String(p.id)];
+        let m = mls[String(p.id)];
+        /* A jegyzet nem a munkalap része: a megállóhoz kerül. Munkalap nélkül is jöhet (csak). */
+        if (m) { const {nt, csak, ...x} = m; if (nt != null && (p.note || "") !== nt) { setNote(p, nt); ch = true; } m = csak ? null : x; }
         if (m && p.kt && !(p.ml && (p.ml.t || 0) >= (m.t || 0))) { p.ml = by ? {...m, by} : m; ch = true; }
         if (ids.includes(String(p.id)) && !p.done) { setDone(p, true); ch = true; }
       });
@@ -2589,18 +2594,17 @@ function mlSummary(p){
   if (!m && p.done) return "⚠ Kész, de nincs kitöltve a munkalap";
   if (!m) return p.kt === "jav" ? "🔧 Javítandó: " + (faultText(p.hk) || "nincs megadva") : "📋 Munkalap: még nincs kitöltve";
   const v = [m.tav, m.sca].some(x => x != null) ? `${m.tav == null ? "–" : m.tav} / ${m.sca == null ? "–" : m.sca} ppm` : "";
-  const h = p.kt === "jav" ? (faultsOf(m).length ? "javítva: " + faultsOf(m).join(", ") : "") : (hasFault(m) ? "⚠ " + faultText(m) : "rendben");
+  const h = p.kt === "jav" ? (faultsOf(m).length ? "javítva: " + faultsOf(m).join(", ") : "") : (hasFault(m) ? "⚠ " + (faultText(m) || "nincs megnevezve a hiba") : "rendben");
   return "📋 " + [huDate(m.d), h, v].filter(Boolean).join(" · ");
 }
 function faultText(m){
   if (!m) return "";
   const a = faultsOf(m);
   if (m.eg) a.push(m.el || "egyéb hiba");
-  if (!m.kal) a.push("nem kalibrálható");
-  if (!m.mv) a.push("mintavételező/mérő nem megfelelő");
   return a.join(", ");
 }
 let mlCtx = null;
+const setNote = (p, t) => { t = t.trim(); if (t !== (p.note || "").trim()) { p.note = t; p.noteAck = false; } };
 function mlRend(){
   const p = findStop(mlCtx), r = DB.routes.find(x => x.id === mlCtx.rid); if (!p || !r) return;
   let e = $("mlRend"); if (!e) { e = document.createElement("button"); e.id = "mlRend"; e.className = "btn"; e.style.marginTop = "6px"; e.onclick = () => openRend(DB.routes.find(x => x.id === mlCtx.rid)); } $("mlInfo").append(e);
@@ -2609,8 +2613,11 @@ function mlRend(){
 /* Feltáráskor hibás szenzornál nincs érvényes mérés: a ppm mezők üresek és tiltottak. Javításnál a jelölés a kész javítást jelenti, ott kell az érték. */
 function mlPpm(){
   const off = !mlCtx.jav && $("mlF_sz").checked;
-  ["mlTav", "mlSca"].forEach(id => { const e = $(id); e.disabled = off; e.placeholder = off ? "hibás szenzor" : ""; if (off) e.value = ""; });
+  ["mlTav", "mlSca"].forEach(id => { const e = $(id); e.disabled = off; e.placeholder = off ? "hibás szenzor" : id === "mlTav" ? "koppints: 46" : ""; if (off) e.value = ""; });
   $("mlKal").disabled = off; if (off) $("mlKal").checked = false;
+  /* Pumpahiba (légszállító berendezés) mellett a mintavételezés nem lehet megfelelő. */
+  const pumpa = !mlCtx.jav && $("mlF_lb").checked;
+  $("mlMv").disabled = pumpa; if (pumpa) $("mlMv").checked = false;
   mlAuto();
 }
 /* Ha mindkét ppm érték megvan, akkor van bejelzés: magától bejelöljük. Kézzel utána is átállítható. */
@@ -2624,6 +2631,14 @@ function mlAuto(){
   else if (mlAutoBj) { mlAutoBj = false; if ($("mlBj1").checked) mlBj(null); }
 }
 ["mlTav", "mlSca"].forEach(id => $(id).oninput = mlAuto);
+/* Az üres távadó mezőre koppintva a szokásos 46 kerül be, kijelölve, így rögtön át is írható. */
+let mlTap = false;
+$("mlTav").onpointerdown = () => { const e = $("mlTav"); mlTap = !e.value && !e.disabled && document.activeElement !== e; };
+$("mlTav").onclick = () => { if (!mlTap) return; mlTap = false; $("mlTav").value = "46"; $("mlTav").select(); mlAuto(); };
+/* A feltárás egyéb hibája szövegként látszik, a bejelölt hibákat a színes sáv mutatja. */
+const hkOther = p => p.hk && p.hk.eg ? p.hk.el || "" : "";
+/* Ha a feltáráskor volt mérés és jó volt a bejelzés, a javítási lap azzal az értékkel indul. */
+const hkPpm = p => p.kt === "jav" && p.hk && p.hk.bj !== 0 && !NB.test(p.hk.el || "") && p.hk.tav != null && p.hk.sca != null ? {tav: p.hk.tav, sca: p.hk.sca} : {};
 /* Szinkron közben a megállók objektumai lecserélődhetnek, ezért mentéskor azonosító alapján keressük vissza. */
 const findStop = c => { const r = DB.routes.find(x => x.id === c.rid); return r && r.stops.find(x => String(x.id) === c.sid); };
 function openMl(p){
@@ -2635,16 +2650,17 @@ function openMl(p){
     if (!v) return; const e = document.createElement("div"), b = document.createElement("b"); e.textContent = k ? k + ": " : ""; b.textContent = v; e.append(b); inf.append(e);
   });
   mlRend();
-  $("mlHk").style.display = jav ? "" : "none"; $("mlHk").textContent = jav ? "Feltárt hiba" + (p.hk && p.hk.d ? " (" + huDate(p.hk.d) + ")" : "") + ": " + (faultText(p.hk) || "nincs megadva") : "";
-  $("mlFh").textContent = jav ? "Elvégzett javítás" : "Szerződés szerint javítható hibajelenség";
+  $("mlHk").style.display = jav && hkOther(p) ? "" : "none"; $("mlHk").textContent = "Egyéb feltárt hiba: " + hkOther(p);
+  $("mlFh").textContent = jav ? "Elvégzett javítás" + (faultsOf(p.hk).length ? " (piros: ezt kell javítani)" : "") : "Szerződés szerint javítható hibajelenség";
   const box = $("mlF"); box.innerHTML = "";
-  HIBAK.forEach(([k, t]) => { const l = document.createElement("label"); l.className = "cbrow"; const c = document.createElement("input"); c.type = "checkbox"; c.id = "mlF_" + k; c.checked = !!(m.f && m.f[k]); if (k === "sz") c.onchange = mlPpm; l.append(c, t); box.append(l); });
+  HIBAK.forEach(([k, t]) => { const l = document.createElement("label"); l.className = "cbrow"; const c = document.createElement("input"); c.type = "checkbox"; c.id = "mlF_" + k; c.checked = !!(m.f && m.f[k]); const need = jav && p.hk && p.hk.f && p.hk.f[k]; if (need) l.classList.add("need"); l.classList.toggle("ok", c.checked); c.onchange = () => { l.classList.toggle("ok", c.checked); if (k === "sz" || k === "lb") mlPpm(); }; l.append(c, t); box.append(l); });
   document.querySelectorAll("#dlgMl [data-hk]").forEach(e => e.style.display = jav ? "none" : "");
+  $("mlNt").value = p.note || "";
   $("mlEg").checked = !!m.eg; $("mlEl").value = m.el || ""; $("mlElL").textContent = jav ? "Megjegyzés a javításhoz" : "Egyéb hiba leírása";
   $("mlKal").checked = !!m.kal; $("mlMv").checked = !!m.mv;
   $("mlKh").textContent = jav ? "Javítás utáni ellenőrző mérés" : "Kalibráció utáni ellenőrző mérés";
   const s = v => v == null ? "" : String(v).replace(".", ",");
-  $("mlTav").value = s(m.tav); $("mlSca").value = s(m.sca);
+  const v0 = p.ml ? m : hkPpm(p); $("mlTav").value = s(v0.tav); $("mlSca").value = s(v0.sca);
   const bj = m.bj != null ? m.bj : NB.test(m.el || "") ? 0 : m.tav != null && m.sca != null ? 1 : null; mlAutoBj = false; mlBoth = m.tav != null && m.sca != null; $("mlBj1").checked = bj === 1; $("mlNb").checked = bj === 0; $("mlTc").checked = TC.test(m.el || "");
   mlPpm();
   $("mlD").value = m.d || today();
@@ -2654,7 +2670,7 @@ function openMl(p){
   $("mlStatus").textContent = "";
   open("dlgMl");
 }
-$("mlOk").onclick = () => { HIBAK.forEach(([k]) => $("mlF_" + k).checked = false); mlPpm(); $("mlEg").checked = false; $("mlEl").value = ""; $("mlNb").checked = $("mlTc").checked = false; $("mlKal").checked = $("mlMv").checked = true; $("mlTav").focus(); };
+$("mlOk").onclick = () => { HIBAK.forEach(([k]) => $("mlF_" + k).checked = false); mlPpm(); $("mlEg").checked = false; $("mlEl").value = ""; $("mlNb").checked = $("mlTc").checked = false; $("mlKal").checked = $("mlMv").checked = true; };
 /* Az egyéb hiba választható szövegei a leírásba (és onnan a Megjegyzésbe) kerülnek; kikapcsoláskor kikerülnek onnan. */
 const NB = /\s*nincs bejelzés\.?/i, TC = /\s*távadó hibás, cseréje javasolt\.?/i;
 function mlText(on, re, t){
@@ -2700,7 +2716,7 @@ $("mlSave").onclick = async () => {
   const by = devName(); if (by) m.by = by; m.t = Date.now();
   /* A régebben megadott hőmérséklet és km megmarad. */
   ["ho", "km"].forEach(k => { if (p.ml && p.ml[k] != null) m[k] = p.ml[k]; });
-  const snap = snapDB(); p.ml = m; if (!p.done) setDone(p, true);
+  const snap = snapDB(); setNote(p, $("mlNt").value); p.ml = m; if (!p.done) setDone(p, true);
   save(); draw(); close("dlgMl"); toast("Munkalap elmentve", snap); xlSoon();
 };
 $("mlDel").onclick = async () => {
