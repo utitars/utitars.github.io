@@ -406,7 +406,7 @@ body.web .noweb{display:none}
   <button class="mi noweb" id="updBtn"><em><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12a9 9 0 0 1 9-9 9.75 9.75 0 0 1 6.74 2.74L21 8"/><path d="M21 3v5h-5"/><path d="M21 12a9 9 0 0 1-9 9 9.75 9.75 0 0 1-6.74-2.74L3 16"/><path d="M8 16H3v5"/></svg></em><p><span>Frissítés keresése</span><small>Új verzió a telefonra</small></p></button>
   <button class="mi" id="temaBtn"><em><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2v2"/><path d="M14.837 16.385a6 6 0 1 1-7.223-7.222c.624-.147.97.66.715 1.248a4 4 0 0 0 5.26 5.259c.589-.255 1.396.09 1.248.715"/><path d="M16 12a4 4 0 0 0-4-4"/><path d="m19 5-1.256 1.256"/><path d="M20 12h2"/></svg></em><p><span>Megjelenés: készülék szerint</span><small>Koppints a váltáshoz: készülék szerint, világos, sötét</small></p></button>
   </div>
-  <div id="ver">Verzió: v49 (folyamatos beszélgetés, közbe lehet vágni)</div>
+  <div id="ver">Verzió: v51 (Anna mond mindent, közbe lehet szólni)</div>
  </div>
 </div></div>
 <div class="dlg" id="dlgHist"><div class="box">
@@ -681,7 +681,7 @@ body.web .noweb{display:none}
   <div class="btns"><button class="btn" id="hgProba">🎤 Mit hall?</button></div>
   <div id="hgPr" class="kst"></div>
   <div class="hd2">Mit vett fel legutóbb?</div>
-  <small>Ha valamit rosszul értett, itt visszahallgathatod. Csak ezen a készüléken van meg, az utolsó 12 mondat.</small>
+  <small>Ha valamit rosszul értett, itt visszahallgathatod. Csak ezen a készüléken van meg, az utolsó 12 mondat. A megosztott csomagban a beszélgetés naplója is benne van: mit mondtál, mit értett belőle, és mit válaszolt.</small>
   <div id="hgFv"></div>
   <div class="btns"><button class="btn" id="hgFk">Megosztás</button><button class="btn" id="hgFt">Felvételek törlése</button></div>
   <small>Felismerők: Whisper large-v3-turbo (OpenAI, MIT), Parakeet Ultra (NVIDIA és Moondream, ONNX: Olicorne, CC BY 4.0). Felolvasás: Piper. Hívószó: Google speech embedding (Apache 2.0), Silero VAD (MIT).</small>
@@ -3549,21 +3549,22 @@ function hgItt(){
    ut, ossz: {cs, hi, ka: {év: db}, es: most esedékes csere, van: {év: van-e bármilyen lap}}; m: a mostani útvonal megállói. */
 function hgTenyek(){
   const db = l => {
-    const o = {cs: {}, hi: {}, ka: {}, van: {}, es: 0}, a = (k, e, n) => { if (n) o[k][e] = (o[k][e] || 0) + n; };
-    l.forEach(x => { if (szenzor(x).due) o.es++; x.e.forEach(y => { const e = (y.ml.d || "").slice(0, 4); if (!e) return; o.van[e] = 1; if (y.kt === "hk") { a("ka", e, 1); a("hi", e, hibaK(y.ml).length); } else if (y.ml.f && y.ml.f.sz) a("cs", e, 1); }); });
+    const o = {cs: {}, hi: {}, ka: {}, van: {}, es: 0}, a = (k, e, n) => { if (n) (o[k] = o[k] || {})[e] = (o[k][e] || 0) + n; };
+    l.forEach(x => { if (szenzor(x).due) o.es++; x.e.forEach(y => { const e = (y.ml.d || "").slice(0, 4) || "?"; o.van[e] = 1; if (y.kt === "hk") { const h = hibaK(y.ml); a("ka", e, 1); a("hi", e, h.length); h.forEach(k => a("f_" + k, e, 1)); } else if (y.ml.f && y.ml.f.sz) a("cs", e, 1); }); });
     return o;
   };
-  const l = [...histIx().values()], m = {}, t = today();
+  /* Ugyanazok az átemelők és ugyanaz a hibaszámolás (hibaK), mint az Előzmények, statisztika ablakban; f_: hibafajtánként, „?”: dátum nélküli lap. */
+  const l = [...histIx().values()].filter(hsOk), m = {}, t = today();
   S.stops.forEach(p => {
     const o = histBy(p); if (!o || !o.kor) return; const s = szenzor(o), hk = o.e.filter(x => x.kt === "hk"), h = hk.filter(x => hibaK(x.ml).length).pop();
     m[p.id] = {kor: hk.length, ...(s.st ? {ch: s.kor, es: s.due ? 1 : 0} : {}), ...(h ? {hf: hibaK(h.ml), he: (h.ml.el || "").replace(TC, "").replace(NB, "").replace(SC, "").replace(/\s+/g, " ").trim(), ...(h.ml.d ? {hh: Math.max(0, monBetween(h.ml.d, t))} : {})} : {})};
   });
   /* Az útvonalak a kör hangos indításához: db megálló, regi kitöltött lap, kt a futó kör, hib a javítandók. */
-  const k = DB.routes.filter(r => r.stops.length).map(r => ({id: r.id, n: r.name, ...hgKorAll(r)}));
+  const k = DB.routes.filter(r => r.stops.length).map(r => ({id: r.id, n: r.name, ...hgKorAll(r), st: db(l.filter(o => o.routes.has(r)))}));
   const nap = d => d ? new Date(d + "T12:00").toLocaleDateString("hu-HU", {month: "long", day: "numeric"}) : "", egy = s => (s || "").replace(/\s+/g, " ").trim();
   const o = {munkak: DB.jobs.filter(j => !j.done).sort(jobSort).map(j => ({id: j.id, n: egy(j.name), who: j.who || "", desc: egy(j.desc).slice(0, 400), due: nap(j.due), urg: j.urg ? 1 : 0, cont: egy(j.cont), tel: egy(j.tel)})),
     esed: esedKell().map(e => e.r.name), javit: javOssz([S]).lista.map(x => x.p.name), csere: S.stops.filter(szDue).map(p => p.name), most: {n: S.name, db: S.stops.length, kesz: S.stops.filter(p => p.done).length}};
-  return {...o, k, ev: +t.slice(0, 4), ut: db(l.filter(o => o.routes.has(S))), ossz: db(l), m};
+  return {...o, k, ev: +t.slice(0, 4), ut: db(l.filter(o => o.routes.has(S))), ossz: db(l), at: l.filter(o => o.e.length).map(o => ({n: o.name, i: o.stops.map(p => String(p.id)), u: o.routes.has(S) ? 1 : 0, ...db([o])})), m};
 }
 const hgKorAll = r => ({db: r.stops.length, regi: r.stops.filter(p => p.ml || p.hk).length, kt: r.stops.some(p => p.kt === "jav") ? "jav" : r.stops.some(p => p.kt === "hk") ? "hk" : "", hib: r.stops.filter(p => p.kt === "hk" && p.ml && javKell(p.ml)).length});
 /* Hanggal kért kör: ugyanaz az indítás, mint az ablakból, az ott alapból kiválasztott Excellel és füllel, megrendelésszám nélkül. A telefon előtte visszamondta, és igent kapott rá. */
@@ -3635,7 +3636,7 @@ async function hgFelv(){
   const h = $("hgFv"); h.innerHTML = l.length ? "" : "<small>Még nincs felvétel.</small>"; $("hgFk").style.display = $("hgFt").style.display = l.length ? "" : "none";
   l.forEach(x => {
     const d = document.createElement("div"), b = document.createElement("button"), t = document.createElement("div"); d.className = "hgfv"; b.className = "btn"; b.textContent = "▶"; b.setAttribute("aria-label", "Lejátszás");
-    const s = [new Date(x.ido).toLocaleTimeString("hu-HU", {hour: "2-digit", minute: "2-digit"}) + ", " + String(x.mp).replace(".", ",") + " mp" + (x.mi === "eldobva" ? ", zörejnek vette" : x.mi === "folytatta" ? ", a következővel egyben ismerte fel" : "")];
+    const s = [new Date(x.ido).toLocaleTimeString("hu-HU", {hour: "2-digit", minute: "2-digit"}) + ", " + String(x.mp).replace(".", ",") + " mp" + (x.mi === "eldobva" ? ", zörejnek vette" : x.mi === "folytatta" ? ", a következővel egyben ismerte fel" : x.mi === "közbe" ? ", közbeszólás" : x.mi ? ", közbeszólásnak gyenge volt" : "")];
     [["felho", "Cloudflare"], ["telefon", "Telefon"], ["keszulek", "Net nélküli"]].forEach(([k, n]) => { if (k in x) s.push(n + ": " + (x[k] ? "„" + x[k] + "”" : "semmi")); });
     s.forEach(y => { const e = document.createElement("small"); e.textContent = y; t.append(e); });
     b.onclick = async () => { try { if (hg.au) hg.au.pause(); hg.au = new Audio("data:audio/wav;base64," + (await HG.felvetel({id: x.id})).w); await hg.au.play(); } catch(e) { toast("Nem tudom lejátszani."); } };
@@ -3650,7 +3651,7 @@ function hgDlg(){
   $("hgRb").style.display = s.rh < 0 ? "none" : ""; k("hgRb", "Használja: " + (s.rendszer ? "Igen" : "Nem"), s.rendszer);
   $("hgRk").textContent = s.rh < 0 ? "Ezen a készüléken nem használható, a többi felismerő dolgozik." : (s.rh > 0 ? "Ezen a készüléken működik. " : s.rendszer ? "Az első alkalommal kipróbálja, hogy működik-e. " : "") + "Bekapcsolva a mondataidat a telefon felismerője (általában a Google) is megkapja, így kevesebbet téved.";
   k("hgKb", "Folyamatos beszélgetés: " + (s.kozbe ? "Be" : "Ki"), s.kozbe);
-  $("hgKk").textContent = !s.kozbe ? "Kikapcsolva a hangjelzés után lehet válaszolni." : "A válasza után még hat másodpercig figyel, nem kell újra megszólítani. " + (s.kozbeAll > 0 ? "Közbe is vághatsz, ekkor elhallgat." : s.kozbeAll < 0 ? "Közbevágni ezen a készüléken nem lehet, mert a saját hangját is hallja. Ki- és bekapcsolva újra megpróbálja." : "Az első mondatainál méri ki, hogy ezen a készüléken közbe lehet-e vágni.");
+  $("hgKk").textContent = !s.kozbe ? "Kikapcsolva a hangjelzés után lehet válaszolni." : "A válasza után még tizenkét másodpercig figyel, nem kell újra megszólítani. Beszéd közben közbevághatsz, ekkor elhallgat. " + (s.kozbeAll > 0 ? "A saját hangját ezen a készüléken ki tudja szűrni." : s.kozbeAll < 0 ? "Most hangosabban hallja magát, mint téged, ezért a mikrofon gombra koppintva hallgattasd el." : "Az első mondatainál tanulja meg kiszűrni a saját hangját. A mikrofon gombra koppintva is elhallgat.");
   const f = $("hgMo"), b = $("hgLe"); $("hgTo").style.display = s.kesz && !s.letolt ? "" : "none";
   b.style.display = s.memoria && !s.kesz ? "" : "none"; b.textContent = s.letolt ? "Megállítás" : s.megvan > 1e6 ? "Letöltés folytatása" : "Letöltés (" + hgMB(s.ossz) + ")";
   f.textContent = !s.memoria ? `Ezen a készüléken (${String(s.ram).replace(".", ",")} GB memória) a neten keresztül ismeri fel, amit mondasz. A net nélküli felismerőhöz legalább 8 GB memória kell.`
