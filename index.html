@@ -406,7 +406,7 @@ body.web .noweb{display:none}
   <button class="mi noweb" id="updBtn"><em><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12a9 9 0 0 1 9-9 9.75 9.75 0 0 1 6.74 2.74L21 8"/><path d="M21 3v5h-5"/><path d="M21 12a9 9 0 0 1-9 9 9.75 9.75 0 0 1-6.74-2.74L3 16"/><path d="M8 16H3v5"/></svg></em><p><span>Frissítés keresése</span><small>Új verzió a telefonra</small></p></button>
   <button class="mi" id="temaBtn"><em><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2v2"/><path d="M14.837 16.385a6 6 0 1 1-7.223-7.222c.624-.147.97.66.715 1.248a4 4 0 0 0 5.26 5.259c.589-.255 1.396.09 1.248.715"/><path d="M16 12a4 4 0 0 0-4-4"/><path d="m19 5-1.256 1.256"/><path d="M20 12h2"/></svg></em><p><span>Megjelenés: készülék szerint</span><small>Koppints a váltáshoz: készülék szerint, világos, sötét</small></p></button>
   </div>
-  <div id="ver">Verzió: v51 (Anna mond mindent, közbe lehet szólni)</div>
+  <div id="ver">Verzió: v52 (jegyzet és új munka hanggal)</div>
  </div>
 </div></div>
 <div class="dlg" id="dlgHist"><div class="box">
@@ -3543,7 +3543,7 @@ function hgHelyek(){
 /* A mostani megálló a kérdésekhez („mi a következő”, „hány van még hátra”, „mi a jegyzet”). */
 function hgItt(){
   const c = curStop(), k = hgKov(); if (!c) return {};
-  return {id: String(c.id), nev: c.name, nt: (c.note || "").replace(/\s+/g, " ").trim(), kov: k ? k.name : "", ml: needMl(c), hatra: orderFrom(c).filter(p => !p.done && !p.isEnd && !skipped(p)).length};
+  return {id: String(c.id), nev: c.name, nt: (c.note || "").replace(/\s+/g, " ").trim(), ntu: (c.note || "").trim().split("\n").pop().trim(), kov: k ? k.name : "", ml: needMl(c), hatra: orderFrom(c).filter(p => !p.done && !p.isEnd && !skipped(p)).length};
 }
 /* Előzmények és darabszámok a kérdésekhez, a statisztika szabályai szerint. Szenzorcsere: elvégzett szenzorjavítás; a kézzel beírt dátum csak a „mikor volt” kérdésnél számít.
    ut, ossz: {cs, hi, ka: {év: db}, es: most esedékes csere, van: {év: van-e bármilyen lap}}; m: a mostani útvonal megállói. */
@@ -3573,6 +3573,27 @@ function hgJegyzet(o){
   const p = S.stops.find(x => String(x.id) === String(o.id)); if (!p) return toast("A jegyzetet nem tudtam felírni, közben változott az útvonal.");
   undoable("Jegyzet felírva: " + p.name, () => { p.note = [(p.note || "").trim(), o.nt].filter(Boolean).join("\n"); save(); draw(); });
 }
+/* Az utolsó sor az utoljára felírt jegyzet; visszavonható. */
+function hgJegyzetTorol(o){
+  const p = S.stops.find(x => String(x.id) === String(o.id)); if (!p) return toast("A jegyzetet nem tudtam törölni, közben változott az útvonal.");
+  undoable("Jegyzet törölve: " + p.name, () => { p.note = o.mind ? "" : (p.note || "").trim().split("\n").slice(0, -1).join("\n").trim(); save(); draw(); });
+}
+/* Hanggal felvett munka: a név után a hely. Ismert helyet a telefon küld, mást a cím keresője old fel; ha a pontos hely nincs meg, a település. */
+function hgUjMunka(o){ if (!jobView()) openJobs(); openJob(null); $("jName").value = o.n; }
+async function hgMunkaHely(o){
+  const ki = (nev, telepules) => hgCall("munkaHely", {nev: nev || "", telepules: !!telepules}), me = jd;
+  if (!me || !$("dlgJob").classList.contains("open")) return ki("");
+  if (o.lat != null) { jobSetLoc({lat: o.lat, lon: o.lon}, o.nev); return ki(o.nev); }
+  if (!o.s) {
+    jobLoc("Helymeghatározás…"); const p = await getPos(true); if (jd !== me) return; if (!p) { jobLoc("Nem sikerült a helymeghatározás. Engedélyezd a helyhozzáférést."); return ki(""); }
+    jobSetLoc(p, ""); let n = null; try { n = await revGeo(p); } catch(e) {} if (jd !== me) return; if (n) jobSetLoc(p, n); return ki(n || "a mostani helyed");
+  }
+  $("jWhere").value = o.s; if (await jobResolve()) return ki(o.s); if (jd !== me) return;
+  const t = o.s.replace(/(^|\s)(szennyvíz\S*|szvt|telep\S*|átemelő\S*|víz(mű|torony)\S*|kút\S*|major\S*)(?=\s|$|[.,])/gi, " ").replace(/[.,]/g, " ").replace(/\s+/g, " ").trim();
+  if (t.length > 2 && t !== o.s) { $("jWhere").value = t; if (await jobResolve() && jd === me) { jobSetLoc(jd.loc, o.s + " (közelítő hely)"); return ki(t, true); } if (jd !== me) return; }
+  $("jWhere").value = o.s; ki("");
+}
+async function hgMunkaMent(){ if (!$("dlgJob").classList.contains("open")) return hgCall("munkaMentve", {ok: false}); await $("jSave").onclick(); hgCall("munkaMentve", {ok: !$("dlgJob").classList.contains("open")}); }
 async function hgKor(o){
   if (o.kor === "ut") { const r = DB.routes.find(x => x.id === o.id); if (r) { document.querySelectorAll(".dlg.open").forEach(d => d.classList.remove("open")); switchRoute(r); } return hgCall("korKesz", r ? {ut: true} : {hiba: "Ezt az útvonalat nem találom."}); }
   let hiba = "";
@@ -3662,7 +3683,7 @@ async function hgPoll(){ await hgCall("allapot"); if (hgOn()) { hgToken(); hgEnv
 if (HG) {
   const f = (n, h) => { try { HG.addListener(n, h); } catch(e) {} };
   f("allapot", o => hgAllapot(o.a, o.s || "")); f("szaj", o => { hg.sz = o.g || null; hg.ms = o.ms; hg.t0 = performance.now(); }); f("tolt", hgTolt); f("ment", hgMent);
-  f("munkalap", () => { const p = curStop(); if (p) openMl(p); }); f("kovetkezo", () => { const n = hgKov(); if (n) navigalStop(n); }); f("navigal", hgNavigal); f("kesz", hgKesz); f("mutat", o => hgMutat(o.e)); f("kor", hgKor); f("jegyzet", hgJegyzet); f("ujmunka", o => { openJob(null); $("jName").value = o.n; });
+  f("munkalap", () => { const p = curStop(); if (p) openMl(p); }); f("kovetkezo", () => { const n = hgKov(); if (n) navigalStop(n); }); f("navigal", hgNavigal); f("kesz", hgKesz); f("mutat", o => hgMutat(o.e)); f("kor", hgKor); f("jegyzet", hgJegyzet); f("ujmunka", hgUjMunka); f("munkahely", hgMunkaHely); f("munkament", hgMunkaMent); f("jegyzettorol", hgJegyzetTorol);
   f("valaszthato", o => { const l = $("hgL"); l.innerHTML = ""; (o.l || []).forEach((n, i) => { const b = document.createElement("button"); b.className = "btn"; b.textContent = (i + 1) + ". " + n; b.onclick = () => { l.innerHTML = ""; hgCall("valaszt", {n: i}); }; l.append(b); }); });
   f("letoltes", o => { hg.le = o.kesz; hgDlg(); }); f("letoltve", o => { hg.st = o; hgKi(); });
   new ResizeObserver(hgHely).observe($("hgp")); new ResizeObserver(hgHely).observe($("sheet")); { const o = new MutationObserver(hgHely); document.querySelectorAll(".dlg").forEach(d => o.observe(d, {attributes: true, attributeFilter: ["class"]})); }
