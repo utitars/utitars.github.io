@@ -150,6 +150,7 @@ input:disabled{opacity:.5}
 .leaflet-control-zoom{display:none}
 .leaflet-control-attribution{font-size:9px}
 .leaflet-marker-draggable{cursor:grab}
+#hgp{position:fixed;left:10px;right:10px;bottom:calc(10px + env(safe-area-inset-bottom));max-width:560px;margin:0 auto;z-index:3500;display:none;align-items:center;gap:12px;padding:10px 12px;background:#0a3552;color:#fff;border-radius:2px;box-shadow:0 6px 24px rgba(0,0,0,.45)}#hgp.on{display:flex}.hgmut{outline:4px solid #d9651a!important;outline-offset:2px;animation:hgmut 1s infinite alternate}#map.hgmut,.dlg .hgmut{outline-offset:-4px}@keyframes hgmut{to{outline-color:#8fd3f4}}#hgFel{display:none;position:absolute;left:8px;top:2px;bottom:calc(env(safe-area-inset-bottom) + 6px);right:180px;z-index:2;align-items:center;gap:8px;padding:0 10px;background:#d9651a;color:#fff;font-weight:700;line-height:1.2;pointer-events:none}#hgFel.on{display:flex}#hgFel svg{width:26px;height:26px;flex:none;animation:hgfel .8s infinite alternate}@keyframes hgfel{from{transform:translateY(7px)}to{transform:translateY(-7px)}}#sheet:has(#hgFel.on){animation:hgsav .8s infinite alternate}@keyframes hgsav{to{transform:translateY(-6px)}}.hgfv{display:flex;gap:10px;align-items:flex-start;padding:8px 0;border-top:1px solid rgba(127,127,127,.35)}.hgfv .btn{flex:none}.hgfv small{display:block;overflow-wrap:anywhere}#hgH{display:block;opacity:.75;margin-top:2px}body.hgon .dlg{bottom:var(--hgh)}body.hgon .box{max-height:calc(100vh - var(--hgh) - 28px)}#hgp .mx{align-self:flex-start;background:none!important;border:0;color:#fff;font-size:18px;min-width:40px;min-height:40px}#hgp canvas{flex:none;width:96px;height:96px}#hgp>div{flex:1;min-width:0}#hgp b{font-size:12px;color:#8fd3f4}#hgp p{margin:2px 0 0;font-size:17px;line-height:1.35;overflow-wrap:anywhere}#hgp .mx{align-self:flex-start;color:#fff}#hgL .btn{width:100%;margin-top:6px;text-align:left}
 .dlg{position:fixed;inset:0;z-index:3000;background:rgba(0,0,0,.55);display:none;align-items:center;justify-content:center;padding:14px}
 .dlg.open{display:flex}
 .box{background:var(--bg);border-radius:2px;width:min(100%,520px);max-height:90vh;overflow:auto;padding:18px;box-shadow:var(--shadow)}
@@ -254,9 +255,11 @@ body.web .noweb{display:none}
 
 <div id="sheet" class="s0">
  <div id="fej"><img class="vl" alt="PeGe Műszer Kft."><img class="sl" alt="PeGe Műszer Kft."><span>Utitárs</span></div>
+ <div id="hgFel"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 12 7-7 7 7"/><path d="M12 19V5"/></svg><span>Húzd fel, vagy koppints ide</span></div>
  <div id="handle"></div>
  <div id="peek">
   <div class="pk" id="pk"><p class="cur-name" id="curname">Nincs megálló</p><div class="sub" id="sub"></div></div>
+  <button class="rbtn" id="mic" title="Beszélj az Utitárshoz" style="display:none"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3Z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><line x1="12" x2="12" y1="19" y2="22"/></svg></button>
   <button class="rbtn" id="nav">➤</button>
   <button class="rbtn ok" id="next">✓</button>
  </div>
@@ -398,11 +401,12 @@ body.web .noweb{display:none}
   <h3><button class="mbk">‹ Alkalmazás</button><button class="mx" data-close>✕</button></h3>
   <div class="mls">
   <button class="mi noweb" id="ovBtn"><em><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M19 17h2c.6 0 1-.4 1-1v-3c0-.9-.7-1.7-1.5-1.9C18.7 10.6 16 10 16 10s-1.3-1.4-2.2-2.3c-.5-.4-1.1-.7-1.8-.7H5c-.6 0-1.1.4-1.4.9l-1.4 2.9A3.7 3.7 0 0 0 2 12v4c0 .6.4 1 1 1h2"/><circle cx="7" cy="17" r="2"/><path d="M9 17h6"/><circle cx="17" cy="17" r="2"/></svg></em><p><span>Waze-sáv: Ki</span><small>Kerek gombok és a megálló neve a Waze fölött</small></p></button>
+  <button class="mi noweb" id="hangBtn"><em><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3Z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><line x1="12" x2="12" y1="19" y2="22"/></svg></em><p><span>Hang: Ki</span><small>Munkalap és navigáció hanggal, „Hello Utitárs”</small></p></button>
   <button class="mi noweb" id="offBtn"><em><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M14.106 5.553a2 2 0 0 0 1.788 0l3.659-1.83A1 1 0 0 1 21 4.619v12.764a1 1 0 0 1-.553.894l-4.553 2.277a2 2 0 0 1-1.788 0l-4.212-2.106a2 2 0 0 0-1.788 0l-3.659 1.83A1 1 0 0 1 3 19.381V6.618a1 1 0 0 1 .553-.894l4.553-2.277a2 2 0 0 1 1.788 0z"/><path d="M15 5.764v15"/><path d="M9 3.236v15"/></svg></em><p><span>Térkép letöltése</span><small>Hogy internet nélkül is látszódjon</small></p></button>
   <button class="mi noweb" id="updBtn"><em><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12a9 9 0 0 1 9-9 9.75 9.75 0 0 1 6.74 2.74L21 8"/><path d="M21 3v5h-5"/><path d="M21 12a9 9 0 0 1-9 9 9.75 9.75 0 0 1-6.74-2.74L3 16"/><path d="M8 16H3v5"/></svg></em><p><span>Frissítés keresése</span><small>Új verzió a telefonra</small></p></button>
   <button class="mi" id="temaBtn"><em><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2v2"/><path d="M14.837 16.385a6 6 0 1 1-7.223-7.222c.624-.147.97.66.715 1.248a4 4 0 0 0 5.26 5.259c.589-.255 1.396.09 1.248.715"/><path d="M16 12a4 4 0 0 0-4-4"/><path d="m19 5-1.256 1.256"/><path d="M20 12h2"/></svg></em><p><span>Megjelenés: készülék szerint</span><small>Koppints a váltáshoz: készülék szerint, világos, sötét</small></p></button>
   </div>
-  <div id="ver">Verzió: v40 (gombok osztott képernyőn)</div>
+  <div id="ver">Verzió: v47 (jobban érti, amit mondasz)</div>
  </div>
 </div></div>
 <div class="dlg" id="dlgHist"><div class="box">
@@ -654,10 +658,38 @@ body.web .noweb{display:none}
  <div class="btns"><button class="btn pri" id="impOk">Importálás</button><button class="btn" data-close>Bezár</button></div>
 </div></div>
 
+<div id="hgp" role="status"><canvas id="hgArc" width="240" height="240"></canvas><div><b id="hgA"></b><p id="hgT"></p><small id="hgH"></small><div id="hgL"></div></div><button class="mx" id="hgX" title="Abbahagyom">✕</button></div>
+<div class="dlg" id="dlgHang"><div class="box">
+ <h3>Hangos kezelés</h3>
+ <div class="mlinfo">Mondd: „Hello Utitárs”, vagy nyomd meg a mikrofont. Például: „menjünk Kisfalu R kettes átemelőre”, „mehetünk tovább”, „szenzor jó, pumpa jó, távadó 46, szkada 45”, „jegyzet: kulcs a portán”. A kör is indítható: „indíts hibafeltárást Kisfalun”, ezt indítás előtt visszamondja. Kérdezni is lehet: „mit tudsz”, „milyen munkák vannak”, „mit kell javítani”, „mi a következő megálló”, „hány van még hátra”, „mikor volt itt szenzorcsere”, „mennyi szenzorcsere volt tavaly az összes útvonalon”. Mentés előtt mindig visszaolvassa, és megkérdezi, hogy mentse-e.</div>
+ <button class="btn" id="hgBe" style="width:100%;margin-bottom:8px"></button>
+ <div id="hgTobb">
+  <button class="btn" id="hgEb" style="width:100%;margin-bottom:4px"></button>
+  <small>Csak akkor figyel, amikor az Utitárs van elöl, vagy a Waze-sáv kint van. Ilyenkor a készülék jelzi, hogy a mikrofon használatban van. A felvett mondat felismeréséhez a hang a saját Cloudflare-fiókotokba megy, ott nem tároljuk, és a telefon saját felismerője is megkapja, ha be van kapcsolva.</small>
+  <div class="hd2">Az Utitárs hangja</div>
+  <div class="btns"><button class="btn" id="hgAnna">🔊 Meghallgatom</button></div>
+  <div class="hd2">Net nélküli felismerő</div>
+  <small id="hgMo"></small>
+  <div class="btns"><button class="btn" id="hgLe"></button><button class="btn" id="hgTo">Törlés a készülékről</button></div>
+  <div class="hd2">A telefon saját felismerője</div>
+  <small id="hgRk"></small>
+  <button class="btn" id="hgRb" style="width:100%;margin:4px 0"></button>
+  <div class="hd2">Próba</div>
+  <div class="btns"><button class="btn" id="hgProba">🎤 Mit hall?</button></div>
+  <div id="hgPr" class="kst"></div>
+  <div class="hd2">Mit vett fel legutóbb?</div>
+  <small>Ha valamit rosszul értett, itt visszahallgathatod. Csak ezen a készüléken van meg, az utolsó 12 mondat.</small>
+  <div id="hgFv"></div>
+  <div class="btns"><button class="btn" id="hgFk">Megosztás</button><button class="btn" id="hgFt">Felvételek törlése</button></div>
+  <small>Felismerők: Whisper large-v3-turbo (OpenAI, MIT), Parakeet Ultra (NVIDIA és Moondream, ONNX: Olicorne, CC BY 4.0). Felolvasás: Piper. Hívószó: Google speech embedding (Apache 2.0), Silero VAD (MIT).</small>
+ </div>
+ <div class="btns"><button class="btn" data-close>Bezárás</button></div>
+</div></div>
 <div class="dlg" id="dlgMl"><div class="box">
  <h3 id="mlTitle"></h3>
  <div id="mlInfo" class="mlinfo"></div>
  <div id="mlSz" style="cursor:pointer"></div>
+ <button class="btn" id="mlMic" style="display:none;width:100%;margin-bottom:8px">🎤 Kitöltés hanggal</button>
  <div id="mlHk" class="warn"></div>
  <div class="btns" data-hk><button class="btn" id="mlOk">✓ Nincs hiba (a mérést és a bejelzést add meg)</button></div>
  <div class="hd2" id="mlFh"></div>
@@ -825,6 +857,7 @@ const save = () => {
   try { localStorage.setItem("utv2", JSON.stringify(DB)); }
   catch(e) { if (!saveWarned) { saveWarned = true; alert("A mentés nem sikerült (megtelt a tárhely?): " + (e && e.message || e)); } }
   if (typeof gdSoon === "function") gdSoon();
+  try { hgEnv(); hgHelyek(); } catch(e) {}
   try { clDraw(); } catch(e) {}
 };
 let korKesz = false;
@@ -1115,11 +1148,16 @@ function ovMl(p){
   const sz = szenzor(histBy(p));
   return JSON.stringify({kt: p.kt, ...(sz.st ? {szi: szText(sz)} : {}), ...(sz.due && p.kt === "hk" ? {szc: 1} : {}), info: [[d.tel, d.ut].filter(Boolean).join(", "), d.tip, d.gy && "gy. sz.: " + d.gy, d.id, rend && "megr.: " + rend].filter(Boolean).join(" · "), nt: p.note || "", ...(p.kt === "jav" ? {hk: hkOther(p), hkf: [...new Set([...Object.keys((p.hk || {}).f || {}), ...(SC.test((p.hk || {}).el || "") ? ["sz"] : [])])]} : {}), ...hkPpm(p)});
 }
-function ovQueue(){
+const ovItem = p => ({id:p.id, name:p.name, note:(p.note || "").replace(/\s+/g, " ").trim(), lat:p.lat, lon:p.lon, ml:ovMl(p)});
+/* to: ahova éppen navigál. Ha nem a soron következő megálló, akkor is legyen gomb: kész megállónál utána a kör folytatódik; munkánál a pipa megjegyzést kér és lezárja; más helynél csak a neve és a nyíl látszik (solo). */
+function ovQueue(to){
   const c = curStop();
-  const q = (c ? orderFrom(c) : []).map(p => ({id:p.id, name:p.name, note:(p.note || "").replace(/\s+/g, " ").trim(), lat:p.lat, lon:p.lon, ml:ovMl(p)}));
+  const q = (c ? orderFrom(c) : []).map(ovItem);
   const ee = effEnd(); if (ee) q.push({id:-1, name:ee.name || "Vég", note:"", lat:ee.lat, lon:ee.lon});
-  return q;
+  if (!to || (q[0] && (q[0].id === to.id || (q[0].id === -1 && q[0].lat === to.lat && q[0].lon === to.lon)))) return q;
+  if (S.stops.includes(to)) return [{...ovItem(to), ...(to.done ? {lab:"már kész"} : {})}, ...q.filter(x => x.id !== to.id)];
+  const j = jobFind(to.id), x = {...ovItem({...to, note: to.note || to.desc}), id:-1, name:to.name || "Úti cél", ml:"", lab:j ? "Munka" : "", solo:1};
+  return [j && !j.done ? {...x, id:"J:" + j.id, ml:JSON.stringify({kt:"munka", info:[j.place, j.cont, j.tel, j.rend && "megr.: " + j.rend].filter(Boolean).join(" · "), desc:j.desc || ""})} : x];
 }
 async function pullDone(applyCur = true){
   const O = OV(); if (!NATIVE || !O) return false;
@@ -1128,6 +1166,13 @@ async function pullDone(applyCur = true){
     const rt = DB.routes.find(x => x.id === r.routeId);
     const ids = (r.ids || []).map(String);
     let ch = false;
+    /* A Waze fölött lezárt munkák, a megjegyzéssel. */
+    ids.filter(x => x.startsWith("J:")).forEach(x => {
+      const j = jobFind(x.slice(2)), m = (r.ml || {})[x] || {};
+      if (!j || j.done) return;
+      setDone(j, true); if (m.t) j.doneAt = m.t; if (m.nt) j.doneNote = m.nt; ch = true;
+    });
+    if (ch) setTimeout(jobsDraw, 0);
     if (rt) {
       const mls = r.ml || {}, by = devName();
       rt.stops.forEach(p => {
@@ -1149,18 +1194,40 @@ async function pullDone(applyCur = true){
   } catch(e) {}
   return false;
 }
+/* Ha a gombok nem jelenhetnek meg, szóljon: ki vannak kapcsolva, vagy hiányzik az engedély. true: mehet a navigáció gombokkal. */
+async function ovReady(){
+  const O = OV(), g = (await O.hasPermission()).granted;
+  if (ovOn && g) return true;
+  if (localStorage.getItem("ovNe") === "1") return false;
+  const a = await ask("Nem lesznek gombok a Waze fölött", g ? "A Waze-sáv ki van kapcsolva ezen a készüléken." : "Hiányzik hozzá a „Megjelenés más alkalmazások felett” engedély. A megnyíló listában keresd meg az Utitárst, kapcsold be, majd gyere vissza, és indítsd újra a navigációt.",
+    [[g ? "Bekapcsolom" : "Engedély megadása", 1, "pri"], ["Most csak a Waze", 0], ["Ne kérdezd többet", 2]]);
+  if (a === 2) localStorage.setItem("ovNe", "1");
+  if (a !== 1) return false;
+  ovOn = true; localStorage.setItem("ovOn", "1"); ovLabel(); if (g) return true;
+  await O.requestPermission(); return null;
+}
+let ovT0 = 0;
+/* Visszatéréskor: ha a gombok a legutóbbi indításkor nem jelentek meg, kiírja, miért. */
+async function ovCheck(){
+  if (!ovT0 || Date.now() - ovT0 < 4000) return; ovT0 = 0;
+  let s; try { s = await OV().state(); } catch(e) { return; }
+  if (s && "seen" in s && (s.err || !s.seen)) ovHiba(s);
+}
+function ovHiba(s){ return ask("Nem jelentek meg a gombok", `${s.err || "A telefon nem engedte ki őket a képernyőre."}\n\n${s.info}\nengedély: ${s.granted ? "van" : "nincs"}, build ${APP_BUILD}\n\nKüldd el ezt képernyőképen, ebből látszik a hiba oka.`, [["Rendben", 0, "pri"]]); }
 async function ovStartLaunch(p){
   const O = OV(); if (!NATIVE || !O || !ovOn) return false;
+  clearTimeout(window.__ovT); /* a visszatérés utáni leállítás ne vigye el az épp induló gombokat */
   try {
     await pullDone(false);
-    const q = ovQueue();
+    const q = ovQueue(p);
     if (!q.length) return false;
     const perm = await O.hasPermission();
     if (!perm.granted) return false;
     const total = S.stops.length + (effEnd() ? 1 : 0);
     await O.start({stops:JSON.stringify(q), routeId:S.id, total:total, doneCount:total-q.length, launchLat:p ? String(p.lat) : "", launchLon:p ? String(p.lon) : ""});
+    ovT0 = p ? Date.now() : 0;
     return true;
-  } catch(e) { return false; }
+  } catch(e) { ovHiba({err: String(e && e.message || e), info: "indítás", granted: true}); return false; }
 }
 /* A sáv szól, amint egy megálló kész: az app a háttérben átveszi és azonnal szinkronizál. Ha nincs net, a percenkénti próba küldi el. */
 let bgDirty = false;
@@ -1175,11 +1242,12 @@ $("ovBtn").onclick = async () => {
     ovOn = true;
   } else ovOn = false;
   localStorage.setItem("ovOn", ovOn ? "1" : "0"); ovLabel();
+  localStorage.removeItem("ovNe");
   if (!ovOn) ovStop(); else { const c = curStop(); if (c) ovStartLaunch(null).catch(()=>{}); }
 };
 document.addEventListener("visibilitychange", async () => {
   if (!document.hidden) {
-    pullDone();
+    pullDone(); ovCheck();
     clearTimeout(window.__ovT);
     window.__ovT = setTimeout(async () => { if (!document.hidden) { await pullDone(); await ovStop(); if (S.startGps) updateStart(); } }, 3000);
   } else { clearTimeout(window.__ovT); }
@@ -1190,8 +1258,8 @@ async function navigal(p){
   const web = `https://waze.com/ul?ll=${p.lat},${p.lon}&navigate=yes`;
   const AL = plug("AppLauncher");
   if (AL) {
-    const q0 = ovQueue()[0];
-    if (q0 && q0.lat === p.lat && q0.lon === p.lon && await ovStartLaunch(p)) return;
+    if (NATIVE && OV()) { let r = false; try { r = await ovReady(); } catch(e) {} if (r === null) return; }
+    if (await ovStartLaunch(p)) return;
     try {
       const r = await AL.openUrl({url: app});
       if (r && r.completed === false) await AL.openUrl({url: web});
@@ -1207,7 +1275,7 @@ async function navigal(p){
 async function navigalStop(p){
   if (p.note) toast("📝 " + p.name + ": " + p.note);
   await pullDone(false);
-  S.activeId = p.id; save(); draw();
+  if (!p.done) { S.activeId = p.id; save(); draw(); }
   await navigal(p);
 }
 const pin = (t, c, flag) => L.divIcon({html:`<div class="pw"><div class="pin ${c||""}"><b>${t}</b></div>${flag ? '<span class="nflag">!</span>' : ''}</div>`, className:"", iconSize:[28,28], iconAnchor:[14,28]});
@@ -3022,7 +3090,10 @@ async function gdUpdate(force){
     miT("syncBtn").textContent = "⬇ Frissítés letöltése…";
     toast(`Új verzió (build ${info.versionCode}) letöltése…`);
     const tk = await gToken(false);
-    const r = await GD.download({url: `${DRV}/files/${af.id}?alt=media`, token: tk, name: "Utitars.apk"});
+    const url = `${DRV}/files/${af.id}?alt=media`;
+    /* Csak a változást tölti le, a többit a telepített appból rakja össze; a régi kitételnél nincs hozzá ellenőrző összeg. */
+    const FR = getPlug("Frissites"), r = info.sha256 && FR ? await FR.frissit({url, token: tk, meret: info.meret, sha256: info.sha256}) : await GD.download({url, token: tk, name: "Utitars.apk"});
+    if (r.letoltve) toast(`Letöltve: ${(r.letoltve / 1e6).toFixed(1).replace(".", ",")} MB. Koppints a telepítésre.`);
     await GD.install({path: r.path});
   } catch(e) { if (force) alert("Frissítés hiba: " + (e && e.message || e)); }
   finally { gdStatus(); }
@@ -3122,7 +3193,7 @@ function apkVersion(b){
 }
 async function apkUpload(file, st){
   st("Fájl ellenőrzése…");
-  const z = zipRead(await file.arrayBuffer()), mf = z.find(x => x.name === "AndroidManifest.xml"), html = await zipText(z, "assets/public/index.html");
+  const buf = await file.arrayBuffer(), z = zipRead(buf), mf = z.find(x => x.name === "AndroidManifest.xml"), html = await zipText(z, "assets/public/index.html");
   if (!mf || !html) throw new Error("Ez nem az Utitárs telepítőfájlja.");
   const mb = await pipeBytes(mf.raw, new DecompressionStream("deflate-raw")), ver = apkVersion(mb), app = +((html.match(/const APP_BUILD = (\d+);/) || [])[1] || 0);
   if (!new TextDecoder("utf-16le").decode(mb).includes("hu.te.utvonal") || !ver || ver !== app) throw new Error("Ez nem az Utitárs telepítőfájlja, vagy hibás benne a verziószám.");
@@ -3132,7 +3203,7 @@ async function apkUpload(file, st){
   if (old >= ver) return st(`Már a build ${old} van kint, ez a fájl build ${ver}. Nem töltöttem fel.`);
   if (!await ask("App-frissítés kitétele", `Build ${ver} kerül ki (most: ${old || "nincs"}). Minden telefon és tablet, amelyik be van jelentkezve, felajánlja a telepítését.`, [["⬆ Kitétel", 1, "pri"], ["Mégse", 0]])) return st("");
   st("Feltöltés… (kb. " + Math.round(file.size / 1e6) + " MB, ne zárd be az oldalt)");
-  const type = "application/vnd.android.package-archive";
+  const type = "application/vnd.android.package-archive", sha256 = [...new Uint8Array(await crypto.subtle.digest("SHA-256", buf))].map(x => x.toString(16).padStart(2, "0")).join("");
   const id = af ? af.id : (await (await gfetch(`${DRV}/files?fields=id`, {method: "POST", headers: {"Content-Type": "application/json"}, body: JSON.stringify({name: "Utitars.apk", parents: [uf], mimeType: type})})).json()).id;
   const loc = (await gfetch(`${UPL}/files/${id}?uploadType=resumable&fields=id,size`, {method: "PATCH", headers: {"Content-Type": "application/json", "X-Upload-Content-Type": type}, body: "{}"})).headers.get("Location");
   if (!loc) throw new Error("A Drive nem adott feltöltési címet.");
@@ -3141,7 +3212,7 @@ async function apkUpload(file, st){
   const j = await r.json(); if (+j.size !== file.size) throw new Error("A feltöltött fájl mérete nem egyezik. Próbáld újra.");
   /* A verziófájl megy utoljára: a telefonok csak a kész feltöltést látják. */
   const d = new Date(), t = `${today()} ${String(d.getHours()).padStart(2, "0")}:${String(d.getMinutes()).padStart(2, "0")}`;
-  await gUpload(vf && vf.id, "verzio.json", uf, new Blob([JSON.stringify({versionCode: ver, versionName: "1." + ver, time: t})]), "application/json");
+  await gUpload(vf && vf.id, "verzio.json", uf, new Blob([JSON.stringify({versionCode: ver, versionName: "1." + ver, time: t, meret: file.size, sha256})]), "application/json");
   st(`Kész, a build ${ver} kint van. Nyisd meg az appot a telefonon, és pár percen belül felajánlja a frissítést.`);
 }
 if (NATIVE) $("upWrap").style.display = "none";
@@ -3347,7 +3418,7 @@ $("mlSave").onclick = async () => {
   if (!jav && m.bj == null && !m.f.sz) miss.push("nincs megadva, hogy van-e bejelzés");
   if (!jav && m.eg && !m.el) miss.push("hiányzik az egyéb hiba leírása");
   if (!jav && !m.kal && !faultsOf(m).length && !m.eg) miss.push("nem kalibrálható, de nincs megjelölve hiba");
-  if (miss.length && !await ask("Hiányos munkalap", "Ez még hiányzik:\n• " + miss.join("\n• "), [["Vissza a kitöltéshez", 0, "pri"], ["Mentés így", 1]])) return;
+  if (miss.length && !hg.ment && !await ask("Hiányos munkalap", "Ez még hiányzik:\n• " + miss.join("\n• "), [["Vissza a kitöltéshez", 0, "pri"], ["Mentés így", 1]])) return;
   const p = findStop(mlCtx); if (!p) return st("Ezt a megállót közben törölték.");
   const by = devName(); if (by) m.by = by; m.t = Date.now();
   /* A régebben megadott hőmérséklet és km megmarad. */
@@ -3361,6 +3432,253 @@ $("mlDel").onclick = async () => {
   undoable("Munkalap törölve", () => { delete p.ml; setDone(p, false); save(); draw(); }); close("dlgMl");
 };
 $("actMl").onclick = () => { const p = actP; close("dlgAct"); openMl(p); };
+
+/* ---------- Hangos kezelés ---------- */
+/* A felismerés, a párbeszéd és a hívószó a telefon natív részében fut (Hang bővítmény); itt csak a képernyő van: az arc, a munkalap mezői és a beállítások. */
+const HG = NATIVE ? getPlug("Hang") : null;
+/* Az Utitárs arca: egy fekete kijelző világító szemekkel és szájjal, a cég színeivel; 200x200-as rajz. a: {ny: szájnyitás 0..1, sz: szélesség 0..1, p: pislogás 0..1, x,y: tekintet -1..1, m: "alszik|figyel|gondol|beszel", e: "|orom|kerdez|bizonytalan|gond|meglep|indul", t: mp} */
+function arcRajz(g, a){
+  const R = (x, y, w, h, r, c) => { r = Math.min(r, w / 2, h / 2); g.fillStyle = c; g.beginPath(); g.moveTo(x + r, y); g.arcTo(x + w, y, x + w, y + h, r); g.arcTo(x + w, y + h, x, y + h, r); g.arcTo(x, y + h, x, y, r); g.arcTo(x, y, x + w, y, r); g.closePath(); g.fill(); };
+  const fi = a.m === "figyel", go = a.m === "gondol", al = a.m === "alszik", F = fi ? "#f08a45" : "#8fd3f4";
+  const B = (x, y, w, h, r) => R(x - w / 2, y - h / 2, w, h, r, F);
+  g.clearRect(0, 0, 200, 200); R(4, 24, 192, 152, 6, "#000");
+  const dy = Math.sin(a.t * 1.7) * 1.5, x = a.x * 9, y = 82 + a.y * 9 + dy, h = Math.max(6, (al ? 6 : fi ? 50 : go ? 30 : 42 - a.ny * 4) * (1 - a.p));
+  const e = a.m === "beszel" && a.e || "", P = l => { g.fillStyle = l[0]; g.beginPath(); for (let i = 1; i < l.length; i += 2) g.lineTo(l[i], l[i + 1]); g.closePath(); g.fill(); };
+  for (const d of [-1, 1]) {
+    const X = 100 + d * 40 + x;
+    if (e === "orom") { R(X - 19, y - 17, 38, 11, 4, F); R(X - 19, y - 17, 11, 32, 4, F); R(X + 8, y - 17, 11, 32, 4, F); }
+    else if (e === "indul") { const q = (a.t * 1.6 % 1) * 8 - 4; P([F, X - 16 + q, y - 23, X + 18 + q, y, X - 16 + q, y + 23, X - 6 + q, y]); }
+    else if (a.p) B(X, y, 32, 6, 6);
+    else if (e === "kerdez") d > 0 ? B(X, y - 7, 32, 54, 6) : B(X, y + 3, 32, 34, 6);
+    else if (e === "bizonytalan") { const q = Math.sin(a.t * 3) * 5; B(X + q, y + d * 5, 32, 20, 5); }
+    else if (e === "meglep") { B(X, y, 42, 56, 7); R(X - 11, y - 18, 22, 36, 4, "#000"); }
+    else if (e === "gond") { B(X, y + 2, 34, 42, 6); P(["#000", X - d * 18, y - 21, X + d * 19, y - 21, X + d * 19, y + 3]); }
+    else B(X, y, 32, h, 6);
+  }
+  /* száj: csendben vonal, beszéd közben a hangra nyílik */
+  const sy = 142 + dy;
+  if (go) for (const i of [0, 1, 2]) { g.globalAlpha = .3 + .7 * Math.max(0, Math.sin(a.t * 5 - i * .9)); R(75 + i * 20, sy - 5, 10, 10, 2, F); g.globalAlpha = 1; }
+  else if (fi) for (const i of [-2, -1, 0, 1, 2]) R(100 + i * 13 - 3.5, sy - 4 - 5 * Math.abs(Math.sin(a.t * 4 + i)), 7, 8 + 10 * Math.abs(Math.sin(a.t * 4 + i)), 2, F);
+  else if (e && a.ny < .12) { // csukott száj: a kedvét mutatja
+    const l = e === "orom" || e === "indul" ? 1 : e === "gond" ? -1 : 0;
+    if (e === "bizonytalan") for (const i of [-1, 0, 1]) R(100 + i * 16 - 9, sy - 4 + (i ? 4 : -4), 18, 7, 2, F);
+    else if (e === "meglep") { B(100, sy, 24, 22, 5); R(93, sy - 6, 14, 12, 3, "#000"); }
+    else { B(100, sy, 44, 7, 3); if (l) for (const d of [-1, 1]) B(100 + d * 24, sy - l * 6, 9, 13, 3); }
+  }
+  else { const w = al ? 30 : 38 + a.sz * 26 - a.ny * 8, m = 6 + a.ny * 28; B(100, sy, w, m, 5); if (m > 14) R(100 - w / 2 + 5, sy - m / 2 + 5, w - 10, m - 10, 3, "#000"); }
+}
+/* Az arc kedvei, a natív Mondatok.KEDVEK sorrendjében; a szájmozgás harmadik száma. */
+const HG_KEDV = ["", "orom", "kerdez", "bizonytalan", "gond", "meglep", "indul"];
+const hg = {st: {}, m: "alszik", sz: null, t0: 0, raf: 0, ment: false, envT: 0, hT: 0};
+const hgOn = () => !!(HG && hg.st.tud && hg.st.be && hg.st.engedely);
+async function hgCall(f, a){ try { const r = await HG[f](a || {}); if (r && "tud" in r) { hg.st = r; hgKi(); } return r; } catch(e) { return null; } }
+function hgKi(){
+  const on = hgOn(); $("mic").style.display = on ? "" : "none"; $("mlMic").style.display = on ? "" : "none";
+  miT("hangBtn").textContent = "Hang: " + (on ? "Be" : "Ki");
+  if ($("dlgHang").classList.contains("open")) hgDlg();
+}
+/* Az arc kirajzolása; csak addig fut, amíg látszik. */
+function hgRajz(){
+  const e = $("hgp"), g = $("hgArc").getContext("2d"); if (!e.classList.contains("on")) { hg.raf = 0; return; }
+  const n = performance.now(), t = n / 1000, i = Math.floor((n - hg.t0) / (hg.ms || 40)), go = hg.m === "gondol";
+  const s = hg.m !== "beszel" ? [0, .5] : hg.sz ? hg.sz[i] || [0, .5] : hg.sz === null ? [Math.abs(Math.sin(t * 9) * .5 + Math.sin(t * 15.7) * .3), .5] : [0, .5];
+  if (s.length > 2) hg.e = HG_KEDV[s[2]];
+  g.setTransform(1.2, 0, 0, 1.2, 0, 0); arcRajz(g, {m: hg.m, e: hg.e, ny: s[0], sz: s[1], p: t % 3.1 > 2.97 ? 1 : 0, x: go ? .6 : Math.sin(t * .9) * .25, y: go ? -.8 : 0, t});
+  hg.raf = requestAnimationFrame(hgRajz);
+}
+function hgAllapot(m, s){
+  [m, hg.e] = (m + ":").split(":");
+  hg.m = m; const al = m === "alszik", e = $("hgp");
+  if (m !== "beszel") hg.sz = [];
+  if (al || m !== "beszel" && m !== "figyel") $("hgL").innerHTML = al ? "" : $("hgL").innerHTML;
+  if (m === "proba") { $("hgPr").textContent = s; setTimeout(hgFelv, 500); hg.m = "alszik"; e.classList.remove("on"); return; }
+  if (m === "hiba") { e.classList.remove("on"); return toast(s); }
+  $("hgT").textContent = m === "gondol" ? (s ? "„" + s + "”" : "…") : s; $("hgA").textContent = {figyel: "Hallgatlak", gondol: "Értelmezem", beszel: "Utitárs"}[m] || ""; if (al) { hg.h = ""; hgMutat(""); } else if (m === "gondol" && s) hg.h = s;
+  $("hgH").textContent = hg.h && m !== "gondol" ? "Ezt hallottam: „" + hg.h + "”" : "";
+  e.classList.toggle("on", !al); hgHely(); if (!al && !hg.raf) hgRajz();
+}
+/* A hangsáv az alsó sáv fölött áll, hogy a gombjai látszódjanak; nyitott ablaknál az ablak húzódik följebb. */
+function hgHely(){
+  const e = $("hgp"), on = e.classList.contains("on"), d = !!document.querySelector(".dlg.open"), H = innerHeight; if (!on) return document.body.classList.remove("hgon");
+  const s = $("sheet").getBoundingClientRect(), b = d || WEB ? 0 : Math.max(0, H - s.top), m = e.offsetHeight;
+  e.style.bottom = b ? Math.min(b + 8, Math.max(8, H - m - 70)) + "px" : ""; document.body.style.setProperty("--hgh", m + 16 + "px"); document.body.classList.toggle("hgon", d);
+}
+/* A nyitott munkalap mezői a párbeszédnek. */
+function hgLap(){
+  const jav = mlCtx.jav, p = findStop(mlCtx) || {}, o = {jav, f: {}, el: $("mlEl").value, nt: $("mlNt").value}, v = (id, k) => { const t = $(id).value.trim().replace(",", "."); if (/^-?\d+(\.\d+)?$/.test(t)) o[k] = +t; };
+  HIBAK.forEach(([k]) => o.f[k] = $("mlF_" + k).checked ? 1 : 0); v("mlTav", "tav"); v("mlSca", "sca");
+  if (jav) return {...o, zar: $("mlTav").readOnly, hkf: hgHkf(p)};
+  for (const [id, k] of [["mlEg", "eg"], ["mlKal", "kal"], ["mlMv", "mv"], ["mlTc", "tc"], ["mlSc", "sc"]]) o[k] = $(id).checked ? 1 : 0;
+  if ($("mlBj1").checked) o.bj = 1; else if ($("mlNb").checked) o.bj = 0;
+  return o;
+}
+const hgHkf = p => HIBAK.map(x => x[0]).filter(k => p.hk && ((p.hk.f && p.hk.f[k]) || (k === "sz" && SC.test(p.hk.el || ""))));
+/* A soron következő megálló még ki nem töltött lapja: ha hanggal kérik, ezzel nyílik. */
+function hgUres(p){
+  if (!p || !needMl(p)) return null;
+  const jav = p.kt === "jav", h = hkPpm(p), o = {jav, f: {}, el: "", nt: p.note || ""};
+  if (jav) return {...o, ...h, zar: h.tav != null, hkf: hgHkf(p)};
+  return szenzor(histBy(p)).due ? {...o, sc: 1, eg: 1, el: SZCS} : o;
+}
+const hgKov = () => { const c = curStop(); return c && orderFrom(c).find(p => p !== c && !p.done && !p.isEnd); };
+function hgEnv(){
+  clearTimeout(hg.envT); if (!hgOn()) return;
+  hg.envT = setTimeout(() => { const ny = $("dlgMl").classList.contains("open") && mlCtx, u = hgUres(curStop()); hgCall("kornyezet", {lap: ny ? JSON.stringify(hgLap()) : "", ures: u ? JSON.stringify(u) : "", kov: !!hgKov(), itt: JSON.stringify(hgItt())}); }, 60);
+}
+/* Minden ismert hely, hogy a „menjünk…” akkor is működjön, amikor a Waze van elöl. Csak a készüléken marad. */
+function hgHelyek(){
+  clearTimeout(hg.hT); if (!hgOn()) return;
+  hg.hT = setTimeout(() => {
+    try { const k = JSON.stringify(hgTenyek()); if (k !== hg.tV) { hg.tV = k; hgCall("tenyek", {t: k}); } } catch(e) {}
+    const l = [], ok = p => p && p.name && isFinite(p.lat) && isFinite(p.lon);
+    [S, ...DB.routes.filter(r => r !== S)].forEach(r => r.stops.forEach((p, i) => { if (ok(p)) l.push({...(r === S ? {sor: i + 1} : {}), id: String(p.id), rid: r.id, ut: r.name, name: p.name, lat: +p.lat, lon: +p.lon, kesz: p.done ? 1 : 0, ...(r === S ? {note: (p.note || "").replace(/\s+/g, " ").trim(), ml: ovMl(p)} : {})}); }));
+    DB.jobs.forEach(j => { if (!j.done && ok(j)) l.push({id: "J:" + j.id, rid: "", ut: "Munka", name: j.name, lat: +j.lat, lon: +j.lon}); });
+    (DB.book || []).forEach(b => { if (ok(b)) l.push({id: "", rid: "", ut: "", name: b.name, lat: +b.lat, lon: +b.lon}); });
+    const t = JSON.stringify(l); if (t === hg.hV) return; hg.hV = t; hgCall("helyek", {lista: t, ut: S.id});
+  }, 1500);
+}
+/* A mostani megálló a kérdésekhez („mi a következő”, „hány van még hátra”, „mi a jegyzet”). */
+function hgItt(){
+  const c = curStop(), k = hgKov(); if (!c) return {};
+  return {id: String(c.id), nev: c.name, nt: (c.note || "").replace(/\s+/g, " ").trim(), kov: k ? k.name : "", ml: needMl(c), hatra: orderFrom(c).filter(p => !p.done && !p.isEnd && !skipped(p)).length};
+}
+/* Előzmények és darabszámok a kérdésekhez, a statisztika szabályai szerint. Szenzorcsere: elvégzett szenzorjavítás; a kézzel beírt dátum csak a „mikor volt” kérdésnél számít.
+   ut, ossz: {cs, hi, ka: {év: db}, es: most esedékes csere, van: {év: van-e bármilyen lap}}; m: a mostani útvonal megállói. */
+function hgTenyek(){
+  const db = l => {
+    const o = {cs: {}, hi: {}, ka: {}, van: {}, es: 0}, a = (k, e, n) => { if (n) o[k][e] = (o[k][e] || 0) + n; };
+    l.forEach(x => { if (szenzor(x).due) o.es++; x.e.forEach(y => { const e = (y.ml.d || "").slice(0, 4); if (!e) return; o.van[e] = 1; if (y.kt === "hk") { a("ka", e, 1); a("hi", e, hibaK(y.ml).length); } else if (y.ml.f && y.ml.f.sz) a("cs", e, 1); }); });
+    return o;
+  };
+  const l = [...histIx().values()], m = {}, t = today();
+  S.stops.forEach(p => {
+    const o = histBy(p); if (!o || !o.kor) return; const s = szenzor(o), hk = o.e.filter(x => x.kt === "hk"), h = hk.filter(x => hibaK(x.ml).length).pop();
+    m[p.id] = {kor: hk.length, ...(s.st ? {ch: s.kor, es: s.due ? 1 : 0} : {}), ...(h ? {hf: hibaK(h.ml), he: (h.ml.el || "").replace(TC, "").replace(NB, "").replace(SC, "").replace(/\s+/g, " ").trim(), ...(h.ml.d ? {hh: Math.max(0, monBetween(h.ml.d, t))} : {})} : {})};
+  });
+  /* Az útvonalak a kör hangos indításához: db megálló, regi kitöltött lap, kt a futó kör, hib a javítandók. */
+  const k = DB.routes.filter(r => r.stops.length).map(r => ({id: r.id, n: r.name, ...hgKorAll(r)}));
+  const nap = d => d ? new Date(d + "T12:00").toLocaleDateString("hu-HU", {month: "long", day: "numeric"}) : "", egy = s => (s || "").replace(/\s+/g, " ").trim();
+  const o = {munkak: DB.jobs.filter(j => !j.done).sort(jobSort).map(j => ({id: j.id, n: egy(j.name), who: j.who || "", desc: egy(j.desc).slice(0, 400), due: nap(j.due), urg: j.urg ? 1 : 0, cont: egy(j.cont), tel: egy(j.tel)})),
+    esed: esedKell().map(e => e.r.name), javit: javOssz([S]).lista.map(x => x.p.name), csere: S.stops.filter(szDue).map(p => p.name), most: {n: S.name, db: S.stops.length, kesz: S.stops.filter(p => p.done).length}};
+  return {...o, k, ev: +t.slice(0, 4), ut: db(l.filter(o => o.routes.has(S))), ossz: db(l), m};
+}
+const hgKorAll = r => ({db: r.stops.length, regi: r.stops.filter(p => p.ml || p.hk).length, kt: r.stops.some(p => p.kt === "jav") ? "jav" : r.stops.some(p => p.kt === "hk") ? "hk" : "", hib: r.stops.filter(p => p.kt === "hk" && p.ml && javKell(p.ml)).length});
+/* Hanggal kért kör: ugyanaz az indítás, mint az ablakból, az ott alapból kiválasztott Excellel és füllel, megrendelésszám nélkül. A telefon előtte visszamondta, és igent kapott rá. */
+/* Munkalap nélküli jegyzet a megállóhoz: a meglévő után kerül. */
+function hgJegyzet(o){
+  const p = S.stops.find(x => String(x.id) === String(o.id)); if (!p) return toast("A jegyzetet nem tudtam felírni, közben változott az útvonal.");
+  undoable("Jegyzet felírva: " + p.name, () => { p.note = [(p.note || "").trim(), o.nt].filter(Boolean).join("\n"); save(); draw(); });
+}
+async function hgKor(o){
+  if (o.kor === "ut") { const r = DB.routes.find(x => x.id === o.id); if (r) { document.querySelectorAll(".dlg.open").forEach(d => d.classList.remove("open")); switchRoute(r); } return hgCall("korKesz", r ? {ut: true} : {hiba: "Ezt az útvonalat nem találom."}); }
+  let hiba = "";
+  try {
+    const r = DB.routes.find(x => x.id === o.id), a = r && hgKorAll(r); document.querySelectorAll(".dlg.open").forEach(d => d.classList.remove("open"));
+    if (!r) hiba = "Ezt az útvonalat nem találom.";
+    else if (a.regi !== o.regi || a.hib !== o.hib) hiba = "Közben változott az útvonal, ezért nem indítottam el. Kérd még egyszer.";
+    else {
+      try { await backupNow("Kör indítása előtt"); } catch(e) {}
+      hg.kor = true;
+      if (o.kor === "jav") { S = r; save(); draw(); $("javBtn").onclick(); $("javRend").value = ""; await $("javMake").onclick(); if (!r.stops.some(p => p.kt === "jav")) hiba = $("javStatus").textContent || "Nem sikerült elindítani."; }
+      else { openHk(r); await hkLapShow(); hkX = null; $("hkRend").value = ""; await hkMake(); if (!r.stops.length || r.stops.some(p => p.kt !== "hk" || p.ml)) hiba = $("hkStatus").textContent || "Nem sikerült elindítani."; }
+    }
+  } catch(e) { hiba = "Nem sikerült elindítani."; } finally { hg.kor = false; ["dlgHk", "dlgJav"].forEach(close); }
+  hgCall("korKesz", hiba ? {hiba} : {});
+}
+async function hgToken(){ if (!hgOn() || !gs.on) return; try { const t = await gToken(false); if (t !== hg.tk) { hg.tk = t; hgCall("token", {token: t}); } } catch(e) {} }
+function hgTolt(v){
+  if (!mlCtx) return; const jav = mlCtx.jav, ki = (id, on) => { const e = $(id); if (!e.disabled && e.checked !== on) { e.checked = on; if (e.onchange) e.onchange(); } };
+  if (v.f) HIBAK.forEach(([k]) => { if (k in v.f) ki("mlF_" + k, !!v.f[k]); });
+  if (!jav) { if ("kal" in v) ki("mlKal", !!v.kal); if ("mv" in v) ki("mlMv", !!v.mv); }
+  for (const [id, k] of [["mlTav", "tav"], ["mlSca", "sca"]]) if (k in v && !$(id).disabled && !$(id).readOnly) $(id).value = v[k] == null ? "" : String(v[k]).replace(".", ",");
+  mlAuto();
+  if ("nt" in v) $("mlNt").value = v.nt; if ("el" in v) $("mlEl").value = v.el;
+  if (!jav) { if ("eg" in v) $("mlEg").checked = !!v.eg; if (v.tc) ki("mlTc", true); if (v.sc) ki("mlSc", true); if ("bj" in v) { mlAutoBj = false; mlBj(v.bj); } }
+  hgEnv();
+}
+async function hgMent(){
+  hg.ment = true; $("mlStatus").textContent = "";
+  try { await $("mlSave").onclick(); } finally { hg.ment = false; }
+  hgCall("mentve", $("dlgMl").classList.contains("open") ? {hiba: $("mlStatus").textContent || "Nem sikerült menteni."} : {});
+}
+/* Körbevezetésnél és a „hogyan…” kérdéseknél kiemeli a gombot, amelyikről beszél. Ami nem látszik (a felhúzható sávban vagy a menüben van), ahhoz lépésenként megmutatja az utat: „menuBtn/kor/hkBtn”. */
+const hgJel = e => { document.querySelectorAll(".hgmut").forEach(x => x.classList.remove("hgmut")); if (e) { e.classList.add("hgmut"); if (e.closest(".dlg")) e.scrollIntoView({block: "center"}); } };
+function hgMutat(ut){
+  (hg.lep || []).forEach(clearTimeout); hg.lep = []; hgJel(null); $("hgFel").classList.remove("on"); if (!ut) return;
+  document.querySelectorAll(".dlg.open").forEach(d => d.classList.remove("open")); if (hg.fel) { setSheet(0); hg.fel = false; }
+  const [id, ...tobb] = ut.split("/"), e = $(id); let t = 0; const kesobb = (ms, f) => { t += ms; hg.lep.push(setTimeout(f, t)); };
+  if (!e.offsetParent) { $("hgFel").classList.add("on"); kesobb(2600, () => { $("hgFel").classList.remove("on"); setSheet(1); hg.fel = true; hgJel(e); }); } else hgJel(e);
+  if (id !== "menuBtn" || !tobb.length) return;
+  kesobb(2000, () => { e.onclick(); hgJel(null); });
+  const gomb = tobb.pop(), lap = tobb[0], sor = lap && document.querySelector('#dlgMenu [data-go="' + lap + '"]');
+  if (sor) { kesobb(300, () => hgJel(sor)); kesobb(1900, () => mPage(lap)); }
+  if (gomb) kesobb(300, () => hgJel($(gomb)));
+}
+/* „Kész, mehetünk a következőre”: mint a ✓ gomb, a munkalapra a hang már rákérdezett. */
+function hgKesz(o){
+  const c = curStop(); if (!c) return;
+  const snap = snapDB(), nx = orderFrom(c).find(p => p !== c && !p.done);
+  setDone(c, true); S.activeId = null; save(); draw(); toast("Kész: " + c.name, snap);
+  if (!o.tov) return; if (nx) navigalStop(nx); else if (effEnd()) navigal(effEnd());
+}
+function hgNavigal(o){
+  document.querySelectorAll(".dlg.open").forEach(d => d.classList.remove("open"));
+  const j = o.id && o.id.startsWith("J:") ? jobFind(o.id.slice(2)) : null, p = o.rid === S.id && S.stops.find(x => String(x.id) === o.id);
+  if (p) navigalStop(p); else navigal(j || {id: "", name: o.name, lat: o.lat, lon: o.lon});
+}
+/* A legutóbbi felvételek: visszahallgatás, és hogy melyik felismerő mit értett. */
+async function hgFelv(){
+  let l = []; try { l = JSON.parse((await HG.felvetelek()).l); } catch(e) {}
+  const h = $("hgFv"); h.innerHTML = l.length ? "" : "<small>Még nincs felvétel.</small>"; $("hgFk").style.display = $("hgFt").style.display = l.length ? "" : "none";
+  l.forEach(x => {
+    const d = document.createElement("div"), b = document.createElement("button"), t = document.createElement("div"); d.className = "hgfv"; b.className = "btn"; b.textContent = "▶"; b.setAttribute("aria-label", "Lejátszás");
+    const s = [new Date(x.ido).toLocaleTimeString("hu-HU", {hour: "2-digit", minute: "2-digit"}) + ", " + String(x.mp).replace(".", ",") + " mp" + (x.mi === "eldobva" ? ", zörejnek vette" : x.mi === "folytatta" ? ", a következővel egyben ismerte fel" : "")];
+    [["felho", "Cloudflare"], ["telefon", "Telefon"], ["keszulek", "Net nélküli"]].forEach(([k, n]) => { if (k in x) s.push(n + ": " + (x[k] ? "„" + x[k] + "”" : "semmi")); });
+    s.forEach(y => { const e = document.createElement("small"); e.textContent = y; t.append(e); });
+    b.onclick = async () => { try { if (hg.au) hg.au.pause(); hg.au = new Audio("data:audio/wav;base64," + (await HG.felvetel({id: x.id})).w); await hg.au.play(); } catch(e) { toast("Nem tudom lejátszani."); } };
+    d.append(b, t); h.append(d);
+  });
+}
+const hgMB = b => Math.round(b / 1e6) + " MB";
+function hgDlg(){
+  const s = hg.st, on = hgOn(), k = (id, t, c) => { const b = $(id); b.textContent = t; b.classList.toggle("pri", !!c); };
+  k("hgBe", on ? "Hangos kezelés: Be" : s.engedely ? "Hangos kezelés: Ki" : "Bekapcsolás (mikrofonengedély kell)", on);
+  $("hgTobb").style.display = on ? "" : "none"; k("hgEb", "„Hello Utitárs” figyelése: " + (s.ebreszto ? "Be" : "Ki"), s.ebreszto);
+  $("hgRb").style.display = s.rh < 0 ? "none" : ""; k("hgRb", "Használja: " + (s.rendszer ? "Igen" : "Nem"), s.rendszer);
+  $("hgRk").textContent = s.rh < 0 ? "Ezen a készüléken nem használható, a többi felismerő dolgozik." : (s.rh > 0 ? "Ezen a készüléken működik. " : s.rendszer ? "Az első alkalommal kipróbálja, hogy működik-e. " : "") + "Bekapcsolva a mondataidat a telefon felismerője (általában a Google) is megkapja, így kevesebbet téved.";
+  const f = $("hgMo"), b = $("hgLe"); $("hgTo").style.display = s.kesz && !s.letolt ? "" : "none";
+  b.style.display = s.memoria && !s.kesz ? "" : "none"; b.textContent = s.letolt ? "Megállítás" : s.megvan > 1e6 ? "Letöltés folytatása" : "Letöltés (" + hgMB(s.ossz) + ")";
+  f.textContent = !s.memoria ? `Ezen a készüléken (${String(s.ram).replace(".", ",")} GB memória) a neten keresztül ismeri fel, amit mondasz. A net nélküli felismerőhöz legalább 8 GB memória kell.`
+    : s.letolt ? "Letöltés: " + hgMB(hg.le || s.megvan) + " / " + hgMB(s.ossz) : s.kesz ? "A net nélküli felismerő letöltve." + (s.helyi ? (s.arany > 1 ? " Ezen a készüléken lassú, ezért csak net nélkül használja." : " Működik, 1 másodperc hang " + String(s.arany).replace(".", ",") + " mp.") : "")
+    : (s.letoltHiba ? s.letoltHiba + " " : "") + "Egyszer letöltve net nélkül is felismer, és zajban jobban érti a számokat.";
+}
+async function hgPoll(){ await hgCall("allapot"); if (hgOn()) { hgToken(); hgEnv(); hgHelyek(); } }
+if (HG) {
+  const f = (n, h) => { try { HG.addListener(n, h); } catch(e) {} };
+  f("allapot", o => hgAllapot(o.a, o.s || "")); f("szaj", o => { hg.sz = o.g || null; hg.ms = o.ms; hg.t0 = performance.now(); }); f("tolt", hgTolt); f("ment", hgMent);
+  f("munkalap", () => { const p = curStop(); if (p) openMl(p); }); f("kovetkezo", () => { const n = hgKov(); if (n) navigalStop(n); }); f("navigal", hgNavigal); f("kesz", hgKesz); f("mutat", o => hgMutat(o.e)); f("kor", hgKor); f("jegyzet", hgJegyzet); f("ujmunka", o => { openJob(null); $("jName").value = o.n; });
+  f("valaszthato", o => { const l = $("hgL"); l.innerHTML = ""; (o.l || []).forEach((n, i) => { const b = document.createElement("button"); b.className = "btn"; b.textContent = (i + 1) + ". " + n; b.onclick = () => { l.innerHTML = ""; hgCall("valaszt", {n: i}); }; l.append(b); }); });
+  f("letoltes", o => { hg.le = o.kesz; hgDlg(); }); f("letoltve", o => { hg.st = o; hgKi(); });
+  new ResizeObserver(hgHely).observe($("hgp")); new ResizeObserver(hgHely).observe($("sheet")); { const o = new MutationObserver(hgHely); document.querySelectorAll(".dlg").forEach(d => o.observe(d, {attributes: true, attributeFilter: ["class"]})); }
+  new MutationObserver(hgEnv).observe($("dlgMl"), {attributes: true, attributeFilter: ["class"]});
+  $("dlgMl").addEventListener("input", hgEnv); $("dlgMl").addEventListener("change", hgEnv); $("dlgMl").addEventListener("click", hgEnv);
+  document.addEventListener("visibilitychange", () => { if (!document.hidden) hgPoll(); }); setInterval(hgToken, 5 * 60 * 1000);
+  $("mic").onclick = $("mlMic").onclick = $("hgX").onclick = async () => { await hgToken(); hgCall("gomb"); };
+  $("hangBtn").onclick = async () => { document.querySelectorAll(".dlg.open").forEach(d => d.classList.remove("open")); open("dlgHang"); $("hgPr").textContent = ""; hgFelv(); await hgCall("allapot"); hgDlg(); };
+  $("hgBe").onclick = async () => {
+    const s = await hgCall("allapot"); if (!s) return;
+    if (!s.engedely) { await hgCall("beallit", {be: true}); await hgCall("engedely"); for (let i = 0; i < 60 && !(hg.st.engedely); i++) { await new Promise(r => setTimeout(r, 700)); await hgCall("allapot"); } }
+    await hgCall("beallit", {be: hg.st.engedely ? !(s.be && s.engedely) : true}); hg.hV = hg.tV = null; hgPoll();
+  };
+  $("hgEb").onclick = () => hgCall("beallit", {ebreszto: !hg.st.ebreszto}); $("hgAnna").onclick = () => hgCall("mondPelda");
+  $("hgRb").onclick = () => hgCall("beallit", {rendszer: !hg.st.rendszer});
+  $("hgFk").onclick = async () => { try { await HG.felvetelMegoszt(); } catch(e) { toast("Nem sikerült megosztani."); } };
+  $("hgFt").onclick = async () => { try { await HG.felvetelTorol(); } catch(e) {} hgFelv(); };
+  $("hgProba").onclick = async () => { $("hgPr").textContent = "Mondj valamit…"; await hgToken(); hgCall("proba"); };
+  $("hgLe").onclick = async () => { if (hg.st.letolt) { hgCall("letoltAllj"); return; } if (hg.st.mertNet && !await ask("Nagy letöltés", "Most mobilneten vagy. A felismerő " + hgMB(hg.st.ossz - hg.st.megvan) + ", inkább wifin töltsd le.", [["Megvárom a wifit", 0, "pri"], ["Letöltöm most", 1]])) return; hg.le = 0; hgCall("letolt"); };
+  $("hgTo").onclick = async () => { if (await ask("Felismerő törlése", "Felszabadul " + hgMB(hg.st.ossz) + ". Utána csak a neten keresztül ismer fel, később újra letölthető.", [["🗑 Törlés", 1, "danger"], ["Mégse", 0]])) hgCall("modellTorol"); };
+  setTimeout(hgPoll, 1200);
+}
 
 /* ---------- Excel (xlsx) olvasása és kitöltése ---------- */
 /* Csak a kitöltendő cellák változnak; a fájl többi része (formázás, képletek, lapok) bájtra ugyanaz marad. */
@@ -3909,19 +4227,19 @@ function hkStep2(){
 async function hkMake(){
   const rend = $("hkRend").value.trim(), pair = hkX ? hkX.pair : new Map(), ids = [...pair.values()].map(d => d.id);
   if (new Set(ids).size !== ids.length) return $("hkStatus").textContent = "Ugyanazt az eszközt két megállóhoz is kiválasztottad.";
-  if (!await rendOk(rend)) return;
+  if (!hg.kor && !await rendOk(rend)) return;
   let lap = hkL && $("hkLap").value === "u" ? hkL.uj : hkL ? hkL.cur : "", lj = lap && $("hkLap").value === "u" ? +$("hkLj").value.replace(/\D/g, "") || 0 : 0;
   const xf = $("hkFile").value; if (xf === "+") return; if (xf === "-") lap = "", lj = 0;
   if (lap && $("hkLap").value === "u") { lap = $("hkLn").value.trim(); const h = lapHiba(lap, [...lapNevek(xf).keys(), "Berendezésjegyzék", ...(hkX ? xlNames(hkX) : [])]); if (h) return $("hkStatus").textContent = h; }
   let r = hkRt(); if (!r) return $("hkStatus").textContent = "Ezt az útvonalat közben törölték.";
   const old = r.stops.filter(p => p.ml || p.hk).length;
-  const el = old ? await ask("Új kör indítása", `Ebben az útvonalban már van ${old} kitöltött munkalap az előző körből. Mi legyen velük? Ami már az Excelben van, ott megmarad.`, [["📈 Előzményekbe teszem, és indul az új kör", "z", "pri"], ["Törlöm őket (tévedés volt)", "t", "danger"], ["Mégse", 0]]) : "t";
+  const el = hg.kor ? (old ? "z" : "t") : old ? await ask("Új kör indítása", `Ebben az útvonalban már van ${old} kitöltött munkalap az előző körből. Mi legyen velük? Ami már az Excelben van, ott megmarad.`, [["📈 Előzményekbe teszem, és indul az új kör", "z", "pri"], ["Törlöm őket (tévedés volt)", "t", "danger"], ["Mégse", 0]]) : "t";
   if (!el) return;
   /* Tévedésből indított kör újrakezdésekor marad a régi fül, ha nem választott mást. */
   if (old && el === "t" && !hkKezi) { const q = r.stops.find(p => p.kt && xfOf(p) === xf); if (q) { lap = lapOf(q); lj = q.lj || 0; } }
   /* A korábbi változat külön útvonalba tette a kört: az ottani munkalapokat átvesszük. */
   const devId = p => (pair.get(hkKey(p)) || p.dev || {}).id, mine = new Set(hkStops().map(devId).filter(Boolean));
-  const sep = old ? null : DB.routes.find(x => x.id !== hkRid && x.stops.length && x.stops.every(p => p.kt === "hk") && x.stops.filter(p => p.dev && mine.has(p.dev.id)).length > x.stops.length / 2);
+  const sep = old || hg.kor ? null : DB.routes.find(x => x.id !== hkRid && x.stops.length && x.stops.every(p => p.kt === "hk") && x.stops.filter(p => p.dev && mine.has(p.dev.id)).length > x.stops.length / 2);
   const take = sep && await ask("Van már külön kör ehhez", `„${sep.name}” (${sep.stops.filter(p => p.ml).length} kitöltött munkalap).\n\nÁtvegyem ide a kitöltött lapokat, és töröljem a külön útvonalat?`, [["Átveszem, a külön útvonalat törlöm", 1, "pri"], ["Maradjon külön is", 0]]);
   r = hkRt(); if (!r) return;
   const lt = lap && (lapNevek(xf).get(lap) || Date.now());
@@ -4329,18 +4647,20 @@ $("ofGo").onclick = async () => {
 };
 
 /* ---------- Javítási kör a feltárt hibákból ---------- */
+/* Alapból ezek a hibás lapok kerülnek a javítási körbe. */
+const javKell = m => hasFault(m) && (faultsOf(m).length > 0 || !m.kal || !m.mv || SC.test(m.el || ""));
 $("javBtn").onclick = () => {
   const src = S.stops.filter(p => p.kt === "hk" && p.ml && hasFault(p.ml));
   if (!S.stops.some(p => p.kt === "hk")) return toast("Előbb nyisd meg azt a hibafeltárás kört, amelyikből a javítás induljon.");
   if (!src.length) return toast("Ebben a körben nincs hibásnak jelölt munkalap.");
   const box = $("javList"); box.innerHTML = "";
-  src.forEach(p => { const l = document.createElement("label"); l.className = "cbrow"; const c = document.createElement("input"); c.type = "checkbox"; c.value = String(p.id); c.checked = faultsOf(p.ml).length > 0 || !p.ml.kal || !p.ml.mv || SC.test(p.ml.el || ""); const s = document.createElement("span"); s.textContent = p.name; const m = document.createElement("small"); m.style.margin = "2px 0 0"; m.textContent = faultText(p.ml); s.append(m); l.append(c, s); box.append(l); });
+  src.forEach(p => { const l = document.createElement("label"); l.className = "cbrow"; const c = document.createElement("input"); c.type = "checkbox"; c.value = String(p.id); c.checked = javKell(p.ml); const s = document.createElement("span"); s.textContent = p.name; const m = document.createElement("small"); m.style.margin = "2px 0 0"; m.textContent = faultText(p.ml); s.append(m); l.append(c, s); box.append(l); });
   $("javRend").value = ""; $("javStatus").textContent = ""; open("dlgJav");
 };
 $("javMake").onclick = async () => {
   const ids = new Set([...$("javList").querySelectorAll("input:checked")].map(c => c.value)), rid = S.id;
   if (!ids.size) return $("javStatus").textContent = "Jelölj be legalább egyet.";
-  const rend = $("javRend").value.trim(); if (!await rendOk(rend)) return;
+  const rend = $("javRend").value.trim(); if (!hg.kor && !await rendOk(rend)) return;
   const r = DB.routes.find(x => x.id === rid); if (!r) return;
   undoable(`Javítás elindítva: ${ids.size} átemelő`, () => {
     r.stops.forEach(p => {
