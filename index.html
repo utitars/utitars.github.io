@@ -406,7 +406,7 @@ body.web .noweb{display:none}
   <button class="mi noweb" id="updBtn"><em><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12a9 9 0 0 1 9-9 9.75 9.75 0 0 1 6.74 2.74L21 8"/><path d="M21 3v5h-5"/><path d="M21 12a9 9 0 0 1-9 9 9.75 9.75 0 0 1-6.74-2.74L3 16"/><path d="M8 16H3v5"/></svg></em><p><span>Frissítés keresése</span><small>Új verzió a telefonra</small></p></button>
   <button class="mi" id="temaBtn"><em><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2v2"/><path d="M14.837 16.385a6 6 0 1 1-7.223-7.222c.624-.147.97.66.715 1.248a4 4 0 0 0 5.26 5.259c.589-.255 1.396.09 1.248.715"/><path d="M16 12a4 4 0 0 0-4-4"/><path d="m19 5-1.256 1.256"/><path d="M20 12h2"/></svg></em><p><span>Megjelenés: készülék szerint</span><small>Koppints a váltáshoz: készülék szerint, világos, sötét</small></p></button>
   </div>
-  <div id="ver">Verzió: v47 (jobban érti, amit mondasz)</div>
+  <div id="ver">Verzió: v49 (folyamatos beszélgetés, közbe lehet vágni)</div>
  </div>
 </div></div>
 <div class="dlg" id="dlgHist"><div class="box">
@@ -666,6 +666,9 @@ body.web .noweb{display:none}
  <div id="hgTobb">
   <button class="btn" id="hgEb" style="width:100%;margin-bottom:4px"></button>
   <small>Csak akkor figyel, amikor az Utitárs van elöl, vagy a Waze-sáv kint van. Ilyenkor a készülék jelzi, hogy a mikrofon használatban van. A felvett mondat felismeréséhez a hang a saját Cloudflare-fiókotokba megy, ott nem tároljuk, és a telefon saját felismerője is megkapja, ha be van kapcsolva.</small>
+  <div class="hd2">Folyamatos beszélgetés</div>
+  <small id="hgKk"></small>
+  <button class="btn" id="hgKb" style="width:100%;margin:4px 0"></button>
   <div class="hd2">Az Utitárs hangja</div>
   <div class="btns"><button class="btn" id="hgAnna">🔊 Meghallgatom</button></div>
   <div class="hd2">Net nélküli felismerő</div>
@@ -3646,6 +3649,8 @@ function hgDlg(){
   $("hgTobb").style.display = on ? "" : "none"; k("hgEb", "„Hello Utitárs” figyelése: " + (s.ebreszto ? "Be" : "Ki"), s.ebreszto);
   $("hgRb").style.display = s.rh < 0 ? "none" : ""; k("hgRb", "Használja: " + (s.rendszer ? "Igen" : "Nem"), s.rendszer);
   $("hgRk").textContent = s.rh < 0 ? "Ezen a készüléken nem használható, a többi felismerő dolgozik." : (s.rh > 0 ? "Ezen a készüléken működik. " : s.rendszer ? "Az első alkalommal kipróbálja, hogy működik-e. " : "") + "Bekapcsolva a mondataidat a telefon felismerője (általában a Google) is megkapja, így kevesebbet téved.";
+  k("hgKb", "Folyamatos beszélgetés: " + (s.kozbe ? "Be" : "Ki"), s.kozbe);
+  $("hgKk").textContent = !s.kozbe ? "Kikapcsolva a hangjelzés után lehet válaszolni." : "A válasza után még hat másodpercig figyel, nem kell újra megszólítani. " + (s.kozbeAll > 0 ? "Közbe is vághatsz, ekkor elhallgat." : s.kozbeAll < 0 ? "Közbevágni ezen a készüléken nem lehet, mert a saját hangját is hallja. Ki- és bekapcsolva újra megpróbálja." : "Az első mondatainál méri ki, hogy ezen a készüléken közbe lehet-e vágni.");
   const f = $("hgMo"), b = $("hgLe"); $("hgTo").style.display = s.kesz && !s.letolt ? "" : "none";
   b.style.display = s.memoria && !s.kesz ? "" : "none"; b.textContent = s.letolt ? "Megállítás" : s.megvan > 1e6 ? "Letöltés folytatása" : "Letöltés (" + hgMB(s.ossz) + ")";
   f.textContent = !s.memoria ? `Ezen a készüléken (${String(s.ram).replace(".", ",")} GB memória) a neten keresztül ismeri fel, amit mondasz. A net nélküli felismerőhöz legalább 8 GB memória kell.`
@@ -3671,6 +3676,7 @@ if (HG) {
     await hgCall("beallit", {be: hg.st.engedely ? !(s.be && s.engedely) : true}); hg.hV = hg.tV = null; hgPoll();
   };
   $("hgEb").onclick = () => hgCall("beallit", {ebreszto: !hg.st.ebreszto}); $("hgAnna").onclick = () => hgCall("mondPelda");
+  $("hgKb").onclick = () => hgCall("beallit", {kozbe: !hg.st.kozbe});
   $("hgRb").onclick = () => hgCall("beallit", {rendszer: !hg.st.rendszer});
   $("hgFk").onclick = async () => { try { await HG.felvetelMegoszt(); } catch(e) { toast("Nem sikerült megosztani."); } };
   $("hgFt").onclick = async () => { try { await HG.felvetelTorol(); } catch(e) {} hgFelv(); };
