@@ -406,7 +406,7 @@ body.web .noweb{display:none}
   <button class="mi noweb" id="updBtn"><em><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12a9 9 0 0 1 9-9 9.75 9.75 0 0 1 6.74 2.74L21 8"/><path d="M21 3v5h-5"/><path d="M21 12a9 9 0 0 1-9 9 9.75 9.75 0 0 1-6.74-2.74L3 16"/><path d="M8 16H3v5"/></svg></em><p><span>Frissítés keresése</span><small>Új verzió a telefonra</small></p></button>
   <button class="mi" id="temaBtn"><em><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2v2"/><path d="M14.837 16.385a6 6 0 1 1-7.223-7.222c.624-.147.97.66.715 1.248a4 4 0 0 0 5.26 5.259c.589-.255 1.396.09 1.248.715"/><path d="M16 12a4 4 0 0 0-4-4"/><path d="m19 5-1.256 1.256"/><path d="M20 12h2"/></svg></em><p><span>Megjelenés: készülék szerint</span><small>Koppints a váltáshoz: készülék szerint, világos, sötét</small></p></button>
   </div>
-  <div id="ver">Verzió: v54 (egész mondatokat ért)</div>
+  <div id="ver">Verzió: v55 (kitöltött lapot is módosít)</div>
  </div>
 </div></div>
 <div class="dlg" id="dlgHist"><div class="box">
@@ -1145,13 +1145,13 @@ let ovOn = localStorage.getItem("ovOn") === "1";
 const miT = id => $(id).querySelector("span") || $(id);
 function ovLabel(){ miT("ovBtn").textContent = "Waze-sáv: " + (ovOn ? "Be" : "Ki"); }
 /* A Waze-sávban megnyíló munkalap adatai; üres, ha ennél a megállónál nem kell munkalap. */
-function ovMl(p){
-  if (!needMl(p)) return "";
+function ovMl(p, kitoltott){
+  if (!needMl(p) && !kitoltott) return "";
   const d = p.dev || {}, rend = p.rend || (p.kt === "jav" ? "" : d.rend);
   const sz = szenzor(histBy(p));
-  return JSON.stringify({kt: p.kt, ...(sz.st ? {szi: szText(sz)} : {}), ...(sz.due && p.kt === "hk" ? {szc: 1} : {}), info: [[d.tel, d.ut].filter(Boolean).join(", "), d.tip, d.gy && "gy. sz.: " + d.gy, d.id, rend && "megr.: " + rend].filter(Boolean).join(" · "), nt: p.note || "", ...(p.kt === "jav" ? {hk: hkOther(p), hkf: [...new Set([...Object.keys((p.hk || {}).f || {}), ...(SC.test((p.hk || {}).el || "") ? ["sz"] : [])])]} : {}), ...hkPpm(p)});
+  return JSON.stringify({kt: p.kt, ...(sz.st ? {szi: szText(sz)} : {}), ...(sz.due && p.kt === "hk" ? {szc: 1} : {}), info: [[d.tel, d.ut].filter(Boolean).join(", "), d.tip, d.gy && "gy. sz.: " + d.gy, d.id, rend && "megr.: " + rend].filter(Boolean).join(" · "), nt: p.note || "", ...(p.kt === "jav" ? {hk: hkOther(p), hkf: [...new Set([...Object.keys((p.hk || {}).f || {}), ...(SC.test((p.hk || {}).el || "") ? ["sz"] : [])])]} : {}), ...hkPpm(p), ...(kitoltott ? {mlv: hgKitoltott(p)} : {})});
 }
-const ovItem = p => ({id:p.id, name:p.name, note:(p.note || "").replace(/\s+/g, " ").trim(), lat:p.lat, lon:p.lon, ml:ovMl(p), ntu:(p.note || "").trim().split("\n").pop().trim()});
+const ovItem = p => ({id:p.id, name:p.name, note:(p.note || "").replace(/\s+/g, " ").trim(), lat:p.lat, lon:p.lon, ml:ovMl(p), ntu:(p.note || "").trim().split("\n").pop().trim(), mlk:p.kt && p.ml && !isSgn(p) && typeof hgKitoltott === "function" ? ovMl(p, 1) : ""});
 /* to: ahova éppen navigál. Ha nem a soron következő megálló, akkor is legyen gomb: kész megállónál utána a kör folytatódik; munkánál a pipa megjegyzést kér és lezárja; más helynél csak a neve és a nyíl látszik (solo). */
 function ovQueue(to){
   const c = curStop();
@@ -3516,9 +3516,12 @@ function hgLap(){
   return o;
 }
 const hgHkf = p => HIBAK.map(x => x[0]).filter(k => p.hk && ((p.hk.f && p.hk.f[k]) || (k === "sz" && SC.test(p.hk.el || ""))));
-/* A soron következő megálló még ki nem töltött lapja: ha hanggal kérik, ezzel nyílik. */
+/* A már kitöltött lap értékei; hanggal ezt is meg lehet nyitni és módosítani. */
+const hgKitoltott = p => { const m = p.ml || {}, o = {f: {}, el: m.el || ""}; HIBAK.forEach(([k]) => o.f[k] = m.f && m.f[k] ? 1 : 0); for (const k of ["tav", "sca", "bj"]) if (m[k] != null) o[k] = m[k]; if (p.kt !== "jav") { for (const k of ["eg", "kal", "mv"]) o[k] = m[k] ? 1 : 0; o.tc = TC.test(o.el) ? 1 : 0; o.sc = SC.test(o.el) ? 1 : 0; } return o; };
+/* A soron következő megálló lapja: ha hanggal kérik, ezzel nyílik. */
 function hgUres(p){
-  if (!p || !needMl(p)) return null;
+  if (!p || !p.kt || isSgn(p) || !needMl(p) && !p.ml) return null;
+  if (p.ml) return {jav: p.kt === "jav", ...hgKitoltott(p), nt: p.note || "", ...(p.kt === "jav" ? {hkf: hgHkf(p)} : {})};
   const jav = p.kt === "jav", h = hkPpm(p), o = {jav, f: {}, el: "", nt: p.note || ""};
   if (jav) return {...o, ...h, zar: h.tav != null, hkf: hgHkf(p)};
   return szenzor(histBy(p)).due ? {...o, sc: 1, eg: 1, el: SZCS} : o;
@@ -3543,7 +3546,7 @@ function hgHelyek(){
 /* A mostani megálló a kérdésekhez („mi a következő”, „hány van még hátra”, „mi a jegyzet”). */
 function hgItt(){
   const c = curStop(), k = hgKov(); if (!c) return {};
-  return {id: String(c.id), nev: c.name, nt: (c.note || "").replace(/\s+/g, " ").trim(), ntu: (c.note || "").trim().split("\n").pop().trim(), kov: k ? k.name : "", kesz: !!c.done, ml: needMl(c), hatra: orderFrom(c).filter(p => !p.done && !p.isEnd && !skipped(p)).length};
+  return {id: String(c.id), nev: c.name, nt: (c.note || "").replace(/\s+/g, " ").trim(), ntu: (c.note || "").trim().split("\n").pop().trim(), kov: k ? k.name : "", kesz: !!c.done, ml: needMl(c), van: !!(c.kt && c.ml && !isSgn(c)), hatra: orderFrom(c).filter(p => !p.done && !p.isEnd && !skipped(p)).length};
 }
 /* Előzmények és darabszámok a kérdésekhez, a statisztika szabályai szerint. Szenzorcsere: elvégzett szenzorjavítás; a kézzel beírt dátum csak a „mikor volt” kérdésnél számít.
    ut, ossz: {cs, hi, ka: {év: db}, es: most esedékes csere, van: {év: van-e bármilyen lap}}; m: a mostani útvonal megállói. */
@@ -3591,7 +3594,7 @@ async function hgMunkaHely(o){
     jobSetLoc(p, ""); let n = null; try { n = await revGeo(p); } catch(e) {} if (jd !== me) return; if (n) jobSetLoc(p, n); return ki(n || "a mostani helyed");
   }
   $("jWhere").value = o.s; if (await jobResolve()) return ki(o.s); if (jd !== me) return;
-  const t = o.s.replace(/(^|\s)(szennyvíz\S*|szvt|telep\S*|átemelő\S*|víz(mű|torony)\S*|kút\S*|major\S*)(?=\s|$|[.,])/gi, " ").replace(/[.,]/g, " ").replace(/\s+/g, " ").trim();
+  const t = o.s.replace(/(^|\s)(szennyvíz\S*|szvt|telep\S*|tisztító\S*|átemelő\S*|víz(mű|torony)\S*|kút\S*|major\S*)(?=\s|$|[.,])/gi, " ").replace(/[.,]/g, " ").replace(/\s+/g, " ").trim();
   if (t.length > 2 && t !== o.s) { $("jWhere").value = t; if (await jobResolve() && jd === me) { jobSetLoc(jd.loc, o.s + " (közelítő hely)"); return ki(t, true); } if (jd !== me) return; }
   $("jWhere").value = o.s; ki("");
 }
