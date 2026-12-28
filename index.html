@@ -406,7 +406,7 @@ body.web .noweb{display:none}
   <button class="mi noweb" id="updBtn"><em><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12a9 9 0 0 1 9-9 9.75 9.75 0 0 1 6.74 2.74L21 8"/><path d="M21 3v5h-5"/><path d="M21 12a9 9 0 0 1-9 9 9.75 9.75 0 0 1-6.74-2.74L3 16"/><path d="M8 16H3v5"/></svg></em><p><span>Frissítés keresése</span><small>Új verzió a telefonra</small></p></button>
   <button class="mi" id="temaBtn"><em><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2v2"/><path d="M14.837 16.385a6 6 0 1 1-7.223-7.222c.624-.147.97.66.715 1.248a4 4 0 0 0 5.26 5.259c.589-.255 1.396.09 1.248.715"/><path d="M16 12a4 4 0 0 0-4-4"/><path d="m19 5-1.256 1.256"/><path d="M20 12h2"/></svg></em><p><span>Megjelenés: készülék szerint</span><small>Koppints a váltáshoz: készülék szerint, világos, sötét</small></p></button>
   </div>
-  <div id="ver">Verzió: v52 (jegyzet és új munka hanggal)</div>
+  <div id="ver">Verzió: v54 (egész mondatokat ért)</div>
  </div>
 </div></div>
 <div class="dlg" id="dlgHist"><div class="box">
@@ -1151,7 +1151,7 @@ function ovMl(p){
   const sz = szenzor(histBy(p));
   return JSON.stringify({kt: p.kt, ...(sz.st ? {szi: szText(sz)} : {}), ...(sz.due && p.kt === "hk" ? {szc: 1} : {}), info: [[d.tel, d.ut].filter(Boolean).join(", "), d.tip, d.gy && "gy. sz.: " + d.gy, d.id, rend && "megr.: " + rend].filter(Boolean).join(" · "), nt: p.note || "", ...(p.kt === "jav" ? {hk: hkOther(p), hkf: [...new Set([...Object.keys((p.hk || {}).f || {}), ...(SC.test((p.hk || {}).el || "") ? ["sz"] : [])])]} : {}), ...hkPpm(p)});
 }
-const ovItem = p => ({id:p.id, name:p.name, note:(p.note || "").replace(/\s+/g, " ").trim(), lat:p.lat, lon:p.lon, ml:ovMl(p)});
+const ovItem = p => ({id:p.id, name:p.name, note:(p.note || "").replace(/\s+/g, " ").trim(), lat:p.lat, lon:p.lon, ml:ovMl(p), ntu:(p.note || "").trim().split("\n").pop().trim()});
 /* to: ahova éppen navigál. Ha nem a soron következő megálló, akkor is legyen gomb: kész megállónál utána a kör folytatódik; munkánál a pipa megjegyzést kér és lezárja; más helynél csak a neve és a nyíl látszik (solo). */
 function ovQueue(to){
   const c = curStop();
@@ -3543,7 +3543,7 @@ function hgHelyek(){
 /* A mostani megálló a kérdésekhez („mi a következő”, „hány van még hátra”, „mi a jegyzet”). */
 function hgItt(){
   const c = curStop(), k = hgKov(); if (!c) return {};
-  return {id: String(c.id), nev: c.name, nt: (c.note || "").replace(/\s+/g, " ").trim(), ntu: (c.note || "").trim().split("\n").pop().trim(), kov: k ? k.name : "", ml: needMl(c), hatra: orderFrom(c).filter(p => !p.done && !p.isEnd && !skipped(p)).length};
+  return {id: String(c.id), nev: c.name, nt: (c.note || "").replace(/\s+/g, " ").trim(), ntu: (c.note || "").trim().split("\n").pop().trim(), kov: k ? k.name : "", kesz: !!c.done, ml: needMl(c), hatra: orderFrom(c).filter(p => !p.done && !p.isEnd && !skipped(p)).length};
 }
 /* Előzmények és darabszámok a kérdésekhez, a statisztika szabályai szerint. Szenzorcsere: elvégzett szenzorjavítás; a kézzel beírt dátum csak a „mikor volt” kérdésnél számít.
    ut, ossz: {cs, hi, ka: {év: db}, es: most esedékes csere, van: {év: van-e bármilyen lap}}; m: a mostani útvonal megállói. */
@@ -3569,14 +3569,16 @@ function hgTenyek(){
 const hgKorAll = r => ({db: r.stops.length, regi: r.stops.filter(p => p.ml || p.hk).length, kt: r.stops.some(p => p.kt === "jav") ? "jav" : r.stops.some(p => p.kt === "hk") ? "hk" : "", hib: r.stops.filter(p => p.kt === "hk" && p.ml && javKell(p.ml)).length});
 /* Hanggal kért kör: ugyanaz az indítás, mint az ablakból, az ott alapból kiválasztott Excellel és füllel, megrendelésszám nélkül. A telefon előtte visszamondta, és igent kapott rá. */
 /* Munkalap nélküli jegyzet a megállóhoz: a meglévő után kerül. */
+/* A Waze fölötti címke ugyanazt mutassa, mint az app. */
+function hgOvJegyzet(p){ const O = OV(), t = p.note || ""; if (O && O.note) try { Promise.resolve(O.note({id: String(p.id), note: t.replace(/\s+/g, " ").trim(), nt: t, ntu: t.trim().split("\n").pop().trim()})).catch(() => {}); } catch(e) {} hgEnv(); }
 function hgJegyzet(o){
   const p = S.stops.find(x => String(x.id) === String(o.id)); if (!p) return toast("A jegyzetet nem tudtam felírni, közben változott az útvonal.");
-  undoable("Jegyzet felírva: " + p.name, () => { p.note = [(p.note || "").trim(), o.nt].filter(Boolean).join("\n"); save(); draw(); });
+  undoable("Jegyzet felírva: " + p.name, () => { p.note = [(p.note || "").trim(), o.nt].filter(Boolean).join("\n"); save(); draw(); hgOvJegyzet(p); });
 }
 /* Az utolsó sor az utoljára felírt jegyzet; visszavonható. */
 function hgJegyzetTorol(o){
   const p = S.stops.find(x => String(x.id) === String(o.id)); if (!p) return toast("A jegyzetet nem tudtam törölni, közben változott az útvonal.");
-  undoable("Jegyzet törölve: " + p.name, () => { p.note = o.mind ? "" : (p.note || "").trim().split("\n").slice(0, -1).join("\n").trim(); save(); draw(); });
+  undoable("Jegyzet törölve: " + p.name, () => { p.note = o.mind ? "" : (p.note || "").trim().split("\n").slice(0, -1).join("\n").trim(); save(); draw(); hgOvJegyzet(p); });
 }
 /* Hanggal felvett munka: a név után a hely. Ismert helyet a telefon küld, mást a cím keresője old fel; ha a pontos hely nincs meg, a település. */
 function hgUjMunka(o){ if (!jobView()) openJobs(); openJob(null); $("jName").value = o.n; }
