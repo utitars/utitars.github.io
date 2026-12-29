@@ -275,6 +275,7 @@ body.web .noweb{display:none}
   <div class="prog"><span id="info">0/0</span><div class="bar"><i id="barfill"></i></div></div>
   <div class="btns">
    <button class="btn pri" id="opt">Optimalizálás</button>
+   <button class="btn" id="hazaBtn" style="flex:0 0 auto;display:none" title="Navigálás haza">Haza</button>
    <button class="btn" id="menuBtn" style="flex:0 0 auto">☰ Menü</button>
   </div>
  </div>
@@ -415,7 +416,7 @@ body.web .noweb{display:none}
   <button class="mi noweb" id="updBtn"><em><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12a9 9 0 0 1 9-9 9.75 9.75 0 0 1 6.74 2.74L21 8"/><path d="M21 3v5h-5"/><path d="M21 12a9 9 0 0 1-9 9 9.75 9.75 0 0 1-6.74-2.74L3 16"/><path d="M8 16H3v5"/></svg></em><p><span>Frissítés keresése</span><small>Új verzió a telefonra</small></p></button>
   <button class="mi" id="temaBtn"><em><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2v2"/><path d="M14.837 16.385a6 6 0 1 1-7.223-7.222c.624-.147.97.66.715 1.248a4 4 0 0 0 5.26 5.259c.589-.255 1.396.09 1.248.715"/><path d="M16 12a4 4 0 0 0-4-4"/><path d="m19 5-1.256 1.256"/><path d="M20 12h2"/></svg></em><p><span>Megjelenés: készülék szerint</span><small>Koppints a váltáshoz: készülék szerint, világos, sötét</small></p></button>
   </div>
-  <div id="ver">Verzió: v61 (közös bevásárlólista, másik megálló lapja hanggal)</div>
+  <div id="ver">Verzió: v62 (Haza gomb, „mi fér bele négyig”, fénykép és zene hanggal)</div>
  </div>
 </div></div>
 <div class="dlg" id="dlgHist"><div class="box">
@@ -3087,7 +3088,7 @@ function syncPayload(){
 const payloadText = o => canon({routes: o.routes || [], book: o.book || [], del: o.del || {}, epoch: o.epoch || 0, jobs: o.jobs || [], jdel: o.jdel || {}, kbt: o.kbt || {}, bl: o.bl || {}, vm: o.vm || 0});
 function replaceFromRemote(inc){
   const act = new Map(DB.routes.map(r => [r.id, r.activeId]));
-  DB = normDB({routes: JSON.parse(JSON.stringify(inc.routes || [])), book: JSON.parse(JSON.stringify(inc.book || [])), del: JSON.parse(JSON.stringify(inc.del || {})), ...(Array.isArray(inc.jobs) ? JSON.parse(JSON.stringify({jobs: inc.jobs, jdel: inc.jdel || {}})) : {}), ...(inc.kbt ? {kbt: JSON.parse(JSON.stringify(inc.kbt))} : {}), ...(inc.bl ? {bl: JSON.parse(JSON.stringify(inc.bl))} : {}), cur: S.id});
+  DB = normDB({routes: JSON.parse(JSON.stringify(inc.routes || [])), book: JSON.parse(JSON.stringify(inc.book || [])), del: JSON.parse(JSON.stringify(inc.del || {})), ...(Array.isArray(inc.jobs) ? JSON.parse(JSON.stringify({jobs: inc.jobs, jdel: inc.jdel || {}})) : {}), ...(inc.kbt ? {kbt: JSON.parse(JSON.stringify(inc.kbt))} : {}), ...(inc.bl ? {bl: JSON.parse(JSON.stringify(inc.bl))} : {}), ...(inc.vm ? {vm: +inc.vm} : {}), cur: S.id});
   DB.routes.forEach(r => { r.activeId = act.get(r.id) || null; });
   S = DB.routes.find(r => r.id === DB.cur) || DB.routes[0];
   rebuildHash();
@@ -3779,14 +3780,14 @@ function hgHelyek(){
 /* A mostani megálló a kérdésekhez („mi a következő”, „hány van még hátra”, „mi a jegyzet”). */
 function hgItt(){
   const c = curStop(), k = hgKov(); if (!c) return {};
-  return {id: String(c.id), nev: c.name, nt: (c.note || "").replace(/\s+/g, " ").trim(), ntu: (c.note || "").trim().split("\n").pop().trim(), kov: k ? k.name : "", kesz: !!c.done, ml: needMl(c), van: !!(c.kt && c.ml && !isSgn(c)), hatra: orderFrom(c).filter(p => !p.done && !p.isEnd && !skipped(p)).length};
+  return {id: String(c.id), nev: c.name, nt: (c.note || "").replace(/\s+/g, " ").trim(), ntu: (c.note || "").trim().split("\n").pop().trim(), kov: k ? k.name : "", kesz: !!c.done, ml: needMl(c), ph: (c.photos || []).length, van: !!(c.kt && c.ml && !isSgn(c)), hatra: orderFrom(c).filter(p => !p.done && !p.isEnd && !skipped(p)).length};
 }
 /* Előzmények és darabszámok a kérdésekhez, a statisztika szabályai szerint. Szenzorcsere: elvégzett szenzorjavítás; a kézzel beírt dátum csak a „mikor volt” kérdésnél számít.
    ut, ossz: {cs, hi, ka: {év: db}, es: most esedékes csere, van: {év: van-e bármilyen lap}}; m: a mostani útvonal megállói. */
 /* A legutóbbi munkalap napja, és a legutóbbi két mért érték. */
 function hgMert(o){
   const l = o.e.filter(x => x.ml.d), u = l[l.length - 1], sz = v => v !== "" && v != null && isFinite(v), m = l.filter(x => sz(x.ml.tav) || sz(x.ml.sca)).pop();
-  return {...(u ? {ld: u.ml.d} : {}), ...(m ? {lm: m.ml.d, ...(sz(m.ml.tav) ? {lt: +m.ml.tav} : {}), ...(sz(m.ml.sca) ? {ls: +m.ml.sca} : {})} : {})};
+  return {...(u ? {ld: u.ml.d, ...(u.ml.by ? {lb: u.ml.by} : {})} : {}), ...(m ? {lm: m.ml.d, ...(sz(m.ml.tav) ? {lt: +m.ml.tav} : {}), ...(sz(m.ml.sca) ? {ls: +m.ml.sca} : {})} : {})};
 }
 function hgTenyek(){
   const db = l => {
@@ -3804,7 +3805,7 @@ function hgTenyek(){
   /* Az útvonalak a kör hangos indításához: db megálló, regi kitöltött lap, kt a futó kör, hib a javítandók. */
   const k = DB.routes.filter(r => r.stops.length).map(r => ({id: r.id, n: r.name, ...hgKorAll(r), ...hgJavit(r), st: db(l.filter(o => o.routes.has(r)))}));
   const nap = d => d ? new Date(d + "T12:00").toLocaleDateString("hu-HU", {month: "long", day: "numeric"}) : "", egy = s => (s || "").replace(/\s+/g, " ").trim();
-  const o = {munkak: DB.jobs.filter(j => !j.done).sort(jobSort).map(j => ({id: j.id, n: egy(j.name), hol: egy(j.place), who: j.who || "", desc: egy(j.desc).slice(0, 400), due: nap(j.due), urg: j.urg ? 1 : 0, cont: egy(j.cont), tel: egy(j.tel)})),
+  const o = {munkak: DB.jobs.filter(j => !j.done).sort(jobSort).map(j => ({id: j.id, n: egy(j.name), hol: egy(j.place), who: j.who || "", desc: egy(j.desc).slice(0, 400), due: nap(j.due), dd: j.due || "", urg: j.urg ? 1 : 0, cont: egy(j.cont), tel: egy(j.tel)})),
     esed: esedKell().map(e => e.r.name), javit: javOssz([S]).lista.map(x => x.p.name), csere: S.stops.filter(szDue).map(p => p.name), most: {n: S.name, db: S.stops.length, kesz: S.stops.filter(p => p.done).length, ...hgUt()}};
   const d = {}, ls = +localStorage.getItem("lastSync"); S.stops.forEach(p => { if (p.dev && (p.dev.tip || p.dev.id)) d[p.id] = {t: egy(p.dev.tip), a: egy(p.dev.id)}; });
   Object.assign(o, {d, v: APP_BUILD, sz: ls ? new Date(ls).toLocaleString("hu-HU", {month: "long", day: "numeric", hour: "numeric", minute: "2-digit"}) : ""});
@@ -3813,16 +3814,19 @@ function hgTenyek(){
 const hgTiszta = s => (s || "").replace(TC, "").replace(NB, "").replace(SC, "").replace(/\s+/g, " ").trim();
 /* nap: ami ma készült el; kr: a jegyzetek és megjegyzések a kereséshez; lv: a nyitott útvonal kitöltött lapjainak értékei; lu: ugyanitt a megállók lapjai, ha hanggal egy másik megállóét kérik; oh: ennek a készüléknek az otthona. */
 function hgNap(t){
-  const e0 = new Date(t + "T00:00").getTime(), l = [], kr = [], lv = {}; let db = 0;
+  const e0 = new Date(t + "T00:00").getTime(), l = [], kr = [], lv = {}, hn = {}, e14 = e0 - 14 * 864e5; let db = 0, elso = 0;
+  const hnap = d => { const x = new Date(d), k = x.getFullYear() + "-" + String(x.getMonth() + 1).padStart(2, "0") + "-" + String(x.getDate()).padStart(2, "0"); return hn[k] = hn[k] || {db: 0, hk: 0, jav: 0, h: [], u: []}; };
   DB.routes.forEach(r => r.stops.forEach(p => {
-    if (p.done && p.doneAt >= e0) db++;
+    if (p.done && p.doneAt >= e0) { db++; if (!elso || p.doneAt < elso) elso = p.doneAt; }
+    if (p.done && p.doneAt >= e14) { const o = hnap(p.doneAt); o.db++; if (!o.u.includes(r.name)) o.u.push(r.name); if (p.ml && p.kt === "hk") { o.hk++; if (hibaK(p.ml).length) o.h.push(p.name); } else if (p.ml && p.kt) o.jav++; }
     if (p.ml && p.ml.d === t) l.push({n: p.name, k: p.kt, h: alkOf(p.ml), el: hgTiszta(p.ml.el).slice(0, 120)});
     const nt = (p.note || "").replace(/\s+/g, " ").trim(); if (nt) kr.push({n: p.name, d: "", t: nt.slice(0, 200)});
     [p.ml, p.hk, ...(p.hist || []).map(x => x.ml)].forEach(m => { const el = m ? hgTiszta(m.el) : ""; if (el && !kr.some(x => x.n === p.name && x.t === el.slice(0, 200))) kr.push({n: p.name, d: m.d || "", t: el.slice(0, 200)}); });
   }));
   const lu = {}; S.stops.forEach(p => { if (p.ml) lv[p.id] = [p.ml.tav ?? null, p.ml.sca ?? null, hgZart(p)]; const u = hgUres(p); if (u) lu[p.id] = u; });
   const oh = hgOtthon();
-  return {nap: {db, l, mk: DB.jobs.filter(j => j.done && j.doneAt >= e0).map(j => j.name)}, kr: kr.sort((a, b) => (b.d || "9") < (a.d || "9") ? -1 : 1).slice(0, 400), lv, lu, ...(oh ? {oh} : {})};
+  const ed = elso ? new Date(elso) : null;
+  return {hn, nap: {db, l, ...(ed ? {e: ed.getHours() * 60 + ed.getMinutes()} : {}), mk: DB.jobs.filter(j => j.done && j.doneAt >= e0).map(j => j.name)}, kr: kr.sort((a, b) => (b.d || "9") < (a.d || "9") ? -1 : 1).slice(0, 400), lv, lu, ...(oh ? {oh} : {})};
 }
 /* Az otthon csak ezen a készüléken van meg: a közös szinkronba és a mentésbe nem kerül bele. */
 const hgOtthon = () => { try { const o = JSON.parse(localStorage.getItem("hgOtthon")); return o && isFinite(o.lat) ? o : null; } catch(e) { return null; } };
@@ -3985,10 +3989,20 @@ function hgPipa(o){
   const p = S.stops.find(x => String(x.id) === String(o.id)); if (!p || !!p.done === !!o.kesz) return;
   const snap = snapDB(); setDone(p, !!o.kesz); save(); draw(); toast((o.kesz ? "Kész: " : "Újra nyitva: ") + p.name, snap); hgHelyek(); hgEnv();
 }
+/* „Fényképezd le”: a kamera csak látható oldalról nyílik meg, ezért megvárja, amíg az app előre jön. */
+function hgFoto(o){
+  if (document.hidden) { const f = () => { if (document.hidden) return; document.removeEventListener("visibilitychange", f); setTimeout(() => hgFoto(o), 600); }; document.addEventListener("visibilitychange", f); return; }
+  const p = (DB.routes.find(r => r.id === o.rid) || S).stops.find(x => String(x.id) === String(o.id)); if (p) addPhotoTo(p, "CAMERA", () => { toast("Kép mentve: " + p.name); hgEnv(); });
+}
+function hgHaza(){
+  const o = hgOtthon(); if (o) { navigal({id: "", name: "Otthon", lat: o.lat, lon: o.lon}); return; }
+  toast("Előbb add meg az otthonod."); $("hangBtn").onclick(); setTimeout(() => $("hgOc").scrollIntoView({block: "center"}), 300);
+}
 function hgNyit(o){
+  if (o.mi === "szinkmost") { gdSync("bar"); return; }
   document.querySelectorAll(".dlg.open").forEach(d => d.classList.remove("open")); hgMutat("");
   if (o.mi === "jo") return openJo(S);
-  const b = $({hist: "histBtn", jegyzet: "notesBtn", menu: "menuBtn", xl: "xlBtn", utak: "routeBtn", szink: "syncBtn"}[o.mi]); if (b && b.onclick) b.onclick();
+  const b = $({hist: "histBtn", jegyzet: "notesBtn", menu: "menuBtn", xl: "xlBtn", utak: "routeBtn", szink: "syncBtn", bl: "blBtn"}[o.mi]); if (b && b.onclick) b.onclick();
 }
 function hgMunkaKesz(o){
   const j = jobFind(o.id); if (!j) return;
@@ -4038,13 +4052,14 @@ async function hgPoll(){ await hgCall("allapot"); if (hgOn()) blElso(); if (hgOn
 if (HG) {
   const f = (n, h) => { try { HG.addListener(n, h); } catch(e) {} };
   f("allapot", o => hgAllapot(o.a, o.s || "")); f("szaj", o => { hg.sz = o.g || null; hg.ms = o.ms; hg.t0 = performance.now(); }); f("tolt", hgTolt); f("ment", hgMent);
-  f("munkalap", o => { const p = o && o.id ? S.stops.find(x => String(x.id) === String(o.id)) : curStop(); if (p) openMl(p); }); f("kovetkezo", () => { const n = hgKov(); if (n) navigalStop(n); }); f("navigal", hgNavigal); f("kesz", hgKesz); f("mutat", o => hgMutat(o.e)); f("kor", hgKor); f("jegyzet", hgJegyzet); f("ujmunka", hgUjMunka); f("munkahely", hgMunkaHely); f("munkament", hgMunkaMent); f("jegyzettorol", hgJegyzetTorol); f("vissza", hgVissza); f("pipa", hgPipa); f("sorrend", hgSorrend); f("atir", hgAtir); f("lista", hgLista); f("visszavon", () => undoLast()); f("otthon", hgOtthonJott); f("nyit", hgNyit); f("munkakesz", hgMunkaKesz); f("lapcsuk", hgLapCsuk);
+  f("munkalap", o => { const p = o && o.id ? S.stops.find(x => String(x.id) === String(o.id)) : curStop(); if (p) openMl(p); }); f("kovetkezo", () => { const n = hgKov(); if (n) navigalStop(n); }); f("navigal", hgNavigal); f("kesz", hgKesz); f("mutat", o => hgMutat(o.e)); f("kor", hgKor); f("jegyzet", hgJegyzet); f("ujmunka", hgUjMunka); f("munkahely", hgMunkaHely); f("munkament", hgMunkaMent); f("jegyzettorol", hgJegyzetTorol); f("vissza", hgVissza); f("pipa", hgPipa); f("sorrend", hgSorrend); f("atir", hgAtir); f("lista", hgLista); f("visszavon", () => undoLast()); f("otthon", hgOtthonJott); f("nyit", hgNyit); f("foto", hgFoto); f("munkakesz", hgMunkaKesz); f("lapcsuk", hgLapCsuk);
   f("valaszthato", o => { const l = $("hgL"); l.innerHTML = ""; (o.l || []).forEach((n, i) => { const b = document.createElement("button"); b.className = "btn"; b.textContent = (i + 1) + ". " + n; b.onclick = () => { l.innerHTML = ""; hgCall("valaszt", {n: i}); }; l.append(b); }); });
   f("letoltes", o => { hg.le = o.kesz; hgDlg(); }); f("letoltve", o => { hg.st = o; hgKi(); });
   new ResizeObserver(hgHely).observe($("hgp")); new ResizeObserver(hgHely).observe($("sheet")); { const o = new MutationObserver(hgHely); document.querySelectorAll(".dlg").forEach(d => o.observe(d, {attributes: true, attributeFilter: ["class"]})); }
   new MutationObserver(hgEnv).observe($("dlgMl"), {attributes: true, attributeFilter: ["class"]});
   $("dlgMl").addEventListener("input", hgEnv); $("dlgMl").addEventListener("change", hgEnv); $("dlgMl").addEventListener("click", hgEnv);
   document.addEventListener("visibilitychange", () => { if (!document.hidden) hgPoll(); }); setInterval(hgToken, 5 * 60 * 1000);
+  $("hazaBtn").style.display = ""; $("hazaBtn").onclick = hgHaza;
   $("mic").onclick = $("mlMic").onclick = $("hgX").onclick = async () => { await hgToken(); hgCall("gomb"); };
   $("hangBtn").onclick = async () => { document.querySelectorAll(".dlg.open").forEach(d => d.classList.remove("open")); open("dlgHang"); $("hgPr").textContent = ""; hgFelv(); await hgCall("allapot"); hgDlg(); };
   $("hgBe").onclick = async () => {
