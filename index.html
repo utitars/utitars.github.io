@@ -150,7 +150,7 @@ input:disabled{opacity:.5}
 .leaflet-control-zoom{display:none}
 .leaflet-control-attribution{font-size:9px}
 .leaflet-marker-draggable{cursor:grab}
-#hgp{position:fixed;left:10px;right:10px;bottom:calc(10px + env(safe-area-inset-bottom));max-width:560px;margin:0 auto;z-index:3500;display:none;align-items:center;gap:12px;padding:10px 12px;background:#0a3552;color:#fff;border-radius:2px;box-shadow:0 6px 24px rgba(0,0,0,.45)}#hgp.on{display:flex}.hgmut{outline:4px solid #d9651a!important;outline-offset:2px;animation:hgmut 1s infinite alternate}#map.hgmut,.dlg .hgmut{outline-offset:-4px}@keyframes hgmut{to{outline-color:#8fd3f4}}#hgFel{display:none;position:absolute;left:8px;top:2px;bottom:calc(env(safe-area-inset-bottom) + 6px);right:180px;z-index:2;align-items:center;gap:8px;padding:0 10px;background:#d9651a;color:#fff;font-weight:700;line-height:1.2;pointer-events:none}#hgFel.on{display:flex}#hgFel svg{width:26px;height:26px;flex:none;animation:hgfel .8s infinite alternate}@keyframes hgfel{from{transform:translateY(7px)}to{transform:translateY(-7px)}}#sheet:has(#hgFel.on){animation:hgsav .8s infinite alternate}@keyframes hgsav{to{transform:translateY(-6px)}}.hgfv{display:flex;gap:10px;align-items:flex-start;padding:8px 0;border-top:1px solid rgba(127,127,127,.35)}.hgfv .btn{flex:none}.hgfv small{display:block;overflow-wrap:anywhere}#hgH{display:block;opacity:.75;margin-top:2px}body.hgon .dlg{bottom:var(--hgh)}body.hgon .box{max-height:calc(100vh - var(--hgh) - 28px)}#hgp .mx{align-self:flex-start;background:none!important;border:0;color:#fff;font-size:18px;min-width:40px;min-height:40px}#hgp canvas{flex:none;width:96px;height:96px}#hgp>div{flex:1;min-width:0}#hgp b{font-size:12px;color:#8fd3f4}#hgp p{margin:2px 0 0;font-size:17px;line-height:1.35;overflow-wrap:anywhere}#hgp .mx{align-self:flex-start;color:#fff}#hgL .btn{width:100%;margin-top:6px;text-align:left}
+#hgp{position:fixed;left:10px;right:10px;bottom:calc(10px + env(safe-area-inset-bottom));max-width:560px;margin:0 auto;z-index:3500;display:none;align-items:center;gap:12px;padding:10px 12px;background:#0a3552;color:#fff;border-radius:2px;box-shadow:0 6px 24px rgba(0,0,0,.45)}#hgp.on{display:flex}.hgmut{outline:4px solid #d9651a!important;outline-offset:2px;animation:hgmut 1s infinite alternate}#map.hgmut,.dlg .hgmut{outline-offset:-4px}@keyframes hgmut{to{outline-color:#8fd3f4}}#hgFel{display:none;position:absolute;left:8px;top:2px;bottom:calc(env(safe-area-inset-bottom) + 6px);right:180px;z-index:2;align-items:center;gap:8px;padding:0 10px;background:#d9651a;color:#fff;font-weight:700;line-height:1.2;pointer-events:none}#hgFel.on{display:flex}#hgFel svg{width:26px;height:26px;flex:none;animation:hgfel .8s infinite alternate}@keyframes hgfel{from{transform:translateY(7px)}to{transform:translateY(-7px)}}#sheet:has(#hgFel.on){animation:hgsav .8s infinite alternate}@keyframes hgsav{to{transform:translateY(-6px)}}.hgfv{display:flex;gap:10px;align-items:flex-start;padding:8px 0;border-top:1px solid rgba(127,127,127,.35)}.hgfv .btn{flex:none}.hgfv small{display:block;overflow-wrap:anywhere}#hgH{display:block;opacity:.75;margin-top:2px}body.hgon .dlg{bottom:var(--hgh)}body.hgon .box{max-height:calc(100vh - var(--hgh) - 28px)}#hgp .mx{align-self:flex-start;background:none!important;border:0;color:#fff;font-size:18px;min-width:40px;min-height:40px}#hgp canvas{flex:none;width:96px;height:96px}#hgp>div{flex:1;min-width:0}#hgp b{font-size:12px;color:#8fd3f4}#hgp p{margin:2px 0 0;font-size:17px;line-height:1.35;overflow-wrap:anywhere}#hgp .mx{align-self:flex-start;color:#fff}#hgL{max-height:46vh;overflow-y:auto}#hgL .btn{width:100%;margin-top:6px;text-align:left}
 .dlg{position:fixed;inset:0;z-index:3000;background:rgba(0,0,0,.55);display:none;align-items:center;justify-content:center;padding:14px}
 .dlg.open{display:flex}
 .box{background:var(--bg);border-radius:2px;width:min(100%,520px);max-height:90vh;overflow:auto;padding:18px;box-shadow:var(--shadow)}
@@ -406,7 +406,7 @@ body.web .noweb{display:none}
   <button class="mi noweb" id="updBtn"><em><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12a9 9 0 0 1 9-9 9.75 9.75 0 0 1 6.74 2.74L21 8"/><path d="M21 3v5h-5"/><path d="M21 12a9 9 0 0 1-9 9 9.75 9.75 0 0 1-6.74-2.74L3 16"/><path d="M8 16H3v5"/></svg></em><p><span>Frissítés keresése</span><small>Új verzió a telefonra</small></p></button>
   <button class="mi" id="temaBtn"><em><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2v2"/><path d="M14.837 16.385a6 6 0 1 1-7.223-7.222c.624-.147.97.66.715 1.248a4 4 0 0 0 5.26 5.259c.589-.255 1.396.09 1.248.715"/><path d="M16 12a4 4 0 0 0-4-4"/><path d="m19 5-1.256 1.256"/><path d="M20 12h2"/></svg></em><p><span>Megjelenés: készülék szerint</span><small>Koppints a váltáshoz: készülék szerint, világos, sötét</small></p></button>
   </div>
-  <div id="ver">Verzió: v55 (kitöltött lapot is módosít)</div>
+  <div id="ver">Verzió: v57 (autóra váltás után is folytatja)</div>
  </div>
 </div></div>
 <div class="dlg" id="dlgHist"><div class="box">
@@ -699,7 +699,6 @@ body.web .noweb{display:none}
  <div id="mlF"></div>
  <label class="cbrow" data-hk><input type="checkbox" id="mlEg">Szerződésen kívül eső egyéb hiba</label>
  <label class="cbrow" data-hk><input type="checkbox" id="mlTc">Távadó hibás, cseréje javasolt</label>
- <label class="cbrow" data-hk><input type="checkbox" id="mlSc">Szenzor élettartama lejár, cseréje javasolt</label>
  <label for="mlEl" id="mlElL"></label>
  <textarea id="mlEl" rows="2" style="min-height:60px"></textarea>
  <label for="mlNt">📝 Jegyzet (csak a Jegyzetek menüben, az Excelbe nem kerül)</label>
@@ -3359,7 +3358,7 @@ function openMl(p){
   $("mlHk").style.display = jav && hkOther(p) ? "" : "none"; $("mlHk").textContent = "Egyéb feltárt hiba: " + hkOther(p);
   $("mlFh").textContent = jav ? "Elvégzett javítás" + (faultsOf(p.hk).length ? " (piros: ezt kell javítani)" : "") : "Szerződés szerint javítható hibajelenség";
   const box = $("mlF"); box.innerHTML = "";
-  HIBAK.forEach(([k, t]) => { const l = document.createElement("label"); l.className = "cbrow"; const c = document.createElement("input"); c.type = "checkbox"; c.id = "mlF_" + k; c.checked = !!(m.f && m.f[k]); const need = jav && p.hk && ((p.hk.f && p.hk.f[k]) || (k === "sz" && SC.test(p.hk.el || ""))); if (need) l.classList.add("need"); l.classList.toggle("ok", c.checked); c.onchange = () => { l.classList.toggle("ok", c.checked); if (!jav && k === "sz" && c.checked && $("mlSc").checked) { $("mlSc").checked = false; mlText(false, SC); } if (k === "sz" || k === "lb") mlPpm(); }; l.append(c, t); box.append(l); });
+  HIBAK.forEach(([k, t]) => { const l = document.createElement("label"); l.className = "cbrow"; const c = document.createElement("input"); c.type = "checkbox"; c.id = "mlF_" + k; c.checked = !!(m.f && m.f[k]); const need = jav && p.hk && ((p.hk.f && p.hk.f[k]) || (k === "sz" && SC.test(p.hk.el || ""))); if (need) l.classList.add("need"); l.classList.toggle("ok", c.checked); c.onchange = () => { l.classList.toggle("ok", c.checked); if (k === "sz" || k === "lb") mlPpm(); }; l.append(c, t); box.append(l); });
   document.querySelectorAll("#dlgMl [data-hk]").forEach(e => e.style.display = jav ? "none" : "");
   $("mlNt").value = p.note || "";
   $("mlEg").checked = !!m.eg; $("mlEl").value = m.el || ""; $("mlElL").textContent = jav ? "Megjegyzés a javításhoz" : "Egyéb hiba leírása";
@@ -3368,9 +3367,9 @@ function openMl(p){
   const s = v => v == null ? "" : String(v).replace(".", ",");
   $("mlTav").readOnly = $("mlSca").readOnly = false;
   const v0 = p.ml ? m : {}; $("mlTav").value = s(v0.tav); $("mlSca").value = s(v0.sca);
-  const bj = m.bj != null ? m.bj : NB.test(m.el || "") ? 0 : m.tav != null && m.sca != null ? 1 : null; mlAutoBj = false; mlBoth = m.tav != null && m.sca != null; $("mlBj1").checked = bj === 1; $("mlNb").checked = bj === 0; $("mlTc").checked = TC.test(m.el || ""); $("mlSc").checked = SC.test(m.el || "");
+  const bj = m.bj != null ? m.bj : NB.test(m.el || "") ? 0 : m.tav != null && m.sca != null ? 1 : null; mlAutoBj = false; mlBoth = m.tav != null && m.sca != null; $("mlBj1").checked = bj === 1; $("mlNb").checked = bj === 0; $("mlTc").checked = TC.test(m.el || "");
   /* Szenzor kora: ha a következő karbantartásig lejár, új lapon magától bejelöljük a cserét. */
-  { const o = histBy(p), s = szenzor(o), e = $("mlSz"); e.textContent = szText(s); e.className = s.due ? "warn" : "mlinfo"; e.onclick = () => openDev(devKey(p)); mlCtx.due = !jav && s.due; if (mlCtx.due && !p.ml) { $("mlSc").checked = true; mlText(true, SC, SZCS); } }
+  { const o = histBy(p), s = szenzor(o), e = $("mlSz"); e.textContent = szText(s); e.className = s.due ? "warn" : "mlinfo"; e.onclick = () => openDev(devKey(p)); }
   mlPpm();
   $("mlD").value = m.d || today();
   $("mlBy").textContent = m.by ? "Kitöltötte: " + m.by : "";
@@ -3379,7 +3378,7 @@ function openMl(p){
   $("mlStatus").textContent = "";
   open("dlgMl");
 }
-$("mlOk").onclick = () => { HIBAK.forEach(([k]) => $("mlF_" + k).checked = false); mlPpm(); $("mlEg").checked = false; $("mlEl").value = ""; $("mlNb").checked = $("mlTc").checked = $("mlSc").checked = false; $("mlKal").checked = $("mlMv").checked = true; if (mlCtx.due) { $("mlSc").checked = true; mlText(true, SC, SZCS); } };
+$("mlOk").onclick = () => { HIBAK.forEach(([k]) => $("mlF_" + k).checked = false); mlPpm(); $("mlEg").checked = false; $("mlEl").value = ""; $("mlNb").checked = $("mlTc").checked = false; $("mlKal").checked = $("mlMv").checked = true; };
 /* Az egyéb hiba választható szövegei a leírásba (és onnan a Megjegyzésbe) kerülnek; kikapcsoláskor kikerülnek onnan. */
 const NB = /\s*nincs bejelzés\.?/i, TC = /\s*távadó hibás, cseréje javasolt\.?/i, SC = /\s*szenzor élettartama lejár, cseréje javasolt\.?/i;
 function mlText(on, re, t){
@@ -3387,7 +3386,6 @@ function mlText(on, re, t){
   if (on) { $("mlEg").checked = true; if (!had) e.value = (e.value.trim() + " " + t).trim(); }
   else if (had) { e.value = e.value.replace(re, "").trim(); if (!e.value) $("mlEg").checked = false; }
 }
-$("mlSc").onchange = () => mlText($("mlSc").checked, SC, SZCS);
 $("mlTc").onchange = () => mlText($("mlTc").checked, TC, "Távadó hibás, cseréje javasolt.");
 function mlBj(v){ $("mlBj1").checked = v === 1; $("mlNb").checked = v === 0; mlText(v === 0, NB, "Nincs bejelzés."); }
 $("mlBj1").onchange = () => { mlAutoBj = false; mlBj($("mlBj1").checked ? 1 : null); };
@@ -3493,7 +3491,7 @@ function hgAllapot(m, s){
   [m, hg.e] = (m + ":").split(":");
   hg.m = m; const al = m === "alszik", e = $("hgp");
   if (m !== "beszel") hg.sz = [];
-  if (al || m !== "beszel" && m !== "figyel") $("hgL").innerHTML = al ? "" : $("hgL").innerHTML;
+  if (al) $("hgL").innerHTML = ""; // a lista addig él, amíg a párbeszéd; újraírni nem szabad, mert a gombok elvesztik a koppintást
   if (m === "proba") { $("hgPr").textContent = s; setTimeout(hgFelv, 500); hg.m = "alszik"; e.classList.remove("on"); return; }
   if (m === "hiba") { e.classList.remove("on"); return toast(s); }
   $("hgT").textContent = m === "gondol" ? (s ? "„" + s + "”" : "…") : s; $("hgA").textContent = {figyel: "Hallgatlak", gondol: "Értelmezem", beszel: "Utitárs"}[m] || ""; if (al) { hg.h = ""; hgMutat(""); } else if (m === "gondol" && s) hg.h = s;
@@ -3511,20 +3509,20 @@ function hgLap(){
   const jav = mlCtx.jav, p = findStop(mlCtx) || {}, o = {jav, f: {}, el: $("mlEl").value, nt: $("mlNt").value}, v = (id, k) => { const t = $(id).value.trim().replace(",", "."); if (/^-?\d+(\.\d+)?$/.test(t)) o[k] = +t; };
   HIBAK.forEach(([k]) => o.f[k] = $("mlF_" + k).checked ? 1 : 0); v("mlTav", "tav"); v("mlSca", "sca");
   if (jav) return {...o, zar: $("mlTav").readOnly, hkf: hgHkf(p)};
-  for (const [id, k] of [["mlEg", "eg"], ["mlKal", "kal"], ["mlMv", "mv"], ["mlTc", "tc"], ["mlSc", "sc"]]) o[k] = $(id).checked ? 1 : 0;
+  for (const [id, k] of [["mlEg", "eg"], ["mlKal", "kal"], ["mlMv", "mv"], ["mlTc", "tc"]]) o[k] = $(id).checked ? 1 : 0;
   if ($("mlBj1").checked) o.bj = 1; else if ($("mlNb").checked) o.bj = 0;
   return o;
 }
 const hgHkf = p => HIBAK.map(x => x[0]).filter(k => p.hk && ((p.hk.f && p.hk.f[k]) || (k === "sz" && SC.test(p.hk.el || ""))));
 /* A már kitöltött lap értékei; hanggal ezt is meg lehet nyitni és módosítani. */
-const hgKitoltott = p => { const m = p.ml || {}, o = {f: {}, el: m.el || ""}; HIBAK.forEach(([k]) => o.f[k] = m.f && m.f[k] ? 1 : 0); for (const k of ["tav", "sca", "bj"]) if (m[k] != null) o[k] = m[k]; if (p.kt !== "jav") { for (const k of ["eg", "kal", "mv"]) o[k] = m[k] ? 1 : 0; o.tc = TC.test(o.el) ? 1 : 0; o.sc = SC.test(o.el) ? 1 : 0; } return o; };
+const hgKitoltott = p => { const m = p.ml || {}, o = {f: {}, el: m.el || ""}; HIBAK.forEach(([k]) => o.f[k] = m.f && m.f[k] ? 1 : 0); for (const k of ["tav", "sca", "bj"]) if (m[k] != null) o[k] = m[k]; if (p.kt !== "jav") { for (const k of ["eg", "kal", "mv"]) o[k] = m[k] ? 1 : 0; o.tc = TC.test(o.el) ? 1 : 0; } return o; };
 /* A soron következő megálló lapja: ha hanggal kérik, ezzel nyílik. */
 function hgUres(p){
   if (!p || !p.kt || isSgn(p) || !needMl(p) && !p.ml) return null;
   if (p.ml) return {jav: p.kt === "jav", ...hgKitoltott(p), nt: p.note || "", ...(p.kt === "jav" ? {hkf: hgHkf(p)} : {})};
   const jav = p.kt === "jav", h = hkPpm(p), o = {jav, f: {}, el: "", nt: p.note || ""};
   if (jav) return {...o, ...h, zar: h.tav != null, hkf: hgHkf(p)};
-  return szenzor(histBy(p)).due ? {...o, sc: 1, eg: 1, el: SZCS} : o;
+  return o;
 }
 const hgKov = () => { const c = curStop(); return c && orderFrom(c).find(p => p !== c && !p.done && !p.isEnd); };
 function hgEnv(){
@@ -3537,7 +3535,7 @@ function hgHelyek(){
   hg.hT = setTimeout(() => {
     try { const k = JSON.stringify(hgTenyek()); if (k !== hg.tV) { hg.tV = k; hgCall("tenyek", {t: k}); } } catch(e) {}
     const l = [], ok = p => p && p.name && isFinite(p.lat) && isFinite(p.lon);
-    [S, ...DB.routes.filter(r => r !== S)].forEach(r => r.stops.forEach((p, i) => { if (ok(p)) l.push({...(r === S ? {sor: i + 1} : {}), id: String(p.id), rid: r.id, ut: r.name, name: p.name, lat: +p.lat, lon: +p.lon, kesz: p.done ? 1 : 0, ...(r === S ? {note: (p.note || "").replace(/\s+/g, " ").trim(), ml: ovMl(p)} : {})}); }));
+    [S, ...DB.routes.filter(r => r !== S)].forEach(r => r.stops.forEach((p, i) => { if (ok(p)) l.push({...(r === S ? {sor: i + 1} : {ssz: i + 1}), id: String(p.id), rid: r.id, ut: r.name, name: p.name, lat: +p.lat, lon: +p.lon, kesz: p.done ? 1 : 0, ...(r === S ? {note: (p.note || "").replace(/\s+/g, " ").trim(), ml: ovMl(p)} : {})}); }));
     DB.jobs.forEach(j => { if (!j.done && ok(j)) l.push({id: "J:" + j.id, rid: "", ut: "Munka", name: j.name, lat: +j.lat, lon: +j.lon}); });
     (DB.book || []).forEach(b => { if (ok(b)) l.push({id: "", rid: "", ut: "", name: b.name, lat: +b.lat, lon: +b.lon}); });
     const t = JSON.stringify(l); if (t === hg.hV) return; hg.hV = t; hgCall("helyek", {lista: t, ut: S.id});
@@ -3623,7 +3621,7 @@ function hgTolt(v){
   for (const [id, k] of [["mlTav", "tav"], ["mlSca", "sca"]]) if (k in v && !$(id).disabled && !$(id).readOnly) $(id).value = v[k] == null ? "" : String(v[k]).replace(".", ",");
   mlAuto();
   if ("nt" in v) $("mlNt").value = v.nt; if ("el" in v) $("mlEl").value = v.el;
-  if (!jav) { if ("eg" in v) $("mlEg").checked = !!v.eg; if (v.tc) ki("mlTc", true); if (v.sc) ki("mlSc", true); if ("bj" in v) { mlAutoBj = false; mlBj(v.bj); } }
+  if (!jav) { if ("eg" in v) $("mlEg").checked = !!v.eg; if ("tc" in v) ki("mlTc", !!v.tc); if ("bj" in v) { mlAutoBj = false; mlBj(v.bj); } }
   hgEnv();
 }
 async function hgMent(){
@@ -3653,6 +3651,8 @@ function hgKesz(o){
 }
 function hgNavigal(o){
   document.querySelectorAll(".dlg.open").forEach(d => d.classList.remove("open"));
+  const u = o.valt && o.rid !== S.id && DB.routes.find(x => x.id === o.rid); if (u) switchRoute(u);
+  if (o.itt) { const q = S.stops.find(x => String(x.id) === o.id); if (q) { S.activeId = q.id; save(); draw(); hgHelyek(); hgEnv(); } return; }
   const j = o.id && o.id.startsWith("J:") ? jobFind(o.id.slice(2)) : null, p = o.rid === S.id && S.stops.find(x => String(x.id) === o.id);
   if (p) navigalStop(p); else navigal(j || {id: "", name: o.name, lat: o.lat, lon: o.lon});
 }
@@ -4312,7 +4312,7 @@ const noDev = f => DB.routes.flatMap(r => r.stops.filter(p => p.kt && p.ml && !p
 /* ---------- Kör lezárása, átemelő-előzmények, szenzor-élettartam ---------- */
 /* p.hist = lezárt körök lapjai: [{z: lezárás ideje, kt: "hk"|"jav", ml, rend, dr: az eszköz akkori Excel-megrendelésszáma}], p.szd = kézzel megadott szenzor-beépítési dátum.
    A szenzor gyári élettartama 2 év, karbantartás félévente van: ha a következő karbantartásig lejár, most kell cserélni. Sikeres szenzorjavítás (jav lap, f.sz) után újraindul a számolás. */
-const SZ_ELET = 24, KARB = 6, SZCS = "Szenzor élettartama lejár, cseréje javasolt.";
+const SZ_ELET = 24, KARB = 6;
 const addMon = (s, n) => { const [y, m, d] = s.split("-").map(Number), t = new Date(y, m - 1 + n, 1), l = new Date(t.getFullYear(), t.getMonth() + 1, 0).getDate(); return `${t.getFullYear()}-${String(t.getMonth() + 1).padStart(2, "0")}-${String(Math.min(d, l)).padStart(2, "0")}`; };
 const monBetween = (a, b) => Math.round((Date.parse(b) - Date.parse(a)) / 864e5 / 30.44);
 const devKey = p => p.dev && p.dev.id ? "d" + p.dev.id : "s" + sKey(p);
