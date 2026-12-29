@@ -416,7 +416,7 @@ body.web .noweb{display:none}
   <button class="mi noweb" id="updBtn"><em><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12a9 9 0 0 1 9-9 9.75 9.75 0 0 1 6.74 2.74L21 8"/><path d="M21 3v5h-5"/><path d="M21 12a9 9 0 0 1-9 9 9.75 9.75 0 0 1-6.74-2.74L3 16"/><path d="M8 16H3v5"/></svg></em><p><span>Frissítés keresése</span><small>Új verzió a telefonra</small></p></button>
   <button class="mi" id="temaBtn"><em><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2v2"/><path d="M14.837 16.385a6 6 0 1 1-7.223-7.222c.624-.147.97.66.715 1.248a4 4 0 0 0 5.26 5.259c.589-.255 1.396.09 1.248.715"/><path d="M16 12a4 4 0 0 0-4-4"/><path d="m19 5-1.256 1.256"/><path d="M20 12h2"/></svg></em><p><span>Megjelenés: készülék szerint</span><small>Koppints a váltáshoz: készülék szerint, világos, sötét</small></p></button>
   </div>
-  <div id="ver">Verzió: v62 (Haza gomb, „mi fér bele négyig”, fénykép és zene hanggal)</div>
+  <div id="ver">Verzió: v63 (biztosabb szinkron: ha ketten módosítjátok ugyanazt, mindkettő megmarad)</div>
  </div>
 </div></div>
 <div class="dlg" id="dlgHist"><div class="box">
@@ -866,11 +866,23 @@ let S = DB.routes.find(r => r.id === DB.cur) || DB.routes[0];
 const HASH = new Map();
 /* Útvonal-fejléc (név, start/vég, sorrend) és megállók külön időbélyeggel: két készülék párhuzamos módosításai is összefésülhetők. */
 const rhash = r => JSON.stringify({kb:r.kb, n:r.name, s: r.startGps ? null : r.start, e:r.end, a:r.autoEnd, g:r.startGps, o:r.stops.map(p => String(p.id))});
-const shash = p => JSON.stringify({...p, u: 0});
-const bhash = b => JSON.stringify({...b, u: 0});
+const shash = p => JSON.stringify({...p, u: 0, fu: undefined});
+/* Összetartozó mezők: együtt változnak, ezért együtt is jönnek át. A többi mező külön. */
+const FCS = {note: "nt", noteAck: "nt", done: "dn", doneAt: "dn", doneBy: "dn", doneNote: "dn", kt: "ml", ml: "ml", hk: "ml", hkr: "ml", rend: "ml", lap: "ml", lj: "ml", lt: "ml", ro: "ml", hist: "ml", lat: "hely", lon: "hely", place: "hely"};
+const fcs = k => FCS[k] || k, FKI = {id: 1, u: 1, fu: 1};
+const fuH = p => { const o = {}; Object.keys(p).sort().forEach(k => { if (!FKI[k] && p[k] !== undefined) { const g = fcs(k); o[g] = (o[g] || "") + "|" + k + ":" + JSON.stringify(p[k]); } }); return o; };
+/* Mikor változott a mező. Régi verziójú készülék csak az u-t írja át: ott minden mező ideje az u. */
+const fuOf = (p, g) => !p.fu || p.fu.u !== p.u ? p.u || 0 : p.fu[g] || p.fu.b || 0;
+const FUH = new Map(), fuTart = (k, p) => { const h = fuH(p), s = {}; Object.keys(h).forEach(g => { s[g] = fuOf(p, g); }); FUH.set(k, {h, s, b: fuOf(p, "")}); };
+function fuIr(k, p, now){
+  const e = FUH.get(k), h = fuH(p); if (!e) { delete p.fu; FUH.set(k, {h, s: {}, b: p.u}); return; }
+  const fu = {u: p.u, b: e.b}; new Set([...Object.keys(h), ...Object.keys(e.h)]).forEach(g => { const t = h[g] !== e.h[g] ? now : e.s[g] || e.b; if (t !== e.b) fu[g] = t; });
+  p.fu = fu; fuTart(k, p);
+}
+const bhash = b => JSON.stringify({...b, u: 0, fu: undefined});
 const SKEYS = new Map();
 function rebuildHash(){
-  HASH.clear(); SKEYS.clear();
+  HASH.clear(); SKEYS.clear(); FUH.clear(); DB.routes.forEach(r => r.stops.forEach(p => fuTart("s" + r.id + ":" + p.id, p))); DB.jobs.forEach(j => fuTart("j" + j.id, j));
   DB.routes.forEach(r => { HASH.set("r"+r.id, rhash(r)); SKEYS.set(r.id, new Set(r.stops.map(p => String(p.id)))); r.stops.forEach(p => HASH.set("s"+r.id+":"+p.id, shash(p))); });
   DB.book.forEach(b => HASH.set("b"+b.id, bhash(b)));
   DB.jobs.forEach(b => HASH.set("j"+b.id, bhash(b)));
@@ -884,12 +896,12 @@ function stampAll(){
     const prev = SKEYS.get(r.id) || new Set(), cur = new Set();
     r.stops.forEach(p => {
       const sid = String(p.id), sk = "s"+r.id+":"+sid, sh = shash(p); cur.add(sid);
-      if (HASH.get(sk) !== sh) { if (HASH.has(sk) || !p.u) p.u = now; HASH.set(sk, sh); }
+      if (HASH.get(sk) !== sh) { if (HASH.has(sk) || !p.u) p.u = now; HASH.set(sk, sh); fuIr(sk, p, now); }
     });
-    prev.forEach(sid => { if (!cur.has(sid)) { r.sdel[sid] = now; HASH.delete("s"+r.id+":"+sid); } });
+    prev.forEach(sid => { if (!cur.has(sid)) { r.sdel[sid] = now; HASH.delete("s"+r.id+":"+sid); FUH.delete("s"+r.id+":"+sid); } });
     SKEYS.set(r.id, cur);
   });
-  DB.jobs.forEach(b => { const h = bhash(b), k = "j"+b.id; if (HASH.get(k) !== h) { if (HASH.has(k) || !b.u) b.u = now; HASH.set(k, h); } });
+  DB.jobs.forEach(b => { const h = bhash(b), k = "j"+b.id; if (HASH.get(k) !== h) { if (HASH.has(k) || !b.u) b.u = now; HASH.set(k, h); fuIr(k, b, now); } });
   DB.book.forEach(b => { const h = bhash(b), k = "b"+b.id; if (HASH.get(k) !== h) { if (HASH.has(k) || !b.u) b.u = now; HASH.set(k, h); } });
 }
 rebuildHash();
@@ -2661,6 +2673,45 @@ async function buildSync(){
   return {app:"utvonal", v:2, t:Date.now(), routes:DB.routes, book:DB.book, del:DB.del, jobs:DB.jobs, jdel:DB.jdel, kbt:DB.kbt, bl:DB.bl, vm:DB.vm || 0, photos};
 }
 const maxU = r => Math.max(r.u || 0, ...r.stops.map(p => p.u || 0));
+/* A legutóbbi közös állapot jegyzetei, képei, lapjai: ebből látszik, ha ugyanazt a mezőt mindkét készüléken átírták. */
+let szAlap = null; try { szAlap = JSON.parse(localStorage.getItem("gdAlap") || "null"); } catch(e) {}
+const mlLeny = m => m ? JSON.stringify([m.tav ?? null, m.sca ?? null, m.bj ?? null, Object.keys(m.f || {}).filter(k => m.f[k]).sort(), hgTiszta(m.el), (m.nt || "").trim(), m.kal ? 1 : 0, m.mv ? 1 : 0]) : "";
+function szAlapIr(o){
+  const a = {}; (o.routes || []).forEach(r => (r.stops || []).forEach(p => { const n = p.note || "", f = (p.photos || []).join(), m = mlLeny(p.ml); if (n || f || m) a[r.id + ":" + p.id] = [n, f, m]; })); (o.jobs || []).forEach(j => { a["j" + j.id] = [j.desc || "", (j.files || []).map(x => x.id).join(), ""]; });
+  szAlap = a; try { localStorage.setItem("gdAlap", JSON.stringify(a)); } catch(e) { localStorage.removeItem("gdAlap"); }
+}
+/* Három állapotból: ami bármelyiken új, bekerül; amit bármelyiken töröltek, kimarad. */
+const harmas = (b, a, c) => { const A = new Set(a), C = new Set(c), B = new Set(b), o = b.filter(x => A.has(x) && C.has(x)); [...a, ...c].forEach(x => { if (!B.has(x) && !o.includes(x)) o.push(x); }); return o; };
+const sorok = s => (s || "").split("\n").map(x => x.trim()).filter(Boolean);
+const lapSor = m => { const f = HIBAK.filter(([k]) => m.f && m.f[k]).map(x => x[1]), el = hgTiszta(m.el), l = [m.tav != null && m.tav !== "" ? "távadó " + m.tav : "", m.sca != null && m.sca !== "" ? "SCADA " + m.sca : "", f.length ? "hiba: " + f.join(", ") : "nincs hiba", el, (m.nt || "").replace(/\s+/g, " ").trim()].filter(Boolean); return "Másik munkalap" + (m.by ? " (" + m.by + ")" : "") + ": " + l.join(", "); };
+let szUtk = [];
+/* L, R: ugyanaz a megálló vagy munka a két készüléken. Az eredmény mindkét készüléken azonos, így nem küldözgetik egymásnak. */
+function egyesit(L, R, k){
+  const hl = fuH(L), hr = fuH(R), m = {id: L.id}, fu = {}, ki = {}; let kev = 0, jobb = 0, bal = 0;
+  new Set([...Object.keys(hl), ...Object.keys(hr)]).forEach(g => {
+    const a = fuOf(L, g), b = fuOf(R, g), e = hl[g] === hr[g];
+    const jo = e ? b > a : b !== a ? b > a : g === "dn" && !!L.done !== !!R.done ? !!R.done : (hr[g] || "") > (hl[g] || "");
+    ki[g] = jo ? R : L; fu[g] = Math.max(a, b); if (!e) { if (jo) jobb++; else bal++; }
+  });
+  if (!jobb && !bal) return (R.u || 0) > (L.u || 0) ? R : L;
+  [L, R].forEach(p => Object.keys(p).forEach(x => { if (!FKI[x] && ki[fcs(x)] === p && p[x] !== undefined) m[x] = p[x]; }));
+  const B = szAlap && szAlap[k], uj = (g, t) => { fu[g] = t; kev = 1; };
+  if (B) {
+    const munka = k[0] === "j" && k.indexOf(":") < 0, nk = munka ? "desc" : "note", ng = fcs(nk), kor = (g, q) => fuOf(L, g) <= fuOf(R, g) ? [q(L), q(R)] : [q(R), q(L)];
+    if ((L[nk] || "") !== (R[nk] || "") && (L[nk] || "") !== B[0] && (R[nk] || "") !== B[0]) { const [a, c] = kor(ng, p => sorok(p[nk])); m[nk] = harmas(sorok(B[0]), a, c).join("\n"); if (!munka) m.noteAck = false; uj(ng, fu[ng] + 1); szUtk.push(m.name); }
+    const fk = munka ? "files" : "photos", id = x => munka ? x.id : x, fj = p => (p[fk] || []).map(id), b1 = B[1] ? B[1].split(",") : [];
+    if (fj(L).join() !== fj(R).join() && fj(L).join() !== B[1] && fj(R).join() !== B[1]) { const mind = new Map([...(L[fk] || []), ...(R[fk] || [])].map(x => [id(x), x])), [a, c] = kor(fk, fj); m[fk] = harmas(b1, a, c).map(x => mind.get(x)).filter(Boolean); uj(fk, (fu[fk] || 0) + 1); }
+    if (!munka) {
+      const a = mlLeny(L.ml), c = mlLeny(R.ml), v = ki.ml === R ? L : R;
+      if (a !== c && a !== B[2] && c !== B[2] && v.ml) { const s = lapSor(v.ml); if (!sorok(m.note).includes(s)) { m.note = [...sorok(m.note), s].join("\n"); m.noteAck = false; uj("nt", Math.max(fu.nt || 0, fu.ml) + 1); szUtk.push(m.name); } }
+      /* Lezárt körök lapjai: egyik készüléké se vesszen el. */
+      if ((L.hist || R.hist) && JSON.stringify(L.hist) !== JSON.stringify(R.hist) && a !== B[2] && c !== B[2]) { const q = x => [x.kt, x.z, x.ml && x.ml.t].join("|"), s = new Map(); [...(L.hist || []), ...(R.hist || [])].forEach(x => { if (!s.has(q(x))) s.set(q(x), x); }); if (s.size > (m.hist || []).length) { m.hist = [...s.values()].sort((x, y) => (x.z || 0) - (y.z || 0) || (q(x) < q(y) ? -1 : 1)); uj("ml", fu.ml + 1); } }
+    }
+  }
+  if (!kev) { if (!jobb) return L; if (!bal) return R; }
+  m.u = Math.max(L.u || 0, R.u || 0, ...Object.values(fu)) + 1; const t = Object.values(fu), b = t.length ? Math.min(...t) : 0; m.fu = {u: m.u, b}; Object.keys(fu).forEach(g => { if (fu[g] !== b) m.fu[g] = fu[g]; });
+  return m;
+}
 function mergeRoute(L, R){
   const rNewer = (R.u || 0) > (L.u || 0);
   const W = rNewer ? R : L, O = rNewer ? L : R;
@@ -2668,7 +2719,7 @@ function mergeRoute(L, R){
   for (const [k,v] of Object.entries(R.sdel || {})) sdel[k] = Math.max(sdel[k] || 0, v);
   const pick = new Map();
   for (const p of L.stops) pick.set(String(p.id), p);
-  for (const p of R.stops) { const k = String(p.id), m = pick.get(k); if (!m || (p.u || 0) > (m.u || 0) || ((p.u || 0) === (m.u || 0) && p.done && !m.done)) pick.set(k, p); }
+  for (const p of R.stops) { const k = String(p.id), m = pick.get(k); pick.set(k, m ? egyesit(m, p, L.id + ":" + k) : p); }
   for (const [k,p] of [...pick]) if (sdel[k] && sdel[k] >= (p.u || 0)) pick.delete(k);
   const order = [], seen = new Set();
   for (const src of [W.stops, O.stops]) for (const p of src) { const k = String(p.id); if (pick.has(k) && !seen.has(k)) { seen.add(k); order.push(pick.get(k)); } }
@@ -2716,7 +2767,7 @@ async function mergeSync(inc){
     if ((DB.jdel[j.id] || 0) >= (j.u || 0)) continue;
     const idx = DB.jobs.findIndex(x => x.id === j.id);
     if (idx < 0) { DB.jobs.push(JSON.parse(JSON.stringify(j))); jN++; }
-    else if ((j.u || 0) > (DB.jobs[idx].u || 0)) { DB.jobs[idx] = JSON.parse(JSON.stringify(j)); jN++; }
+    else { const e = egyesit(DB.jobs[idx], JSON.parse(JSON.stringify(j)), "j" + j.id); if (e !== DB.jobs[idx]) { DB.jobs[idx] = e; jN++; } }
   }
   DB.jobs = DB.jobs.filter(j => { if ((DB.jdel[j.id] || 0) >= (j.u || 0)) { jN++; return false; } return true; });
   for (const [id, data] of Object.entries(inc.photos || {})) { if (!(await photoGet(id))) { await photoPut(id, data); pAdded++; } }
@@ -3196,7 +3247,8 @@ async function gdSync(reason){
         toast("A közös adatok lecserélődtek egy másik készülékről.");
       } else if (ie === gs.epoch) {
         if (Date.now() - gs.bakAt > 30*60*1000) { await backupNow("Szinkron előtt"); gs.bakAt = Date.now(); }
-        const r = await mergeSync(inc);
+        szUtk = []; const r = await mergeSync(inc); szAlapIr(inc);
+        if (szUtk.length) { const n = [...new Set(szUtk)]; toast(`Két készüléken is módosították: ${n.slice(0, 2).join(", ")}${n.length > 2 ? ` és még ${n.length - 2}` : ""}. Mindkettő megmaradt, nézd meg a jegyzetnél.`); }
         if (r.total) { remoteChanged = true; draw(); updateStart(false); }
       }
       if (remoteChanged) valt = clValt(elotte, clKep());
@@ -3229,7 +3281,7 @@ async function gdSync(reason){
       if (got) { draw(); refreshPtPhotos(); }
     }
     let jerr = ""; try { await gdJobFiles(reason === "force"); } catch(e) { gj.folder = null; jerr = String(e && e.message || e); if (/need_consent/.test(jerr)) throw e; }
-    localStorage.setItem("lastSync", String(Date.now())); gdSentSet(pay);
+    localStorage.setItem("lastSync", String(Date.now())); gdSentSet(pay); szAlapIr(pay);
     gs.err = jerr && "A munkák fájljai még nem mentek át: " + jerr; if (!gs.again) bgDirty = false;
   } catch(e) {
     const m = String(e && e.message || e);
