@@ -152,6 +152,10 @@ input:disabled{opacity:.5}
 .leaflet-marker-draggable{cursor:grab}
 #hgp{position:fixed;left:10px;right:10px;bottom:calc(10px + env(safe-area-inset-bottom));max-width:560px;margin:0 auto;z-index:3500;display:none;align-items:center;gap:12px;padding:10px 12px;background:#0a3552;color:#fff;border-radius:2px;box-shadow:0 6px 24px rgba(0,0,0,.45)}#hgp.on{display:flex}.hgmut{outline:4px solid #d9651a!important;outline-offset:2px;animation:hgmut 1s infinite alternate}#map.hgmut,.dlg .hgmut{outline-offset:-4px}@keyframes hgmut{to{outline-color:#8fd3f4}}#hgFel{display:none;position:absolute;left:8px;top:2px;bottom:calc(env(safe-area-inset-bottom) + 6px);right:180px;z-index:2;align-items:center;gap:8px;padding:0 10px;background:#d9651a;color:#fff;font-weight:700;line-height:1.2;pointer-events:none}#hgFel.on{display:flex}#hgFel svg{width:26px;height:26px;flex:none;animation:hgfel .8s infinite alternate}@keyframes hgfel{from{transform:translateY(7px)}to{transform:translateY(-7px)}}#sheet:has(#hgFel.on){animation:hgsav .8s infinite alternate}@keyframes hgsav{to{transform:translateY(-6px)}}.hgfv{display:flex;gap:10px;align-items:flex-start;padding:8px 0;border-top:1px solid rgba(127,127,127,.35)}.hgfv .btn{flex:none}.hgfv small{display:block;overflow-wrap:anywhere}#hgH{display:block;opacity:.75;margin-top:2px}body.hgon .dlg{bottom:var(--hgh)}body.hgon .box{max-height:calc(100vh - var(--hgh) - 28px)}#hgp .mx{align-self:flex-start;background:none!important;border:0;color:#fff;font-size:18px;min-width:40px;min-height:40px}#hgp canvas{flex:none;width:96px;height:96px}#hgp>div{flex:1;min-width:0}#hgp b{font-size:12px;color:#8fd3f4}#hgp p{margin:2px 0 0;font-size:17px;line-height:1.35;overflow-wrap:anywhere}#hgp .mx{align-self:flex-start;color:#fff}#hgL{max-height:46vh;overflow-y:auto}#hgL .btn{width:100%;margin-top:6px;text-align:left}
 #frp{position:fixed;left:10px;right:10px;top:calc(10px + env(safe-area-inset-top));max-width:560px;margin:0 auto;z-index:3550;display:none;padding:10px 14px 12px;background:#0a3552;color:#fff;border-radius:2px;box-shadow:0 6px 24px rgba(0,0,0,.45);border:1px solid #2b5a7a}#frp.on{display:block}.frf{display:flex;align-items:center;gap:12px;font-size:16px}.frf>div{flex:1;min-width:0}.frf>div>div:first-child{display:flex;align-items:center;justify-content:space-between}#frArc{flex:none;width:96px;height:76px}#frp .mx{border:0;background:transparent;color:#8fd3f4;font-size:20px;padding:6px 8px;margin:-4px -8px -4px 0}#frL{display:flex;gap:6px;margin:6px 0 0}#frL span{flex:1 1 auto;font-size:13px;color:#9db5c4;border-top:4px solid #2b5a7a;padding-top:5px}#frL .k{color:#fff;border-color:#8fd3f4}#frL .m{color:#fff;font-weight:700;border-color:#d9651a}#frS{height:14px;background:#06131d;border-radius:2px;overflow:hidden;margin:10px 0 0}#frS i{display:block;height:100%;width:0;background:#d9651a;transition:width .15s linear}#frS.v i{width:30%!important;animation:frv 1.1s infinite alternate ease-in-out}@keyframes frv{from{transform:translateX(0)}to{transform:translateX(233%)}}#frT{display:flex;margin-top:9px;justify-content:space-between;gap:12px;font-size:14px;line-height:1.35}#frT b{flex:none;font-size:18px}#frp .btns{margin-top:10px}#frp .btn{background:#8fd3f4;color:#0a3552}#frp #frK{background:transparent;color:#fff;border:1px solid #8fd3f4}
+:root{--er-s:#257de0;--er-a:#f47230;--er-g:#00b894;--er-k:#f2a600}:root[data-t=dark]{--er-s:#338ced;--er-a:#e76624;--er-g:#00a888;--er-k:#d28e05}
+.erj{display:flex;flex-wrap:wrap;gap:4px 12px;font-size:13px;margin:6px 0}.erj i{display:inline-block;width:11px;height:11px;border-radius:2px;margin-right:5px;vertical-align:-1px}
+.ers{display:flex;align-items:center;gap:8px;margin:5px 0;font-size:13px}.ers>span{flex:0 0 62px;color:var(--mut)}.ers>b{flex:0 0 42px;text-align:right}.erb{flex:1;display:flex;gap:2px;height:16px}.erb i{display:block;min-width:2px}.erb i:last-child{border-radius:0 4px 4px 0}
+.ert{width:100%;border-collapse:collapse;font-size:13px}.ert td,.ert th{padding:3px 4px;text-align:right;border-bottom:1px solid var(--bd);font-weight:400}.ert th{color:var(--mut)}.ert td:first-child,.ert th:first-child{text-align:left}
 .dlg{position:fixed;inset:0;z-index:3000;background:rgba(0,0,0,.55);display:none;align-items:center;justify-content:center;padding:14px}
 .dlg.open{display:flex}
 .box{background:var(--bg);border-radius:2px;width:min(100%,520px);max-height:90vh;overflow:auto;padding:18px;box-shadow:var(--shadow)}
@@ -417,7 +421,7 @@ body.web .noweb{display:none}
   <button class="mi noweb" id="updBtn"><em><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12a9 9 0 0 1 9-9 9.75 9.75 0 0 1 6.74 2.74L21 8"/><path d="M21 3v5h-5"/><path d="M21 12a9 9 0 0 1-9 9 9.75 9.75 0 0 1-6.74-2.74L3 16"/><path d="M8 16H3v5"/></svg></em><p><span>Frissítés keresése</span><small>Új verzió a telefonra</small></p></button>
   <button class="mi" id="temaBtn"><em><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2v2"/><path d="M14.837 16.385a6 6 0 1 1-7.223-7.222c.624-.147.97.66.715 1.248a4 4 0 0 0 5.26 5.259c.589-.255 1.396.09 1.248.715"/><path d="M16 12a4 4 0 0 0-4-4"/><path d="m19 5-1.256 1.256"/><path d="M20 12h2"/></svg></em><p><span>Megjelenés: készülék szerint</span><small>Koppints a váltáshoz: készülék szerint, világos, sötét</small></p></button>
   </div>
-  <div id="ver">Verzió: v67 (gyorsabban válaszol, és jobban érti a számokat meg a nevedet)</div>
+  <div id="ver">Verzió: v69 (saját AI, „Utitárs” a mondat végén is, és látszik, mennyire ért)</div>
  </div>
 </div></div>
 <div class="dlg" id="dlgHist"><div class="box">
@@ -724,6 +728,9 @@ body.web .noweb{display:none}
   <div class="hd2">Próba</div>
   <div class="btns"><button class="btn" id="hgProba">🎤 Mit hall?</button></div>
   <div id="hgPr" class="kst"></div>
+  <div class="hd2" id="hgErC">Mennyire ért engem?</div>
+  <small>Hetente ennyi mondatot értett meg az Utitárs, és mi értette meg. Csak darabszámot tárol, a mondatokat nem, és csak ezen a készüléken.</small>
+  <div id="hgEr"></div>
   <div class="hd2">Mit vett fel legutóbb?</div>
   <small>Ha valamit rosszul értett, itt visszahallgathatod. Csak ezen a készüléken van meg, az utolsó 12 mondat. A megosztott csomagban a beszélgetés naplója is benne van: mit mondtál, mit értett belőle, és mit válaszolt.</small>
   <div id="hgFv"></div>
@@ -4016,7 +4023,8 @@ function hgMutat(ut){
     }, 1300)); return;
   }
   const [id, ...tobb] = ut.split("/"), e = $(id); let t = 0; const kesobb = (ms, f) => { t += ms; hg.lep.push(setTimeout(f, t)); };
-  if (!e.offsetParent) { $("hgFel").classList.add("on"); kesobb(2600, () => { $("hgFel").classList.remove("on"); setSheet(1); hg.fel = true; hgJel(e); }); } else hgJel(e);
+  if (!e) return;
+  if (!e.offsetParent) { $("hgFel").classList.add("on"); kesobb(2600, () => { $("hgFel").classList.remove("on"); setSheet(id === "list" ? 2 : 1); hg.fel = true; hgJel(e); }); } else hgJel(e);
   if (id !== "menuBtn" || !tobb.length) return;
   kesobb(2000, () => { e.onclick(); hgJel(null); });
   const gomb = tobb.pop(), lap = tobb[0], sor = lap && document.querySelector('#dlgMenu [data-go="' + lap + '"]');
@@ -4092,7 +4100,19 @@ async function hgFelv(){
   });
 }
 const hgMB = b => Math.round(b / 1e6) + " MB";
+const ER = [["s", "Szabályok"], ["a", "Saját AI"], ["g", "Gemma"], ["k", "Visszakérdezve"], ["n", "Nem értette"]];
+function erRajz(t, mi){
+  let o = {}; try { o = JSON.parse(t || "{}"); } catch(e) {}
+  const d = $("hgEr"), sum = x => ER.reduce((n, [k]) => n + (x[k] || 0), 0), l = Object.keys(o).sort().filter(h => sum(o[h])).slice(-10).reverse(), nap = h => h.slice(5).replace("-", ".") + ".";
+  const ai = mi ? '<small>Saját AI ezen a készüléken: ' + mi.replace(/ \(.*/, "").replace(/^nagy.*/, "nagy").replace(/^kicsi.*/, "kicsi") + ".</small>" : "";
+  if (!l.length) { d.innerHTML = '<div class="kst">Még nincs mit mutatni. Az első beszélgetés után itt látod.</div>' + ai; return; }
+  const sz = k => k === "n" ? "var(--mut)" : "var(--er-" + k + ")";
+  d.innerHTML = '<div class="erj">' + ER.map(([k, n]) => '<span><i style="background:' + sz(k) + '"></i>' + n + "</span>").join("") + "</div>" +
+    l.map(h => { const x = o[h], n = sum(x); return '<div class="ers"><span>' + nap(h) + '</span><div class="erb" title="' + ER.map(([k, m]) => m + ": " + (x[k] || 0)).join(", ") + '">' + ER.filter(([k]) => x[k]).map(([k]) => '<i style="flex:' + x[k] + ' 1 0;background:' + sz(k) + '"></i>').join("") + "</div><b>" + Math.round(100 * (n - (x.n || 0)) / n) + "%</b></div>"; }).join("") +
+    "<details><summary>Számokkal</summary><table class=\"ert\"><tr><th>Hét</th><th>Szabály</th><th>Saját</th><th>Gemma</th><th>Kérdés</th><th>Nem</th></tr>" + l.map(h => "<tr><td>" + nap(h) + "</td>" + ER.map(([k]) => "<td>" + (o[h][k] || 0) + "</td>").join("") + "</tr>").join("") + "</table></details><small>A százalék azt mutatja, a mondatok mekkora részét értette meg. A dátum a hét hétfője.</small>" + ai;
+}
 function hgDlg(){
+  erRajz(hg.st.ertes, hg.st.ai);
   const s = hg.st, on = hgOn(), k = (id, t, c) => { const b = $(id); b.textContent = t; b.classList.toggle("pri", !!c); };
   k("hgBe", on ? "Hangos kezelés: Be" : s.engedely ? "Hangos kezelés: Ki" : "Bekapcsolás (mikrofonengedély kell)", on);
   $("hgTobb").style.display = on ? "" : "none"; k("hgEb", "„Hello Utitárs” figyelése: " + (s.ebreszto ? "Be" : "Ki"), s.ebreszto);
