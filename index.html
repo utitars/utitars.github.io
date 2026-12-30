@@ -421,7 +421,7 @@ body.web .noweb{display:none}
   <button class="mi noweb" id="updBtn"><em><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12a9 9 0 0 1 9-9 9.75 9.75 0 0 1 6.74 2.74L21 8"/><path d="M21 3v5h-5"/><path d="M21 12a9 9 0 0 1-9 9 9.75 9.75 0 0 1-6.74-2.74L3 16"/><path d="M8 16H3v5"/></svg></em><p><span>Frissítés keresése</span><small>Új verzió a telefonra</small></p></button>
   <button class="mi" id="temaBtn"><em><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2v2"/><path d="M14.837 16.385a6 6 0 1 1-7.223-7.222c.624-.147.97.66.715 1.248a4 4 0 0 0 5.26 5.259c.589-.255 1.396.09 1.248.715"/><path d="M16 12a4 4 0 0 0-4-4"/><path d="m19 5-1.256 1.256"/><path d="M20 12h2"/></svg></em><p><span>Megjelenés: készülék szerint</span><small>Koppints a váltáshoz: készülék szerint, világos, sötét</small></p></button>
   </div>
-  <div id="ver">Verzió: v70 (a hangfelvételek maguktól a közös Drive-ba kerülnek)</div>
+  <div id="ver">Verzió: v71 (a hiányzó munkalapok javítása, készülékek maguktól)</div>
  </div>
 </div></div>
 <div class="dlg" id="dlgHist"><div class="box">
@@ -729,7 +729,8 @@ body.web .noweb{display:none}
   <div class="btns"><button class="btn" id="hgProba">🎤 Mit hall?</button></div>
   <div id="hgPr" class="kst"></div>
   <div class="hd2" id="hgErC">Mennyire ért engem?</div>
-  <small>Hetente ennyi mondatot értett meg az Utitárs, és mi értette meg. Csak darabszámot tárol, a mondatokat nem, és csak ezen a készüléken.</small>
+  <small>Hetente ennyi mondatot értett meg az Utitárs, és mi értette meg. Csak darabszámot tárol, a mondatokat nem. A számok a közös Drive-on át minden készüléken látszanak.</small>
+  <select id="hgErV" style="display:none;margin-top:6px"></select>
   <div id="hgEr"></div>
   <div class="hd2">Mit vett fel legutóbb?</div>
   <small>Ha valamit rosszul értett, itt visszahallgathatod az utolsó 12 mondatot. A megosztott csomagban a beszélgetés naplója is benne van: mit mondtál, mit értett belőle, és mit válaszolt.</small>
@@ -2019,7 +2020,8 @@ $("opt").onclick = async () => {
 /* ---------- Navigálás / kész ---------- */
 $("nav").onclick = () => { const c = curStop(); if (c) navigalStop(c); else if (effEnd()) navigal(effEnd()); };
 /* Körben, munkalap nélkül készre jelölt átemelőnél rákérdezünk. Aláírós megálló (nincs az Excelben) nem kér munkalapot. */
-const isSgn = (p, r = S) => !p.dev && r.stops.some(q => q.kt && q.dev);
+const SZVT = /(^|[^a-záéíóöőúüű])szvt|szennyv[ií]z ?-?(tiszt|telep)|tisztító ?telep|m[űu]vezet/i;
+const isSgn = (p, r = S) => !p.dev && (p.isEnd && !/[áa]temel|\bR-?[IVX\d]|\d/i.test(p.name || "") || SZVT.test(p.name || "")) && r.stops.some(q => q.kt && q.dev);
 const needMl = (p, r = S) => !!p.kt && !p.ml && !isSgn(p, r);
 async function markDone(p, v){
   if (v && needMl(p)) {
@@ -3302,7 +3304,7 @@ async function gdSync(reason){
     }
     let jerr = ""; try { await gdJobFiles(reason === "force"); } catch(e) { gj.folder = null; jerr = String(e && e.message || e); if (/need_consent/.test(jerr)) throw e; }
     localStorage.setItem("lastSync", String(Date.now())); gdSentSet(pay); szAlapIr(pay);
-    gs.err = jerr && "A munkák fájljai még nem mentek át: " + jerr; if (!gs.again) bgDirty = false;
+    gs.err = jerr && "A munkák fájljai még nem mentek át: " + jerr; if (!gs.again) bgDirty = false; if (Date.now() - (kvD.at || 0) > 120000 || kvD.ir) { kvD.at = Date.now(); setTimeout(kvDrive, 500); }
   } catch(e) {
     const m = String(e && e.message || e);
     gs.err = /need_consent/.test(m) ? "A Google újra engedélyt kér: nyisd meg a ☁ Szinkron menüt, és nyomd meg a Bejelentkezés gombot." + (WEB ? " Az addigi módosításaid megmaradnak ebben a böngészőben." : "") : m;
@@ -3662,19 +3664,45 @@ function mlFej(p, d){
   { const e = $("mlKe"), kis = t => { const x = document.createElement("small"); x.textContent = t; return x; }, b = document.createElement("b"); b.textContent = egySor(d.tip) || "nincs megadva"; e.replaceChildren(kis("Készülék"), b); if (egySor(d.gy)) e.append(kis("Gyári szám: " + egySor(d.gy))); }
 }
 /* A megállók készülékei (gyártó/típus, gyári szám) az Excelből. Egyszer kell, a szinkron a többi készülékre is átviszi. */
-let kvX = null;
+/* A beolvasott készüléklista Excelenként megmarad ezen a készüléken, és a közös Drive-on is (keszulekek.json), így az Excel nélkül indított új körök is megkapják. */
+let kvL = null;
+const kvAll = () => { if (!kvL) { try { kvL = JSON.parse(localStorage.getItem("keszulekek")) || {}; } catch(e) { kvL = {}; } } return kvL; };
+const kvIr = () => { try { localStorage.setItem("keszulekek", JSON.stringify(kvAll())); } catch(e) {} };
+function kvTar(X){
+  const f = X.xf || "", devs = X.devs.map(devOf), r = kvAll()[f]; if (!devs.length || f === "-" || r && JSON.stringify(r.devs) === JSON.stringify(devs)) return;
+  kvAll()[f] = {xf: f, t: Date.now(), devs}; kvIr(); kvD.ir = true; setTimeout(kvDrive, 3000);
+}
+/* Akinek még nincs készüléke, megkapja az elmentett listából. */
+function kvAuto(){ let n = 0; Object.values(kvAll()).forEach(X => { n += devAttach(X, true); }); if (n) draw(); return n; }
+const kvD = {busy: false, ir: false, ver: ""};
+async function kvDrive(){
+  if (!gs.on || !gs.folder || gs.err || kvD.busy) return; kvD.busy = true;
+  try {
+    let er = {}; if (typeof HG !== "undefined" && HG && hg.st) await hgCall("allapot");
+    const f = (await gList(`name='keszulekek.json' and '${gs.folder}' in parents and trashed=false`))[0];
+    if (f && f.version !== kvD.ver) {
+      const j = await (await gfetch(`${DRV}/files/${f.id}?alt=media`)).json(); let uj = false;
+      Object.entries(j && j.lista || {}).forEach(([k, X]) => { const r = kvAll()[k]; if (X && Array.isArray(X.devs) && (!r || X.t > r.t)) { kvAll()[k] = {xf: k, t: X.t, devs: X.devs.filter(d => d && d.id && typeof d.nev === "string")}; uj = true; } });
+      if (Object.entries(kvAll()).some(([k, X]) => !(j.lista || {})[k] || X.t > j.lista[k].t)) kvD.ir = true;
+      if (uj) kvIr(); kvD.ver = f.version; kvD.er = j.ertes || {};
+    } else if (!f && Object.keys(kvAll()).length) kvD.ir = true;
+    er = f ? kvD.er || {} : {}; if (erEgyez(er)) kvD.ir = true;
+    if (kvD.ir) { const s = erSajat(), e = {...er}; if (erVan(s)) e[erId()] = s; kvD.er = e; const r = await gUpload(f ? f.id : null, "keszulekek.json", gs.folder, new Blob([JSON.stringify({app: "utitars-keszulekek", lista: kvAll(), ertes: e})], {type: "application/json"}), "application/json"); kvD.ver = r.version || ""; kvD.ir = false; }
+  } catch(e) {} finally { kvD.busy = false; }
+  kvAuto();
+}
 const kvP = () => { const r = mlCtx && DB.routes.find(r => r.id === mlCtx.rid); return r && r.stops.find(p => String(p.id) === mlCtx.sid); };
-function kvRajz(p, ki){
+function kvRajz(p, ki, cs){
   const van = !!(p.dev && (p.dev.tip || p.dev.gy)), l = $("mlKl"); $("mlKv").style.display = van && !ki ? "none" : ""; $("mlKl").style.display = "none";
   $("mlKb").style.display = van ? "none" : ""; $("mlKs").textContent = ki || "Ehhez a megállóhoz még nincs betöltve a készülék. Elég egyszer betölteni, utána minden megállónál és minden készüléken látszik.";
-  if (van || !kvX || xfOf(p) !== kvX.xf) return;
+  const kvX = kvAll()[xfOf(p)]; if (van && !cs || !kvX) return;
   const r = DB.routes.find(r => r.stops.includes(p)), be = new Set(r.stops.map(q => q.dev && q.dev.id).filter(Boolean)), mv = {}; r.stops.forEach(q => { if (q.dev && q.dev.mv) mv[q.dev.mv] = (mv[q.dev.mv] || 0) + 1; });
-  const ds = kvX.devs.filter(d => !be.has(d.id)).sort((a, b) => (mv[b.mv] || 0) - (mv[a.mv] || 0) || a.nev.localeCompare(b.nev, "hu", {numeric: true}));
+  const ds = kvX.devs.filter(d => !be.has(d.id) || p.dev && p.dev.id === d.id).sort((a, b) => (mv[b.mv] || 0) - (mv[a.mv] || 0) || a.nev.localeCompare(b.nev, "hu", {numeric: true}));
   l.replaceChildren(new Option("Válaszd ki, melyik ez…", ""), ...ds.map(d => new Option([egySor(d.nev), egySor(d.tip), d.id].filter(Boolean).join(" · "), d.id))); l.style.display = ds.length ? "" : "none";
   $("mlKs").textContent = ki || "Ezt a megállót a neve alapján nem találtam meg biztosan az Excelben. Válaszd ki a listából."; 
 }
 function kvKesz(X){
-  kvX = X; const nincs = () => DB.routes.flatMap(r => r.stops).filter(p => p.kt && !p.dev && xfOf(p) === X.xf).length, e = nincs(); devAttach(X); const u = nincs(), p = kvP(); draw(); if (!p) return;
+  kvTar(X); const nincs = () => DB.routes.flatMap(r => r.stops).filter(p => p.kt && !p.dev && xfOf(p) === X.xf).length, e = nincs(); devAttach(X); const u = nincs(), p = kvP(); draw(); if (!p) return;
   mlFej(p, p.dev || {}); kvRajz(p, e ? `${e - u} megálló készülékét töltöttem be.${u ? ` ${u} megállónál a neve alapján nem egyértelmű, ott a munkalapon választhatod ki.` : ""}` : "");
 }
 $("mlKb").onclick = async () => {
@@ -3683,7 +3711,8 @@ $("mlKb").onclick = async () => {
   $("mlKi").click();
 };
 $("mlKi").onchange = async () => { const f = $("mlKi").files[0], p = kvP(); $("mlKi").value = ""; if (!f || !p) return; $("mlKs").textContent = "Olvasom az Excelt…"; try { const X = await xlRead(await f.arrayBuffer()); X.xf = xfOf(p); kvKesz(X); } catch(e) { $("mlKs").textContent = e.message; } };
-$("mlKl").onchange = () => { const p = kvP(), d = kvX && kvX.devs.find(x => x.id === $("mlKl").value); if (!p || !d) return; p.dev = devOf(d); if (p.lap) p.dev.rend = ""; save(); mlFej(p, p.dev); kvRajz(p); draw(); };
+$("mlKe").onclick = () => { const p = kvP(); if (p && p.dev && kvAll()[xfOf(p)]) kvRajz(p, "Ha nem ez a készülék van itt, válaszd ki a jót.", true); };
+$("mlKl").onchange = () => { const p = kvP(), kvX = p && kvAll()[xfOf(p)], d = kvX && kvX.devs.find(x => x.id === $("mlKl").value); if (!p || !d) return; p.dev = devOf(d); if (p.lap) p.dev.rend = ""; save(); mlFej(p, p.dev); kvRajz(p); draw(); };
 function openMl(p){
   mlCtx = {rid: S.id, sid: String(p.id), jav: p.kt === "jav"};
   const jav = mlCtx.jav, d = p.dev || {}, m = p.ml || {};
@@ -4168,8 +4197,29 @@ function erRajz(t, mi){
     l.map(h => { const x = o[h], n = sum(x); return '<div class="ers"><span>' + nap(h) + '</span><div class="erb" title="' + ER.map(([k, m]) => m + ": " + (x[k] || 0)).join(", ") + '">' + ER.filter(([k]) => x[k]).map(([k]) => '<i style="flex:' + x[k] + ' 1 0;background:' + sz(k) + '"></i>').join("") + "</div><b>" + Math.round(100 * (n - (x.n || 0)) / n) + "%</b></div>"; }).join("") +
     "<details><summary>Számokkal</summary><table class=\"ert\"><tr><th>Hét</th><th>Szabály</th><th>Saját</th><th>Gemma</th><th>Kérdés</th><th>Nem</th></tr>" + l.map(h => "<tr><td>" + nap(h) + "</td>" + ER.map(([k]) => "<td>" + (o[h][k] || 0) + "</td>").join("") + "</tr>").join("") + "</table></details><small>A százalék azt mutatja, a mondatok mekkora részét értette meg. A dátum a hét hétfője.</small>" + ai;
 }
+const erBe = s => { try { return JSON.parse(s || "{}") || {}; } catch(e) { return {}; } };
+const erId = () => { let i = localStorage.getItem("erId"); if (!i) { i = "k" + Date.now().toString(36) + Math.random().toString(36).slice(2, 7); localStorage.setItem("erId", i); } return i; };
+const erMas = () => erBe(localStorage.getItem("erKozos")); // {készülék: {nev, o: {hét: darabok}}}, a saját nélkül
+const erSajat = () => ({nev: devName() || "Névtelen készülék", o: hg.st ? erBe(hg.st.ertes) : {}});
+const erOssz = l => { const o = {}; l.forEach(x => Object.entries(x && x.o || {}).forEach(([h, y]) => { const c = o[h] = o[h] || {}; ER.forEach(([k]) => { if (+y[k] > 0) c[k] = (c[k] || 0) + +y[k]; }); })); return o; };
+const erVan = x => Object.keys(erOssz([x])).some(h => Object.keys(x.o[h]).length);
+function erTelefonra(){ if (!hg.blK) return; const t = JSON.stringify(erOssz(Object.values(erMas()))); if (t !== hg.erV) { hg.erV = t; try { Promise.resolve(HG.ertesKozos({t})).catch(() => {}); } catch(e) {} } }
+/* A közös fájl többi készüléke ide, a sajátom oda. Igaz, ha a sajátom a fájlban régi. */
+function erEgyez(e){
+  const m = {}; Object.entries(e || {}).forEach(([k, x]) => { if (k !== erId() && x && typeof x.nev === "string" && x.o && typeof x.o === "object") m[k] = {nev: x.nev, o: x.o}; });
+  localStorage.setItem("erKozos", JSON.stringify(m)); erTelefonra(); if ($("dlgHang").classList.contains("open") && hg.st) erKi();
+  const s = erSajat(); return erVan(s) && JSON.stringify((e || {})[erId()]) !== JSON.stringify(s);
+}
+function erKi(){
+  const m = erMas(), v = $("hgErV"), l = Object.entries(m).filter(([, x]) => erVan(x)), volt = v.value;
+  v.replaceChildren(new Option("Minden készülék együtt", ""), new Option(erSajat().nev + " (ez a készülék)", "en"), ...l.map(([k, x]) => new Option(x.nev, k))); v.style.display = l.length ? "" : "none";
+  v.value = [...v.options].some(o => o.value === volt) ? volt : "";
+  const x = !l.length || v.value === "en" ? erSajat().o : v.value ? m[v.value].o : erOssz([erSajat(), ...Object.values(m)]);
+  erRajz(JSON.stringify(x), hg.st.ai);
+}
+$("hgErV").onchange = erKi;
 function hgDlg(){
-  erRajz(hg.st.ertes, hg.st.ai);
+  erKi();
   const s = hg.st, on = hgOn(), k = (id, t, c) => { const b = $(id); b.textContent = t; b.classList.toggle("pri", !!c); };
   k("hgFo", "Mentés a közös Drive-ba: " + (s.felKozos ? "Be" : "Ki"), s.felKozos);
   $("hgFs").textContent = !s.felKozos ? "Kikapcsolva a felvételek csak ezen a készüléken vannak meg." : (!gs.on ? "Ehhez kapcsold be a Drive-szinkront. " : fk.busy ? "Feltöltés… " : s.felVar ? s.felVar + " mondat vár a wifire. " : "Minden felvétel fent van. ") + (fk.hiba && s.felVar ? "Legutóbb nem sikerült, később újra próbálja. " : "") + "Aki a közös fiókot használja, meghallgathatja. A 60 napnál régebbiek törlődnek. Az alsó törlés gomb csak erről a készülékről töröl.";
@@ -4834,7 +4884,7 @@ async function hkMake(){
     if (take) { DB.routes = DB.routes.filter(x => x.id !== sep.id); DB.del.routes[sep.id] = Date.now(); }
     rs.forEach(r => { r.activeId = null; }); S = rs.includes(S) ? S : r; save(); draw(); fit(); updateStart(); xlSoon();
   });
-  close("dlgHk");
+  close("dlgHk"); if (hkX) devAttach(hkX); else kvAuto();
 }
 $("hkGo").onclick = async () => {
   const f = $("hkFile").value; if (hkX || f === "-") return hkMake();
@@ -4847,9 +4897,27 @@ $("hkGo").onclick = async () => {
 $("hkIn").onchange = async () => { const f = $("hkIn").files[0]; $("hkIn").value = ""; if (!f) return; try { hkX = await xlRead(await f.arrayBuffer()); hkX.xf = $("hkFile").value; hkStep2(); } catch(e) { hkX = null; $("hkStatus").textContent = e.message; } };
 $("hkNoXl").onclick = () => { hkX = null; hkMake(); };
 /* Excel nélkül (pl. telefonon) indított körök megállói az első kitöltéskor kapják meg az eszközadatokat. */
-function devAttach(X){
+function devAttach(X, tarolt){
+  if (!tarolt) kvTar(X);
   let n = 0; DB.routes.forEach(r => { const pool = r.stops.filter(p => (p.kt || p.hist || p.xn) && !p.dev && xfOf(p) === (X.xf || "")).map(p => p.xn ? {...p, name: p.xn.o, q: p} : p); if (!pool.length) return; const used = new Set(r.stops.map(p => p.dev && p.dev.id)); for (const [p, d] of devPair(X, pool)) if (!used.has(d.id)) { const q = p.q || p; q.dev = devOf(d); if (q.lap) q.dev.rend = ""; if (q.xn) q.dev.nev = q.xn.n; n++; } });
-  if (n) save();
+  n += devKod(X); if (n) save(); return n;
+}
+/* „R-XII”, „G”: a megálló nevéből hiányzik a település. Az útvonal művezetőségén belül a még gazdátlan eszközök közt keresi; ha több is illik, a közelebbi település dönt. */
+function devKod(X){
+  const key = t => norm(t).replace(/szennyviz|atemelo/g, "").replace(/[^a-z0-9]+/g, " ").replace(/([a-z])(\d)/g, "$1 $2").trim(), mind = DB.routes.flatMap(r => r.stops).filter(p => p.dev && xfOf(p) === (X.xf || "")), van = new Set(mind.map(p => p.dev.id)); let n = 0;
+  DB.routes.forEach(r => {
+    const mv = new Set(r.stops.filter(p => p.dev && p.dev.mv && xfOf(p) === (X.xf || "")).map(p => p.dev.mv)); if (!mv.size) return;
+    const jel = X.devs.filter(d => mv.has(d.mv) && !van.has(d.id)), par = new Map();
+    r.stops.filter(p => p.kt && !p.dev && !p.xn && xfOf(p) === (X.xf || "") && !isSgn(p, r)).forEach(p => {
+      const k = key(p.name); if (!k) return;
+      const tav = d => Math.min(...mind.filter(q => q.dev.tel === d.tel).map(q => hav(p, q)), 1e9);
+      const l = jel.filter(d => { const t = key(d.tel), e = key(d.nev); return e === k || t && e.startsWith(t + " ") && e.slice(t.length + 1) === k; }).map(d => [tav(d), d]).sort((a, b) => a[0] - b[0]);
+      if (l.length === 1 || l.length > 1 && l[0][0] * 2 < l[1][0]) par.set(p, l[0][1]);
+    });
+    const db = {}; par.forEach(d => { db[d.id] = (db[d.id] || 0) + 1; });
+    par.forEach((d, p) => { if (db[d.id] > 1) return; p.dev = devOf(d); if (p.lap) p.dev.rend = ""; van.add(d.id); n++; });
+  });
+  return n;
 }
 const noDev = f => DB.routes.flatMap(r => r.stops.filter(p => p.kt && p.ml && !p.dev && (f === undefined ? xfOf(p) !== "-" : xfOf(p) === f)));
 
