@@ -421,7 +421,7 @@ body.web .noweb{display:none}
   <button class="mi noweb" id="updBtn"><em><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12a9 9 0 0 1 9-9 9.75 9.75 0 0 1 6.74 2.74L21 8"/><path d="M21 3v5h-5"/><path d="M21 12a9 9 0 0 1-9 9 9.75 9.75 0 0 1-6.74-2.74L3 16"/><path d="M8 16H3v5"/></svg></em><p><span>Frissítés keresése</span><small>Új verzió a telefonra</small></p></button>
   <button class="mi" id="temaBtn"><em><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2v2"/><path d="M14.837 16.385a6 6 0 1 1-7.223-7.222c.624-.147.97.66.715 1.248a4 4 0 0 0 5.26 5.259c.589-.255 1.396.09 1.248.715"/><path d="M16 12a4 4 0 0 0-4-4"/><path d="m19 5-1.256 1.256"/><path d="M20 12h2"/></svg></em><p><span>Megjelenés: készülék szerint</span><small>Koppints a váltáshoz: készülék szerint, világos, sötét</small></p></button>
   </div>
-  <div id="ver">Verzió: v71 (a hiányzó munkalapok javítása, készülékek maguktól)</div>
+  <div id="ver">Verzió: v73 (időbecslés megadott perccel, jobb megértés)</div>
  </div>
 </div></div>
 <div class="dlg" id="dlgHist"><div class="box">
@@ -859,6 +859,9 @@ async function fetchT(url, opt = {}, ms = 15000){
 const newRoute = name => ({id:uid(), name, u:Date.now(), start:null, end:null, autoEnd:false, startGps:true, activeId:null, stops:[], nid:1, sdel:{}});
 
 /* ---------- Adatok és módosítási időbélyeg (szinkronhoz) ---------- */
+/* Az indulás (start, startGps) készülékenként saját. sk: a régebbi verziók által közösnek hitt saját pont, csak továbbadjuk, hogy a régi és az új verzió ne írogassa felül egymást. */
+const startBe = r => { if (r.startGps === false) r.sk = {s: r.start || null}; else delete r.sk; r.start = null; r.startGps = true; return r; };
+const startKi = r => { const {sk, ...x} = r; return {...x, activeId: null, start: sk ? sk.s : null, startGps: !sk}; };
 function loadDB(){
   let d = JSON.parse(localStorage.getItem("utv2") || "null");
   if (!d) {
@@ -879,13 +882,14 @@ function loadDB(){
     r.stops.forEach(p => { if (p.u == null) p.u = r.u; });
   });
   d.book.forEach(b => { if (b.u == null) b.u = Date.now(); });
+  if (!localStorage.getItem("startSajat")) { d.routes.forEach(r => { if (r.startGps === false) startBe(r); }); localStorage.setItem("startSajat", "1"); }
   return d;
 }
 let DB = loadDB(); if (!DB.kbt) DB.kbt = {}; if (!DB.bl) DB.bl = {};
 let S = DB.routes.find(r => r.id === DB.cur) || DB.routes[0];
 const HASH = new Map();
 /* Útvonal-fejléc (név, start/vég, sorrend) és megállók külön időbélyeggel: két készülék párhuzamos módosításai is összefésülhetők. */
-const rhash = r => JSON.stringify({kb:r.kb, n:r.name, s: r.startGps ? null : r.start, e:r.end, a:r.autoEnd, g:r.startGps, o:r.stops.map(p => String(p.id))});
+const rhash = r => JSON.stringify({kb:r.kb, n:r.name, e:r.end, a:r.autoEnd, o:r.stops.map(p => String(p.id))});
 const shash = p => JSON.stringify({...p, u: 0, fu: undefined});
 /* Összetartozó mezők: együtt változnak, ezért együtt is jönnek át. A többi mező külön. */
 const FCS = {note: "nt", noteAck: "nt", done: "dn", doneAt: "dn", doneBy: "dn", doneNote: "dn", kt: "ml", ml: "ml", hk: "ml", hkr: "ml", rend: "ml", lap: "ml", lj: "ml", lt: "ml", ro: "ml", hist: "ml", lat: "hely", lon: "hely", place: "hely"};
@@ -2579,13 +2583,13 @@ $("impOk").onclick = async () => {
     for (const {o, fname} of owns) {
       const r = Object.assign(newRoute(o.name || fname || "Import"), JSON.parse(JSON.stringify(o)));
       if (r.startGps === undefined) r.startGps = true;
-      r.activeId = null; r.sdel = r.sdel || {}; r.u = r.u || 0;
+      startBe(r); delete r.sk; r.activeId = null; r.sdel = r.sdel || {}; r.u = r.u || 0;
       r.stops = (r.stops || []).map(p => ({done: false, ...p, u: p.u || 0}));
       const si = o.id ? DB.routes.findIndex(x => x.id === o.id) : -1;
       if (si >= 0) { DB.routes[si] = mergeRoute(DB.routes[si], r); if (S.id === r.id) S = DB.routes[si]; ownUpd++; continue; }
       const ex = DB.routes.find(x => rKey(x.name) === rKey(r.name));
       if (ex && how === "skip") continue;
-      r.id = uid(); r.stops.forEach(p => { p.id = uid(); }); r.sdel = {};
+      startBe(r); delete r.sk; r.id = uid(); r.stops.forEach(p => { p.id = uid(); }); r.sdel = {};
       DB.routes.push(r);
       if (ex && how === "merge") { S = combineGroup([ex, r]); ownUpd++; } else { S = r; ownCount++; }
     }
@@ -2750,7 +2754,8 @@ function mergeRoute(L, R){
   const es = order.find(p => p.isEnd);
   const stops = es ? order.filter(p => p !== es).concat(es) : order;
   const m = {...W, stops, sdel, activeId: L.activeId, nid: Math.max(L.nid || 1, R.nid || 1)};
-  if (L.startGps && m.startGps) m.start = L.start;
+  const k = !rNewer ? L.sk : R.startGps === false && !R.sk ? {s: R.start || null} : R.sk; if (k) m.sk = k; else delete m.sk;
+  m.start = L.start; m.startGps = L.startGps;
   return m;
 }
 async function mergeSync(inc){
@@ -2764,7 +2769,7 @@ async function mergeSync(inc){
     const dts = DB.del.routes[r.id] || 0;
     if (dts && dts >= maxU(r)) continue;
     const idx = DB.routes.findIndex(x => x.id === r.id);
-    if (idx < 0) { r.activeId = null; DB.routes.push(r); added++; }
+    if (idx < 0) { r.activeId = null; startBe(r); DB.routes.push(r); added++; }
     else {
       const before = JSON.stringify(DB.routes[idx]);
       const m = mergeRoute(DB.routes[idx], r);
@@ -3154,15 +3159,15 @@ function canon(v){
   return JSON.stringify(v === undefined ? null : v);
 }
 function syncPayload(){
-  const routes = DB.routes.map(r => ({...r, activeId: null, start: r.startGps ? null : r.start})).sort((a,b) => a.id < b.id ? -1 : 1);
+  const routes = DB.routes.map(startKi).sort((a,b) => a.id < b.id ? -1 : 1);
   const book = [...DB.book].sort((a,b) => a.id < b.id ? -1 : 1);
   return {app: "utvonal", v: 3, epoch: gs.epoch, routes, book, del: DB.del, jobs: [...DB.jobs].sort((a,b) => a.id < b.id ? -1 : 1), jdel: DB.jdel, kbt: DB.kbt, bl: DB.bl, vm: DB.vm || 0};
 }
 const payloadText = o => canon({routes: o.routes || [], book: o.book || [], del: o.del || {}, epoch: o.epoch || 0, jobs: o.jobs || [], jdel: o.jdel || {}, kbt: o.kbt || {}, bl: o.bl || {}, vm: o.vm || 0});
 function replaceFromRemote(inc){
-  const act = new Map(DB.routes.map(r => [r.id, r.activeId]));
+  const act = new Map(DB.routes.map(r => [r.id, r.activeId])), ind = new Map(DB.routes.map(r => [r.id, r]));
   DB = normDB({routes: JSON.parse(JSON.stringify(inc.routes || [])), book: JSON.parse(JSON.stringify(inc.book || [])), del: JSON.parse(JSON.stringify(inc.del || {})), ...(Array.isArray(inc.jobs) ? JSON.parse(JSON.stringify({jobs: inc.jobs, jdel: inc.jdel || {}})) : {}), ...(inc.kbt ? {kbt: JSON.parse(JSON.stringify(inc.kbt))} : {}), ...(inc.bl ? {bl: JSON.parse(JSON.stringify(inc.bl))} : {}), ...(inc.vm ? {vm: +inc.vm} : {}), cur: S.id});
-  DB.routes.forEach(r => { r.activeId = act.get(r.id) || null; });
+  DB.routes.forEach(r => { r.activeId = act.get(r.id) || null; startBe(r); const l = ind.get(r.id); if (l) { r.start = l.start; r.startGps = l.startGps; } });
   S = DB.routes.find(r => r.id === DB.cur) || DB.routes[0];
   rebuildHash();
   try { localStorage.setItem("utv2", JSON.stringify(DB)); } catch(e) {}
