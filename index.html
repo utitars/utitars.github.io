@@ -416,7 +416,7 @@ body.web .noweb{display:none}
   <button class="mi noweb" id="updBtn"><em><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12a9 9 0 0 1 9-9 9.75 9.75 0 0 1 6.74 2.74L21 8"/><path d="M21 3v5h-5"/><path d="M21 12a9 9 0 0 1-9 9 9.75 9.75 0 0 1-6.74-2.74L3 16"/><path d="M8 16H3v5"/></svg></em><p><span>Frissítés keresése</span><small>Új verzió a telefonra</small></p></button>
   <button class="mi" id="temaBtn"><em><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2v2"/><path d="M14.837 16.385a6 6 0 1 1-7.223-7.222c.624-.147.97.66.715 1.248a4 4 0 0 0 5.26 5.259c.589-.255 1.396.09 1.248.715"/><path d="M16 12a4 4 0 0 0-4-4"/><path d="m19 5-1.256 1.256"/><path d="M20 12h2"/></svg></em><p><span>Megjelenés: készülék szerint</span><small>Koppints a váltáshoz: készülék szerint, világos, sötét</small></p></button>
   </div>
-  <div id="ver">Verzió: v63 (biztosabb szinkron: ha ketten módosítjátok ugyanazt, mindkettő megmarad)</div>
+  <div id="ver">Verzió: v65 (érkezés előtt elmondja, mi vár a megállónál)</div>
  </div>
 </div></div>
 <div class="dlg" id="dlgHist"><div class="box">
@@ -696,8 +696,13 @@ body.web .noweb{display:none}
   <div class="hd2">Folyamatos beszélgetés</div>
   <small id="hgKk"></small>
   <button class="btn" id="hgKb" style="width:100%;margin:4px 0"></button>
+  <div class="hd2">Melyik mikrofon hallgasson?</div>
+  <button class="btn" id="hgM0" style="width:100%;margin:4px 0"></button>
+  <button class="btn" id="hgM1" style="width:100%;margin:4px 0"></button>
+  <button class="btn" id="hgM2" style="width:100%;margin:4px 0"></button>
+  <small id="hgMt"></small>
   <div class="hd2">Érkezés és indulás</div>
-  <small>Megálláskor elmondja, mit érdemes tudni a megállóról, induláskor pedig, hogy mi a következő, és szól, ha kimaradt a munkalap. Megjegyzi azt is, mennyi időt töltötök egy helyen. A Waze fölött, háttérben is működik; a helyzeted csak ezen a készüléken marad.</small>
+  <small>Érkezés előtt nagyjából másfél perccel elmondja, milyen készülék van ott és mi volt az előző hiba, javítási körben pedig, hogy mit kell javítani és milyen alkatrész kell. Induláskor megmondja, mi a következő, és szól, ha kimaradt a munkalap. Megjegyzi azt is, mennyi időt töltötök egy helyen. A Waze fölött, háttérben is működik; a helyzeted csak ezen a készüléken marad.</small>
   <button class="btn" id="hgMa" style="width:100%;margin:4px 0"></button>
   <button class="btn" id="hgHe" style="width:100%;margin:4px 0">Helyhozzáférés engedélyezése</button>
   <div class="hd2">Az otthonod</div>
@@ -3914,7 +3919,7 @@ async function hgAtir(o){
 function hgUt(){ const x = /^(\d+) km · (\d+) perc$/.exec(totalTxt), r = rendsOf(S); return {...(x ? {km: +x[1], p: +x[2]} : {}), ...(r.hk ? {rh: r.hk} : {}), ...(r.jav ? {rj: r.jav} : {})}; }
 /* A javítási összesítő sorai, és ami a körben már meg van javítva (k: 1). */
 function hgJavit(r){
-  const sz = m => (m.el || "").replace(TC, "").replace(NB, "").replace(SC, "").replace(/\s+/g, " ").trim(), e = (p, m, k) => ({i: String(p.id), n: p.name, h: alkOf(m), el: sz(m).slice(0, 200), ...(k ? {k: 1} : {})});
+  const sz = m => (m.el || "").replace(TC, "").replace(NB, "").replace(SC, "").replace(/\s+/g, " ").trim(), e = (p, m, k) => ({i: String(p.id), n: p.name, ...(p.dev && p.dev.tip ? {t: p.dev.tip.replace(/\s+/g, " ").trim()} : {}), h: alkOf(m), el: sz(m).slice(0, 200), ...(k ? {k: 1} : {})});
   const l = r.stops.map(p => { const m = javLapja(p); return m ? e(p, m) : p.kt === "jav" && p.ml && p.hk && hasFault(p.hk) ? e(p, p.hk, 1) : null; }).filter(Boolean);
   return {jl: l, lh: r.stops.filter(p => needMl(p, r)).map(p => p.name).slice(0, 60)};
 }
@@ -4085,6 +4090,8 @@ function hgDlg(){
   k("hgMa", "Magától is szóljon: " + (s.magatol ? "Be" : "Ki"), s.magatol); $("hgHe").style.display = s.hely ? "none" : "";
   const oh = hgOtthon(); $("hgOk").textContent = oh ? "Megadva: " + oh.n : "Még nincs megadva."; $("hgOt").style.display = oh ? "" : "none";
   k("hgKb", "Folyamatos beszélgetés: " + (s.kozbe ? "Be" : "Ki"), s.kozbe);
+  const ku = s.kulso || 0; [["hgM0", "A készüléké"], ["hgM1", "Beszélgetéskor az autóé, headseté"], ["hgM2", "Végig a headseté"]].forEach(([i, t], n) => k(i, t, ku === n));
+  $("hgMt").textContent = (s.kulsoNev ? "Csatlakoztatva: " + s.kulsoNev + ". " : ku ? "Most nincs csatlakoztatva olyan autó vagy headset, amelyiknek mikrofonja is van; addig a készülék hallgat. " : "") + ["Mindig a telefon vagy a tablet mikrofonja hallgat.", "A „Hello Utitárs”-ot a készülék hallja meg, utána az autó vagy a headset mikrofonja veszi át, Anna is ott szól. Közben a zene hallgat, a végén folytatódik. Mondd: „Hello Utitárs”, várd meg a választ, és utána kérj.", "Akkor jó, ha a telefon zsebben van: a „Hello Utitárs”-ot is a headset hallja. Zenét közben nem lehet rajta hallgatni, és jobban fogy az akkumulátora."][ku];
   $("hgKk").textContent = !s.kozbe ? "Kikapcsolva a hangjelzés után lehet válaszolni." : "A válasza után még tizenkét másodpercig figyel, nem kell újra megszólítani. Beszéd közben közbevághatsz, ekkor elhallgat. " + (s.kozbeAll > 0 ? "A saját hangját ezen a készüléken ki tudja szűrni." : s.kozbeAll < 0 ? "Most hangosabban hallja magát, mint téged, ezért a mikrofon gombra koppintva hallgattasd el." : "Az első mondatainál tanulja meg kiszűrni a saját hangját. A mikrofon gombra koppintva is elhallgat.");
   const f = $("hgMo"), b = $("hgLe"); $("hgTo").style.display = s.kesz && !s.letolt ? "" : "none";
   b.style.display = s.memoria && !s.kesz ? "" : "none"; b.textContent = s.letolt ? "Megállítás" : s.megvan > 1e6 ? "Letöltés folytatása" : "Letöltés (" + hgMB(s.ossz) + ")";
@@ -4125,6 +4132,7 @@ if (HG) {
   $("hgOm").onclick = async () => { const c = $("hgOc").value.trim(); if (!c) { $("hgOk").textContent = "Írd be a címet."; return; } $("hgOk").textContent = "Keresem…"; const n = await hgOtthonKeres(c); if (n) { $("hgOc").value = ""; hgDlg(); } else $("hgOk").textContent = "Ezt a címet nem találom."; };
   $("hgOi").onclick = async () => { $("hgOk").textContent = "Helymeghatározás…"; const n = await hgOtthonKeres(""); if (n) hgDlg(); else $("hgOk").textContent = "Nem sikerült a helymeghatározás."; };
   $("hgOt").onclick = () => { localStorage.removeItem("hgOtthon"); hgHelyek(); hgDlg(); };
+  [0, 1, 2].forEach(n => $("hgM" + n).onclick = () => hgCall("beallit", {kulso: n}));
   $("hgKb").onclick = () => hgCall("beallit", {kozbe: !hg.st.kozbe});
   $("hgRb").onclick = () => hgCall("beallit", {rendszer: !hg.st.rendszer});
   $("hgFk").onclick = async () => { try { await HG.felvetelMegoszt(); } catch(e) { toast("Nem sikerült megosztani."); } };
