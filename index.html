@@ -207,6 +207,9 @@ input:disabled{opacity:.5}
 #impStatus,#expStatus,#mvStatus,#syStatus{font-size:13px;color:var(--mut);white-space:pre-wrap;margin:6px 0}
 .kst{font-size:13px;color:var(--mut);white-space:pre-wrap;margin:6px 0}
 #mlKe{border-left:4px solid var(--lnk);background:var(--card);border-radius:2px;padding:10px 12px;margin-bottom:8px;line-height:1.35}#mlKe small{display:block;font-size:12px;opacity:.8}#mlKe b{font-size:18px}
+.mus{display:flex;align-items:center;gap:10px;padding:10px 2px;border-bottom:1px solid var(--bd);cursor:pointer}.mus i{width:26px;height:26px;flex:none;border:2px solid var(--bd);display:flex;align-items:center;justify-content:center;font-style:normal;font-weight:700;font-size:15px;color:#fff}.mus i.k{background:#0077a3;border-color:#0077a3}.mus i.h{background:#c2410c;border-color:#c2410c}.mus .nm{flex:1;min-width:0}.mus .nm b{display:block;font-size:15px}.mus .nm small{margin:1px 0 0}.mus .more{background:none;border:0;color:var(--mut);font-size:18px;padding:8px 10px}
+.mulep{display:flex;align-items:center;gap:8px}.mulep .cbrow{flex:1;min-width:0}.mulep span{display:flex;align-items:center;gap:6px;white-space:nowrap}.mulep .btn{flex:none;width:36px;padding:7px 0}.mudij{display:flex;align-items:center;justify-content:space-between;background:var(--card);padding:8px 12px;margin:8px 0}.mudij small{display:block;margin:0}
+.mup{height:8px;background:var(--card);margin:10px 0 6px}.mup i{display:block;height:100%;background:#0077a3}
 .mlinfo{background:var(--card);border-radius:2px;padding:10px 12px;margin-bottom:10px;font-size:13px;line-height:1.5}
 .ml2{display:grid;grid-template-columns:1fr 1fr;gap:0 10px;align-items:end}
 .box label.cbrow.need{background:#dc2626;color:#fff;font-weight:600}.box label.cbrow.need.ok{background:#15803d}
@@ -426,7 +429,7 @@ body.web .noweb{display:none}
   <button class="mi noweb" id="updBtn"><em><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12a9 9 0 0 1 9-9 9.75 9.75 0 0 1 6.74 2.74L21 8"/><path d="M21 3v5h-5"/><path d="M21 12a9 9 0 0 1-9 9 9.75 9.75 0 0 1-6.74-2.74L3 16"/><path d="M8 16H3v5"/></svg></em><p><span>Frissítés keresése</span><small>Új verzió a telefonra</small></p></button>
   <button class="mi" id="temaBtn"><em><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2v2"/><path d="M14.837 16.385a6 6 0 1 1-7.223-7.222c.624-.147.97.66.715 1.248a4 4 0 0 0 5.26 5.259c.589-.255 1.396.09 1.248.715"/><path d="M16 12a4 4 0 0 0-4-4"/><path d="m19 5-1.256 1.256"/><path d="M20 12h2"/></svg></em><p><span>Megjelenés: készülék szerint</span><small>Koppints a váltáshoz: készülék szerint, világos, sötét</small></p></button>
   </div>
-  <div id="ver">Verzió: v75 (több útvonal együtt a térképen)</div>
+  <div id="ver">Verzió: v76 (oldottoxigén-mérők és gázérzékelők munkalapja)</div>
  </div>
 </div></div>
 <div class="dlg" id="dlgHist"><div class="box">
@@ -751,6 +754,58 @@ body.web .noweb{display:none}
  <div id="frL"><span>Letöltés</span><span>Összerakás</span><span>Telepítés</span></div></div></div>
  <div id="frS"><i></i></div><div id="frT"><span></span><b></b></div>
  <div class="btns" id="frG"><button class="btn" id="frK">Később</button><button class="btn" id="frB"></button></div></div>
+<div class="dlg" id="dlgMu"><div class="box">
+ <h3 id="muCim" style="margin-bottom:2px"></h3><small id="muAlc"></small>
+ <div class="mup" id="muSav"><i></i></div><div class="kst" id="muAll"></div>
+ <button class="btn" id="muMic" style="display:none;width:100%;margin-bottom:8px">🎤 Kitöltés hanggal</button>
+ <div id="muL"></div>
+ <div class="btns wrap"><button class="btn pri" id="muKov" style="flex-basis:100%"></button><button class="btn" id="muJo">✓ A többi mind jó</button><button class="btn" id="muUj">＋ Műszer</button><button class="btn" data-close>Bezár</button></div>
+</div></div>
+<div class="dlg" id="dlgMuL"><div class="box">
+ <h3 id="mulCim" style="margin-bottom:2px"></h3><small id="mulAl"></small>
+ <div class="mlinfo" id="mulInf" style="cursor:pointer;margin-top:8px"></div>
+ <button class="btn" id="mulMic" style="display:none;width:100%;margin-bottom:8px">🎤 Kitöltés hanggal</button>
+ <div id="mulO"><div class="hd2">Csere</div><div class="mulep"><label class="cbrow"><input type="checkbox" id="mulSap">Szenzorsapka és tömítőgyűrű</label><span id="mulSapW"><button class="btn" id="mulSapM" aria-label="Kevesebb">−</button><b id="mulSapN"></b><button class="btn" id="mulSapP" aria-label="Több">+</button></span></div><div id="mulElW"><div class="mulep"><label class="cbrow"><input type="checkbox" id="mulEle">Elektrolitoldat feltöltés</label><span id="mulEleW"><button class="btn" id="mulEleM" aria-label="Kevesebb">−</button><b id="mulEleN"></b><button class="btn" id="mulEleP" aria-label="Több">+</button></span></div></div><small id="mulElN" style="margin:0 0 6px"></small><div class="hd2">Hiba, külön rendelik</div><div class="mulep"><label class="cbrow"><input type="checkbox" id="mulHsz">A szonda hibás</label><span id="mulHszW"><button class="btn" id="mulHszM" aria-label="Kevesebb">−</button><b id="mulHszN"></b><button class="btn" id="mulHszP" aria-label="Több">+</button></span></div><label class="cbrow"><input type="checkbox" id="mulHv">A vezérlő hibás</label><div class="mudij"><span>Karbantartási általánydíj<small id="mulDijT"></small></span><b id="mulDijN"></b></div></div>
+ <div id="mulG"><label class="cbrow"><input type="checkbox" id="mulOk">A berendezés megfelelő állapotban van</label></div>
+ <div id="mulHb"><div id="mulHw"><div class="hd2">Mi a hiba</div><div id="mulH"></div></div></div>
+ <div id="mulJ"><div class="hd2">Mit cseréltetek, javítottatok</div><div id="mulAl2"></div>
+  <div style="display:flex;gap:8px;margin-bottom:8px"><input id="mulAn" placeholder="Alkatrész vagy munka" autocomplete="off" style="flex:1;margin:0"><button class="btn" id="mulAp" style="flex:none">＋ Hozzáad</button></div><label class="cbrow"><input type="checkbox" id="mulKj">A javítás kész, a műszer jól működik</label></div>
+ <label for="mulEl">Megjegyzés</label><textarea id="mulEl" rows="2" style="min-height:60px"></textarea>
+ <div id="mulUkW"><label class="cbrow"><input type="checkbox" id="mulUk">Üzemen kívül, nem volt karbantartás</label></div>
+ <label for="mulD">Dátum</label><input id="mulD" type="date">
+ <small id="mulBy"></small><div class="kst" id="mulSt"></div>
+ <div class="btns"><button class="btn pri" id="mulMent">Mentés és kész</button><button class="btn" id="mulDel">Törlés</button><button class="btn" data-close>Mégse</button></div>
+</div></div>
+<div class="dlg" id="dlgMuD"><div class="box">
+ <h3 id="mudCim"></h3>
+ <label for="mudN">Hol van</label><input id="mudN" autocomplete="off">
+ <label for="mudT" id="mudTl"></label><input id="mudT" autocomplete="off">
+ <label for="mudG">Gyári szám</label><input id="mudG" autocomplete="off">
+ <label for="mudS" id="mudSl"></label><input id="mudS" autocomplete="off">
+ <label for="mudSg">Annak a gyári száma</label><input id="mudSg" autocomplete="off">
+ <div id="mudDw"><label for="mudDb">Hány szonda van a vezérlőn</label><input id="mudDb" type="number" min="1" max="20" inputmode="numeric"></div>
+ <div id="mudGw"><label for="mudGz">Milyen gázt mér</label><input id="mudGz" autocomplete="off" placeholder="Pl. H2S"></div>
+ <label for="mudI">OTMR azonosító</label><input id="mudI" autocomplete="off">
+ <div class="kst" id="mudSt"></div>
+ <div class="btns"><button class="btn pri" id="mudMent">Mentés</button><button class="btn danger" id="mudDel">🗑 Törlés</button><button class="btn" data-close>Mégse</button></div>
+</div></div>
+<div class="dlg" id="dlgMuK"><div class="box">
+ <h3>Karbantartás indítása</h3>
+ <div id="mukNm" style="font-weight:600;margin-bottom:4px"></div>
+ <small>Minden telepen végig kell menni, műszerenként külön lappal. A pipák törlődnek.</small>
+ <div id="mukL" style="max-height:34vh;overflow:auto"></div>
+ <label for="mukRe">Megrendelésszám</label><input id="mukRe" autocomplete="off">
+ <div class="kst" id="mukSt"></div>
+ <div class="btns"><button class="btn pri" id="mukInd">📋 Indítás</button><button class="btn" data-close>Mégse</button></div>
+</div></div>
+<div class="dlg" id="dlgMuX"><div class="box">
+ <h3>Excel: műszerek és munkalapok</h3>
+ <div id="mxNm" style="font-weight:600"></div><div id="mxFile" style="margin:6px 0"></div><div id="mxInfo" style="margin-bottom:8px"></div>
+ <small>Az Excel soraiból tölti be a telepek műszereit, és ugyanazokba a sorokba írja a kitöltött lapokat. Kézzel beírt adatot nem ír felül.</small>
+ <input type="file" id="mxIn" accept=".xlsx" style="display:none">
+ <div id="mxSt" class="kst" style="white-space:pre-line"></div>
+ <div class="btns wrap"><button class="btn pri" id="mxGo">📊 Kitöltés most</button><button class="btn" id="mxBe"></button><button class="btn" id="mxLink"></button><button class="btn" id="mxForce">Kézi adatok felülírása…</button><button class="btn" data-close>Bezár</button></div>
+</div></div>
 <div class="dlg" id="dlgMl"><div class="box">
  <h3 id="mlTitle"></h3>
  <div id="mlKe"></div>
@@ -933,7 +988,7 @@ const HASH = new Map();
 const rhash = r => JSON.stringify({kb:r.kb, n:r.name, e:r.end, a:r.autoEnd, o:r.stops.map(p => String(p.id))});
 const shash = p => JSON.stringify({...p, u: 0, fu: undefined});
 /* Összetartozó mezők: együtt változnak, ezért együtt is jönnek át. A többi mező külön. */
-const FCS = {note: "nt", noteAck: "nt", done: "dn", doneAt: "dn", doneBy: "dn", doneNote: "dn", kt: "ml", ml: "ml", hk: "ml", hkr: "ml", rend: "ml", lap: "ml", lj: "ml", lt: "ml", ro: "ml", hist: "ml", lat: "hely", lon: "hely", place: "hely"};
+const FCS = {note: "nt", noteAck: "nt", done: "dn", doneAt: "dn", doneBy: "dn", doneNote: "dn", kt: "ml", ml: "ml", hk: "ml", hkr: "ml", rend: "ml", lap: "ml", lj: "ml", lt: "ml", ro: "ml", hist: "ml", mf: "ml", mr: "ml", lat: "hely", lon: "hely", place: "hely"};
 const fcs = k => FCS[k] || k, FKI = {id: 1, u: 1, fu: 1};
 const fuH = p => { const o = {}; Object.keys(p).sort().forEach(k => { if (!FKI[k] && p[k] !== undefined) { const g = fcs(k); o[g] = (o[g] || "") + "|" + k + ":" + JSON.stringify(p[k]); } }); return o; };
 /* Mikor változott a mező. Régi verziójú készülék csak az u-t írja át: ott minden mező ideje az u. */
@@ -1276,6 +1331,7 @@ function ovLabel(){ miT("ovBtn").textContent = "Waze-sáv: " + (ovOn ? "Be" : "K
 const egySor = s => String(s == null ? "" : s).replace(/\s+/g, " ").trim();
 function ovMl(p, kitoltott){
   if (!needMl(p) && !kitoltott) return "";
+  if (p.mf) return kitoltott ? "" : JSON.stringify({kt: "muszer", info: muSummary(p).replace(/^\S+ /, ""), mu: muAllas(...muHely(p))});
   const d = p.dev || {}, rend = p.rend || (p.kt === "jav" ? "" : d.rend);
   const sz = szenzor(histBy(p));
   return JSON.stringify({kt: p.kt, ke: egySor(d.tip), gy: egySor(d.gy), ...(sz.st ? {szi: szText(sz)} : {}), ...(sz.due && p.kt === "hk" ? {szc: 1} : {}), info: [[d.tel, d.ut].filter(Boolean).join(", "), d.id, rend && "megr.: " + rend].filter(Boolean).join(" · "), nt: p.note || "", ...(p.kt === "jav" ? {hk: hkOther(p), hkf: [...new Set([...Object.keys((p.hk || {}).f || {}), ...(SC.test((p.hk || {}).el || "") ? ["sz"] : [])])]} : {}), ...hkPpm(p), ...(kitoltott ? {mlv: hgKitoltott(p)} : {})});
@@ -2075,8 +2131,8 @@ $("nav").onclick = () => { const c = curStop(); if (c) navigalStop(c); else if (
 /* Körben, munkalap nélkül készre jelölt átemelőnél rákérdezünk. Aláírós megálló (nincs az Excelben) nem kér munkalapot. */
 const SZVT = /(^|[^a-záéíóöőúüű])szvt|szennyv[ií]z ?-?(tiszt|telep)|tisztító ?telep|m[űu]vezet/i;
 const isSgn = (p, r = S) => { const e = etE(p, r); return e ? isSgn0(e.p, e.r) : isSgn0(p, r); };
-const isSgn0 = (p, r) => !p.dev && (p.isEnd && !/[áa]temel|\bR-?[IVX\d]|\d/i.test(p.name || "") || SZVT.test(p.name || "")) && r.stops.some(q => q.kt && q.dev);
-const needMl = (p, r = S) => !!p.kt && !p.ml && !isSgn(p, r);
+const isSgn0 = (p, r) => !p.mf && !p.dev && (p.isEnd && !/[áa]temel|\bR-?[IVX\d]|\d/i.test(p.name || "") || SZVT.test(p.name || "")) && r.stops.some(q => q.kt && q.dev);
+const needMl = (p, r = S) => !!p.kt && (p.mf ? !muKesz(p) : !p.ml && !isSgn(p, r));
 async function markDone(p, v){
   if (v && needMl(p)) {
     const c = {rid: S.id, sid: String(p.id)};
@@ -2181,10 +2237,9 @@ const kbOf = r => kbLista().find(g => g.l.includes(r)), kbNev = g => [g.m, g.n].
 function kbRov(r, g){ const m = kbKod(g.m), t = g.id && g.f ? r.name.replace(KBF[g.f][0], " ").split(/\s+/).filter(w => w && !/^m[ée]r[őo]k?$/i.test(w) && !/^[áa]temel[őo]k?$/i.test(w) && kbKod(w) !== m).join(" ") : ""; return t.length > 2 ? t : r.name; }
 const kbAll = l => { const st = l.flatMap(r => r.stops.map(p => [p, r])), jav = st.some(([p]) => p.kt === "jav"); return {db: st.length, kesz: st.filter(([p]) => p.done).length, uk: l.filter(r => r.stops.length && r.stops.every(p => p.done)).length, kt: jav ? "jav" : st.some(([p]) => p.kt === "hk") ? "hk" : "", hib: st.filter(([p]) => p.kt === "hk" && p.ml && javKell(p.ml)).length}; };
 let kbNez = null;
-/* A kör indítása a hibafeltáráshoz készült munkalappal megy; a másik két fajtához még nincs lap és Excel. */
-const kbLapos = g => g.id && g.f !== "o2" && g.f !== "gaz";
+const kbLapos = g => !!g.id;
 function kbDoboz(g, fix){
-  const a = kbAll(g.l), d = jobEl("div", "kbg" + (g.id ? "" : " nincs") + (fix ? " fix" : "")), k = {hk: "hibafeltárás", jav: "javítás"}[a.kt];
+  const a = kbAll(g.l), d = jobEl("div", "kbg" + (g.id ? "" : " nincs") + (fix ? " fix" : "")), k = {hk: muF(g) ? "karbantartás" : "hibafeltárás", jav: "javítás"}[a.kt];
   d.append(jobEl("b", "", fix ? (k ? k[0].toUpperCase() + k.slice(1) + " folyik" : "Nincs elindított kör") : g.n));
   d.append(jobEl("small", "", !g.l.length ? "Még nincs útvonal" : fix ? `${a.kesz} / ${a.db} megálló kész` + (g.l.length > 1 ? ` · ${a.uk} / ${g.l.length} útvonal kész` : "") : `${g.l.length} útvonal · ` + (k ? `${k} folyik: ${a.kesz} / ${a.db} megálló kész` : `${a.db} megálló`)));
   if (k && a.db) { const s = jobEl("div", "sv"), i = jobEl("i"); i.style.width = Math.round(a.kesz / a.db * 100) + "%"; s.append(i); d.append(s); }
@@ -2197,10 +2252,11 @@ function kbFejlec(g, box){
   const l = g.l.filter(r => r.stops.length), a = kbAll(l); box.append(kbDoboz(g, 1));
   if (!kbLapos(g)) { if (g.f) box.append(jobEl("div", "hint", "Ehhez a karbantartáshoz a munkalap és az Excel később kerül be.")); }
   else if (l.length) {
-    gomb(l.length > 1 ? `📋 Hibafeltárás indítása mind a ${l.length} útvonalon` : "📋 Hibafeltárás indítása", () => openHk(l[0], l, g), !a.kt).id = "kbHk";
+    gomb(`📋 ${muF(g) ? "Karbantartás" : "Hibafeltárás"} indítása` + (l.length > 1 ? ` mind a ${l.length} útvonalon` : ""), () => openHk(l[0], l, g), !a.kt).id = "kbHk";
     if (l.some(r => r.stops.some(p => p.kt === "hk" && p.ml && hasFault(p.ml)))) gomb("🔧 Javítás indítása", () => { close("dlgRoutes"); javNyit(l); }, 1).id = "kbJav";
     if (a.kt) gomb(l.length > 1 ? "🏁 Körök lezárása" : "🏁 Kör lezárása", () => korZar(l.filter(r => r.stops.some(p => p.kt)), g.n)).id = "kbZar";
   }
+  if (WEB && muF(g) && l.length) { const n = mxVar(g); gomb("📊 Excel: műszerek és munkalapok" + (n && mxH.has(g.id) ? ` (${n})` : ""), () => openMuX(g)).id = "kbMx"; }
   gomb("✎ Átnevezés, útvonalak áthelyezése", () => openKb(g)).id = "kbSzerk";
 }
 let kbCtx = null;
@@ -2633,8 +2689,8 @@ function openAct(p, kind){
   $("actTitle").textContent = actKind === "stop" ? (S.et ? etSz(p, S.stops.indexOf(p)) : S.stops.indexOf(p) + 1) + ". " + p.name + (S.et ? " · " + etNev(etE(p, S).r) : "") : (actKind === "end" ? "🏁 " : "▶ ") + (p.name || (actKind === "end" ? "Vég" : "Start"));
   $("actDone").style.display = actKind === "stop" ? "" : "none";
   $("actDel").style.display = actKind === "stop" ? "" : "none"; $("actEnd").style.display = actKind === "stop" && !S.et ? "" : "none"; $("actEnd").textContent = p.isEnd ? "🏁 Ne ez legyen a végpont" : "⚐ Ez legyen a végpont";
-  $("actMl").style.display = actKind === "stop" && p.kt && !isSgn(p) ? "" : "none";
-  $("actMl").textContent = p.ml ? "📋 Munkalap megnyitása" : "📋 Munkalap kitöltése";
+  const muv = actKind === "stop" && !p.kt && muUt(muHely(p)[1]); $("actMl").style.display = muv || actKind === "stop" && p.kt && !isSgn(p) ? "" : "none";
+  $("actMl").textContent = muv ? "🧰 A telep műszerei" : p.mf ? "📋 Műszerek, munkalapok" : p.ml ? "📋 Munkalap megnyitása" : "📋 Munkalap kitöltése";
   { const h = actKind === "stop" && !(p.kt && isSgn(p)) && histBy(p); $("actHist").style.display = h && h.kor ? "" : "none"; }
   $("actDesc").textContent = p.desc || "";
   $("actNote").textContent = (p.note ? "\u{1F4DD} " + p.note : "") + ((p.photos && p.photos.length) ? "  \u{1F4F7}" + p.photos.length : "");
@@ -2857,11 +2913,12 @@ function egyesit(L, R, k){
     if (fj(L).join() !== fj(R).join() && fj(L).join() !== B[1] && fj(R).join() !== B[1]) { const mind = new Map([...(L[fk] || []), ...(R[fk] || [])].map(x => [id(x), x])), [a, c] = kor(fk, fj); m[fk] = harmas(b1, a, c).map(x => mind.get(x)).filter(Boolean); uj(fk, (fu[fk] || 0) + 1); }
     if (!munka) {
       const a = mlLeny(L.ml), c = mlLeny(R.ml), v = ki.ml === R ? L : R;
-      if (a !== c && a !== B[2] && c !== B[2] && v.ml) { const s = lapSor(v.ml); if (!sorok(m.note).includes(s)) { m.note = [...sorok(m.note), s].join("\n"); m.noteAck = false; uj("nt", Math.max(fu.nt || 0, fu.ml) + 1); szUtk.push(m.name); } }
+      if (a !== c && a !== B[2] && c !== B[2] && v.ml && !v.ml.ms) { const s = lapSor(v.ml); if (!sorok(m.note).includes(s)) { m.note = [...sorok(m.note), s].join("\n"); m.noteAck = false; uj("nt", Math.max(fu.nt || 0, fu.ml) + 1); szUtk.push(m.name); } }
       /* Lezárt körök lapjai: egyik készüléké se vesszen el. */
       if ((L.hist || R.hist) && JSON.stringify(L.hist) !== JSON.stringify(R.hist) && a !== B[2] && c !== B[2]) { const q = x => [x.kt, x.z, x.ml && x.ml.t].join("|"), s = new Map(); [...(L.hist || []), ...(R.hist || [])].forEach(x => { if (!s.has(q(x))) s.set(q(x), x); }); if (s.size > (m.hist || []).length) { m.hist = [...s.values()].sort((x, y) => (x.z || 0) - (y.z || 0) || (q(x) < q(y) ? -1 : 1)); uj("ml", fu.ml + 1); } }
     }
   }
+  if (muEgyesit(L, R, m, fu)) kev = 1;
   if (!kev) { if (!jobb) return L; if (!bal) return R; }
   m.u = Math.max(L.u || 0, R.u || 0, ...Object.values(fu)) + 1; const t = Object.values(fu), b = t.length ? Math.min(...t) : 0; m.fu = {u: m.u, b}; Object.keys(fu).forEach(g => { if (fu[g] !== b) m.fu[g] = fu[g]; });
   return m;
@@ -3722,14 +3779,15 @@ function teendo(){
   if (S.et) { const c = curStop(), n = S.stops.filter(isOpen).length; return ["Közös kör", n ? `Még ${n} megálló van hátra ezeken: ${etR().map(etNev).join(", ")}.` : "Minden megálló kész.", c ? "➤ Következő: " + c.name : "", () => openAct(c), 0]; }
   const st = S.stops.filter(p => p.kt && !isSgn(p)), jav = st.some(p => p.kt === "jav"), cur = curStop(), next = cur && ["➤ Következő: " + cur.name, () => openAct(cur)];
   if (!S.stops.length) return ["Ez az útvonal még üres", "Adj hozzá helyeket, utána indíthatod.", "＋ Hely hozzáadása", () => $("addBtn").click(), 0];
-  if (jav) { const n = st.filter(p => p.kt === "jav" && !p.ml).length; return n ? [`Javítás folyamatban`, `Még ${n} átemelő van hátra.`, ...(next || ["", null]), 2] : ["A javítás kész", "A kör lezárható, a lapok az előzményekbe kerülnek.", "Kör lezárása", () => $("zarBtn").click(), 3]; }
+  const mu = st.some(p => p.mf) || !st.length && !!muUt(S), hely = mu ? "telep" : "átemelő", korN = mu ? "Karbantartás" : "Hibafeltárás";
+  if (jav) { const n = st.filter(p => p.kt === "jav" && needMl(p)).length; return n ? [`Javítás folyamatban`, `Még ${n} ${hely} van hátra.`, ...(next || ["", null]), 2] : ["A javítás kész", "A kör lezárható, a lapok az előzményekbe kerülnek.", "Kör lezárása", () => $("zarBtn").click(), 3]; }
   if (st.length) {
-    const ures = st.filter(p => !p.ml).length, bad = st.filter(p => p.ml && hasFault(p.ml)).length;
-    if (ures) return ["Hibafeltárás folyamatban", `${st.length - ures}/${st.length} munkalap kész` + (bad ? `, eddig ${bad} átemelőt kell javítani.` : "."), ...(next || ["", null]), 1];
-    return bad ? ["Javítás következik", `A hibafeltárás kész, ${bad} átemelőt kell javítani.`, "Javítási kör indítása", () => $("javBtn").click(), 2] : ["A hibafeltárás kész", "Nincs hibás átemelő, a kör lezárható.", "Kör lezárása", () => $("zarBtn").click(), 3];
+    const ures = st.filter(p => needMl(p)).length, bad = st.filter(p => p.ml && hasFault(p.ml)).length;
+    if (ures) return [korN + " folyamatban", `${st.length - ures}/${st.length} ${mu ? "telep" : "munkalap"} kész` + (bad ? `, eddig ${bad} ${mu ? "telepen" : "átemelőt"} kell javítani.` : "."), ...(next || ["", null]), 1];
+    return bad ? ["Javítás következik", `A ${korN.toLowerCase()} kész, ${bad} ${mu ? "telepen" : "átemelőt"} kell javítani.`, "Javítási kör indítása", () => $("javBtn").click(), 2] : [`A ${korN.toLowerCase()} kész`, `Nincs hibás ${mu ? "műszer" : "átemelő"}, a kör lezárható.`, "Kör lezárása", () => $("zarBtn").click(), 3];
   }
   const e = esedekes(S); if (e && e.kell) return e.ker ? ["Karbantartás esedékes", `A megrendelőt ${huDate(e.ker)} kérted.`, "Hibafeltárás kör indítása", () => $("hkBtn").click(), 0] : ["Megrendelőt kell kérni", esedSzoveg(e) + ".", "Esedékes karbantartások", openEsed, 0];
-  return ["Nincs elindított kör", e ? `Utolsó karbantartás: ${huDate(e.d)}, a következő: ${huDate(e.hat)}.` : "Ha karbantartásra mész, itt indíthatod.", "Hibafeltárás kör indítása", () => $("hkBtn").click(), 0];
+  return ["Nincs elindított kör", e ? `Utolsó karbantartás: ${huDate(e.d)}, a következő: ${huDate(e.hat)}.` : "Ha karbantartásra mész, itt indíthatod.", korN + " kör indítása", () => $("hkBtn").click(), 0];
 }
 function renderMenu(){
   const t = teendo(), b = $("mNow"), k = $("mKor"), c = (id, n) => { $(id).textContent = n || ""; }; b.innerHTML = k.innerHTML = ""; b.className = "mnow";
@@ -3775,6 +3833,7 @@ const faultsOf = m => HIBAK.filter(([k]) => m && m.f && m.f[k]).map(x => x[1]);
 const hasFault = m => !!m && (faultsOf(m).length > 0 || !!m.eg || !m.kal || !m.mv);
 function mlSummary(p){
   const m = p.ml; if (!p.kt) return "";
+  if (p.mf) return muSummary(p);
   if (isSgn(p)) return m ? "" : "✍ Nincs munkalap, csak aláírás";
   if (!m && !p.done && skipped(p)) return "A javításból kimarad, feltárás még nincs kitöltve";
   if (!m && p.done) return "⚠ Kész, de nincs kitöltve a munkalap";
@@ -3891,7 +3950,7 @@ $("mlKi").onchange = async () => { const f = $("mlKi").files[0], p = kvP(); $("m
 $("mlKe").onclick = () => { const p = kvP(); if (p && p.dev && kvAll()[xfOf(p)]) kvRajz(p, "Ha nem ez a készülék van itt, válaszd ki a jót.", true); };
 $("mlKl").onchange = () => { const p = kvP(), kvX = p && kvAll()[xfOf(p)], d = kvX && kvX.devs.find(x => x.id === $("mlKl").value); if (!p || !d) return; p.dev = devOf(d); if (p.lap) p.dev.rend = ""; save(); mlFej(p, p.dev); kvRajz(p); draw(); };
 function openMl(p){
-  const ee = S.et && etE(p, S); if (ee) p = ee.p;
+  const ee = S.et && etE(p, S); if (ee) p = ee.p; if (p.mf || !p.kt && muUt(ee ? ee.r : S)) return openMu(p);
   mlCtx = {rid: ee ? ee.r.id : S.id, sid: String(p.id), jav: p.kt === "jav"};
   const jav = mlCtx.jav, d = p.dev || {}, m = p.ml || {};
   $("mlTitle").textContent = jav ? "Munkalap: javítás" : "Munkalap: hibafeltárás, kalibrálás";
@@ -3975,6 +4034,224 @@ $("mlDel").onclick = async () => {
   undoable("Munkalap törölve", () => { delete p.ml; setDone(p, false); save(); draw(); }); close("dlgMl");
 };
 $("actMl").onclick = () => { const p = actP; close("dlgAct"); openMl(p); };
+
+/* ---------- Oldottoxigén-mérők és telepi gázérzékelők munkalapja ---------- */
+/* Oldottoxigénnél a lap {sap: sapka és gyűrű db, ele: elektrolit db, hsz: hibás szonda db, hv: a vezérlő hibás, uk: üzemen kívül}: ott nincs külön javítási kör, a hibás szondát külön rendelik.
+   Egy megálló egy telep, alatta több műszer, mindegyiknek külön lapja van.
+   p.mu {azonosító: {s: sorrend, n: hol van, t: típus, gy, sz: szonda/érzékelő, sg: annak gyári száma, id: OTMR, g: gáz, u: mikor, db: hány szonda, el: 1 = elektrolitos, uk: 1 = üzemen kívül volt, xk: a sora az Excelben, u: mikor, x: 1 = törölve}}: a műszerek, a körök után is megmaradnak.
+   p.mf „o2” vagy „gaz”: a futó (vagy utolsó) kör fajtája; p.mr: melyik körindítás. p.ml.ms {azonosító: lap}; a p.ml többi mezője az összesítés, a kör többi része (hibás-e, javítani kell-e) abból dolgozik. */
+const MUH = [["sz", "Szenzor"], ["tav", "Távadó"], ["jel", "Jelfeldolgozó egység"], ["kab", "Csatlakozó, kábel"], ["egy", "Egyéb"]];
+const MUN = {o2: "Oldottoxigén-mérők", gaz: "Telepi gázérzékelők"};
+const muF = g => !g || !g.id ? "" : g.f === "o2" || g.f === "gaz" ? g.f : g.f ? "" : /oxig[ée]n/i.test(g.n) ? "o2" : /g[áa]z[ée]rz[ée]k/i.test(g.n) ? "gaz" : "";
+const muUt = r => r && !r.et ? muF(kbOf(r)) : "";
+/* A megálló leírásából („2 db LDO2, 1 db hordozható”, „Sensex 2db”, „K2, i1”) a műszerek; az azonosítók minden készüléken ugyanazok. */
+function muOlvas(d){
+  const ki = [], add = (n, t, g) => { t = t.replace(/^[\s\-–.:]+|[\s\-–.:]+$/g, ""); for (let i = 0; i < Math.min(n, 12); i++) ki.push({t, ...(g ? {g} : {})}); };
+  let s = String(d || "").replace(/\s+/g, " ").replace(/\.\s+A \d{4}-es tábla.*$/i, "").replace(/\(a \d{4}-[^)]*\)/gi, "").replace(/a \d{4}-es tábla szerint:|a térkép másik pontján:/gi, ",").trim(); if (!s) return [];
+  const van = /\d\s*db/i.test(s);
+  s.split(/[;,+]|\s-\s|^-\s*/).map(x => x.trim()).filter(Boolean).forEach(x => {
+    if (/vízmennyiség|parshall|ultrahang/i.test(x)) return;
+    x = x.replace(/oldott[\s-]*oxigén[\s-]*mérő(?:kör|k)?/i, "").trim(); let m = x.match(/^(\d+)\s*db\s+(.+?)\s+(\d+)-\3\s*db\s+(.+)$/i);
+    if (m) return add(m[1] * m[3], m[2] + ", " + m[4]);
+    if (m = x.match(/^(\d+)\s*db\.?\s*(.*)$/i)) { let t = m[2], g = ""; const z = t.match(/^(H2S|CH4|CL2|O2)\s*\((.+)\)$/i); if (z) { g = z[1]; t = z[2]; } else if (/^(H2S|CH4|CL2)$/i.test(t)) { g = t; t = ""; } return add(+m[1], t, g && g.toUpperCase().replace("CL2", "Cl2")); }
+    const l = [...x.matchAll(/([^\d\s].*?)\s+(\d+)\s*db\s*/gi)]; if (l.length) return l.forEach(y => add(+y[2], y[1]));
+    if (!van) add(1, x);
+  });
+  return ki.slice(0, 40);
+}
+const muMind = p => p.mu || Object.fromEntries(muOlvas(p.desc).map((x, i) => ["a" + (i + 1), {s: i + 1, ...x, u: 0}]));
+/* A telep műszerei sorban, a megjelenő nevükkel. */
+function muLista(p){
+  const l = Object.entries(muMind(p)).filter(([, x]) => !x.x).map(([i, x]) => ({i, ...x})).sort((a, b) => (a.s || 0) - (b.s || 0) || (a.i < b.i ? -1 : 1)), al0 = x => x.n || [x.t, x.g].filter(Boolean).join(" ") || "Műszer", al = x => x.n && x.g && l.some(y => al0(y) === x.n && y.g !== x.g) ? x.n + " " + x.g.replace(/\b1 db /g, "") : al0(x), db = {}, sor = {};
+  l.forEach(x => { const a = al(x); db[a] = (db[a] || 0) + 1; });
+  l.forEach(x => { const a = al(x); sor[a] = (sor[a] || 0) + 1; x.nev = db[a] > 1 ? a + ", " + sor[a] + "." : a; }); return l;
+}
+const muSub = x => [x.n && x.t, x.gy, x.sz && x.sz !== x.t && x.sz, muDb(x) > 1 && muDb(x) + " szonda", x.n && x.g, x.id].filter(Boolean).join(", ");
+const muRossz = m => !!m && m.ok === 0, muJavito = p => p.kt === "jav";
+const muDb = x => Math.max(1, Math.min(20, +x.db || 1));
+/* Az optikai szondákban nincs elektrolit. Ha az Excel árlistája megmondta, az számít; ismeretlen típusnál rákérdezhető marad. */
+const muEle = x => { const t = [x.sz, x.t, x.n].filter(Boolean).join(" "); return x.el != null ? !!x.el : /COS ?[45]\d?|cellox/i.test(t) || !/ldo|COS ?6|fdo|evita|2 ?xs/i.test(t); };
+/* Az általánydíj darabszáma: mindig jár, kivéve a hibás szondát, a hibás vezérlőt és az üzemen kívüli műszert. */
+const muDij = (x, m) => m.uk || m.hv ? 0 : Math.max(0, muDb(x) - (m.hsz || 0));
+const muJelez = m => !!m && (m.ok === 0 || !!m.hsz || !!m.hv || !!m.uk);
+/* Ebben a körben melyik műszerhez kell lap: javításnál csak a hibásakhoz. */
+const muKor = p => { const l = muLista(p); return muJavito(p) ? l.filter(x => muRossz(((p.hk || {}).ms || {})[x.i])) : l; };
+const muLap = (p, i) => { const m = ((p.ml || {}).ms || {})[i]; return m && !m.x ? m : null; };
+const muKesz = p => { const l = muKor(p); return l.length > 0 && l.every(x => muLap(p, x.i)); };
+const muHiba = m => [...MUH.filter(([k]) => k !== "egy" && m.h && m.h[k]).map(x => x[1].toLowerCase()), m.h && m.h.egy && !m.el ? "egyéb hiba" : ""].filter(Boolean).join(", ");
+const muO2Hiba = (m, x) => [m.hsz ? (x && muDb(x) > 1 ? m.hsz + " db szonda hibás" : "a szonda hibás") : "", m.hv ? "a vezérlő hibás" : ""].filter(Boolean).join(", ");
+const muLapSzov = (m, jav, x) => {
+  if (jav) return ["javítva", (m.al || []).map(a => a.n + (a.db > 1 ? ` ${a.db} db` : "")).join(", "), m.el].filter(Boolean).join(", ");
+  const db = n => n > 1 ? ` ${n} db` : "";
+  return [m.ok === 0 ? "hibás" : m.uk ? "üzemen kívül" : m.hsz || m.hv ? muO2Hiba(m, x) : "rendben", m.ok === 0 ? muHiba(m) : "", m.sap ? "szenzorsapka és tömítőgyűrű" + db(m.sap) : "", m.ele ? "elektrolitoldat" + db(m.ele) : "", m.el].filter(Boolean).join(", ");
+};
+/* Az összesítés a műszerek lapjaiból. A sorrend és a tartalom minden készüléken ugyanaz, hogy a szinkron ne küldözgesse. */
+function muOssz(ms, p){
+  const ny = Object.fromEntries(Object.keys(ms).sort().map(k => [k, ms[k]])), l = Object.entries(ny).filter(([, m]) => !m.x), jav = muJavito(p), nev = Object.fromEntries(muLista(p).map(x => [x.i, x.nev])), u = l.map(x => x[1]).sort((a, b) => (a.t || 0) - (b.t || 0)).pop();
+  if (!u) return null; const rossz = l.filter(([, m]) => muRossz(m)), jel = rossz.length ? rossz : l.filter(([, m]) => m.hsz || m.hv), xx = muMind(p);
+  return {f: {}, el: jav ? l.map(([i, m]) => `${nev[i] || "Műszer"}: ${muLapSzov(m, 1)}`).join("; ") : jel.map(([i, m]) => `${nev[i] || "Műszer"}: ${[muHiba(m), muO2Hiba(m, xx[i])].filter(Boolean).concat(m.el || []).join(", ") || "hibás"}`).join("; "), eg: !jav && rossz.length ? 1 : 0, kal: rossz.length ? 0 : 1, mv: 1, d: u.d, t: u.t, ...(u.by ? {by: u.by} : {}), ms: ny};
+}
+/* Két készülék ugyanazon a telepen más-más műszert tölthet ki: műszerenként a későbbi lap (vagy adat) marad. */
+function muFes(a, b){ const o = {}, w = x => typeof x.t === "number" ? x.t : x.u || 0; [...new Set([...Object.keys(a || {}), ...Object.keys(b || {})])].sort().forEach(k => { const x = (a || {})[k], y = (b || {})[k]; o[k] = !x ? y : !y ? x : w(x) !== w(y) ? (w(x) > w(y) ? x : y) : JSON.stringify(x) > JSON.stringify(y) ? x : y; }); return o; }
+function muEgyesit(L, R, m, fu){
+  let kev = 0; const uj = (g, t) => { fu[g] = t; kev = 1; };
+  if (L.mu && R.mu) { const q = muFes(L.mu, R.mu); if (JSON.stringify(q) !== JSON.stringify(m.mu)) { m.mu = q; uj("mu", (fu.mu || 0) + 1); } }
+  if (L.mf && L.mr === R.mr && L.kt === R.kt && L.ml && R.ml && L.ml.ms && R.ml.ms) {
+    const q = muOssz(muFes(L.ml.ms, R.ml.ms), m); if (JSON.stringify(q) !== JSON.stringify(m.ml)) { if (q) m.ml = q; else delete m.ml; uj("ml", fu.ml + 1); }
+    if (!m.done && muKesz(m)) { m.done = true; m.doneAt = m.ml.t; if (m.ml.by) m.doneBy = m.ml.by; uj("dn", Math.max(...Object.values(fu)) + 1); }
+  }
+  return kev;
+}
+function muSummary(p){
+  const l = muKor(p), k = l.filter(x => muLap(p, x.i)).length, h = l.filter(x => { const m = muLap(p, x.i); return muJelez(m) && !m.uk; }).length;
+  if (!l.length) return muLista(p).length ? "A javításból kimarad" : "📋 Még nincs felvéve műszer";
+  if (muJavito(p)) return p.ml && k === l.length ? "📋 " + p.ml.el : `🔧 Javítandó: ${p.hk.el || l.length + " műszer"}` + (k ? ` (${k} / ${l.length} kész)` : "");
+  return `📋 ${k} / ${l.length} műszer kész` + (h ? `, ${h} hibás` : "");
+}
+/* --- a telep műszerei --- */
+let muC = null, muAkt = null, muAl = [];
+const muP = () => muC && findStop(muC), muIr = p => { if (!p.mu) p.mu = muMind(p); return p.mu; };
+function muHely(p){ const ee = S.et && etE(p, S); return ee ? [ee.p, ee.r] : [p, S]; }
+function openMu(p){ const [q, r] = muHely(p); muC = {rid: r.id, sid: String(q.id), f: q.kt && q.mf || muUt(r) || "o2"}; muRajz(); open("dlgMu"); }
+const muFut = p => !!p.kt && !!p.mf;
+function muRajz(){
+  const p = muP(); if (!p) return close("dlgMu"); const fut = muFut(p), jav = muJavito(p), l = fut ? muKor(p) : muLista(p), kesz = l.filter(x => muLap(p, x.i)).length, h = l.filter(x => { const m = muLap(p, x.i); return muJelez(m) && !m.uk; }).length;
+  $("muCim").textContent = p.name; $("muAlc").textContent = MUN[muC.f] + (fut ? jav ? ", javítás" : ", karbantartás" : "");
+  $("muSav").style.display = fut && l.length ? "" : "none"; $("muSav").firstElementChild.style.width = l.length ? Math.round(kesz / l.length * 100) + "%" : 0;
+  $("muAll").textContent = !l.length ? "Ennél a telepnél még nincs felvéve műszer. A gépeden a Karbantartásoknál az Excelből betölthetők, vagy lent kézzel is hozzáadhatod." : fut ? `${kesz} kész a ${l.length}-ből` + (h ? `, ${h} hibás` : "") : `${l.length} műszer. Lapot akkor tölthetsz ki, ha elindult a kör.`;
+  const box = $("muL"); box.innerHTML = "";
+  l.forEach(x => {
+    const m = muLap(p, x.i), d = jobEl("div", "mus"), j = jobEl("i", muJelez(m) ? "h" : m ? "k" : "", muJelez(m) ? "!" : m ? "✓" : ""), t = jobEl("div", "nm"); t.append(jobEl("b", "", x.nev), jobEl("small", "", [muSub(x), m && muLapSzov(m, jav, x)].filter(Boolean).join(" · ")));
+    const e = jobEl("button", "more", "✎"); e.title = "A műszer adatai"; e.onclick = ev => { ev.stopPropagation(); muAdat(x.i); }; d.append(j, t, e); d.onclick = () => fut ? muNyit(x.i) : muAdat(x.i); box.append(d);
+  });
+  const kov = fut && l.find(x => !muLap(p, x.i)); $("muKov").style.display = kov ? "" : "none"; $("muKov").onclick = () => muNyit(kov.i); $("muKov").textContent = kesz ? "Következő műszer" : "Az első műszer kitöltése";
+  $("muUj").style.display = jav ? "none" : ""; $("muMic").style.display = fut && kov && hgOn() ? "" : "none"; $("muJo").style.display = fut && !jav && l.length - kesz > 1 ? "" : "none";
+}
+$("muUj").onclick = () => muAdat("");
+/* A még ki nem töltött gázérzékelők egyszerre: mind megfelelő. */
+$("muJo").onclick = async () => {
+  const p = muP(), l = muKor(p).filter(x => !muLap(p, x.i)); if (!await ask("Mind megfelelő?", `${p.name}\n\n${l.length} műszer lapjára kerül, hogy ${muC.f === "o2" ? "a karbantartás megvolt, csere és hiba nélkül" : "a berendezés megfelelő állapotban van"}:\n• ` + l.map(x => x.nev).join("\n• "), [["✓ Igen, mind jó", 1, "pri"], ["Mégse", 0]])) return;
+  muMent(l.map(x => [x.i, {ok: 1}]));
+};
+/* --- egy műszer lapja --- */
+function muNyit(i){
+  const p = muP(), l = muKor(p), x = l.find(y => y.i === i); if (!x) return; muAkt = i; const m = muLap(p, i) || {}, jav = muJavito(p), gaz = muC.f === "gaz";
+  $("mulCim").textContent = x.nev; $("mulAl").textContent = `${p.name}, ${l.indexOf(x) + 1}. a ${l.length}-ből`;
+  const inf = $("mulInf"), sor = (k, v) => { if (!v) return; const e = jobEl("div"); e.append(jobEl("b", "", k + ": "), v); inf.append(e); }; inf.innerHTML = ""; const r = etKer(muC.rid);
+  sor(gaz ? "Központ" : "Vezérlő", [[x.gt, x.t].filter(Boolean).join(" "), x.gy].filter(Boolean).join(", ")); sor(gaz ? "Érzékelő" : "Szonda", [x.sz, x.sg, !gaz && muDb(x) > 1 && muDb(x) + " db"].filter(Boolean).join(", ")); sor("Gáz", x.g); sor(gaz ? "OTMR" : "OLM", x.id); if (jav) { const h = p.hk.ms[i]; sor("A feltárt hiba", [muHiba(h), h.el].filter(Boolean).join(", ") || "nincs leírva"); sor("Rendelésszám", p.rend); } else { const e = [...(p.hist || [])].reverse().map(y => [y, ((y.ml || {}).ms || {})[i]]).find(y => y[1] && !y[1].x); if (e) sor("Legutóbb", huDate(e[1].d) + " " + muLapSzov(e[1], e[0].kt === "jav", x)); }
+  if (!inf.children.length) inf.append("A műszer adatai még hiányoznak, a ✎ gombbal beírhatod.");
+  const pipak = (box, L, o, pre) => { box.innerHTML = ""; L.forEach(([k, t]) => { const e = jobEl("label", "cbrow"), c = jobEl("input"); c.type = "checkbox"; c.id = pre + k; c.checked = !!(o && o[k]); e.append(c, t); box.append(e); }); };
+  $("mulO").style.display = !jav && !gaz ? "" : "none"; $("mulG").style.display = !jav && gaz ? "" : "none"; $("mulHb").style.display = !jav && gaz ? "" : "none"; $("mulUkW").style.display = jav ? "none" : ""; $("mulJ").style.display = jav ? "" : "none";
+  const uj = !muLap(p, i); $("mulUk").checked = uj ? !jav && !!x.uk : !!m.uk; muLX = {db: muDb(x), ele: muEle(x), sap: m.sap || 0, el: m.ele || 0, hsz: m.hsz || 0}; $("mulHv").checked = !!m.hv; $("mulElN").textContent = "Ebben a szondában nincs elektrolit, ezért nem kérdezi."; $("mulElW").style.display = muLX.ele ? "" : "none"; $("mulElN").style.display = muLX.ele ? "none" : ""; muDbRajz();
+  pipak($("mulH"), MUH, m.h, "muh_"); $("mulOk").checked = !uj && m.ok === 1 && !m.uk; $("mulKj").checked = !!m.ok && jav;
+  muAl = (m.al || []).map(a => ({...a})); muAlRajz(); $("mulEl").value = m.el || ""; $("mulD").value = m.d || today(); $("mulBy").textContent = m.by ? "Kitöltötte: " + m.by : ""; $("mulDel").style.display = muLap(p, i) ? "" : "none"; $("mulSt").textContent = ""; $("mulMic").style.display = hgOn() ? "" : "none";
+  $("toast").classList.remove("show"); muHibaLat(); open("dlgMuL"); $("dlgMuL").firstElementChild.scrollTop = 0;
+}
+const muHibaLat = () => { $("mulHw").style.display = $("mulOk").checked || $("mulUk").checked ? "none" : ""; };
+/* Oldottoxigén: a darabszámok. A sapkával mindig cserélik a tömítőgyűrűt, az elektrolit-feltöltéskor pedig a sapkát és a gyűrűt is. */
+let muLX = {db: 1, ele: false, sap: 0, el: 0, hsz: 0};
+function muDbAll(k, n){
+  n = Math.max(0, Math.min(muLX.db, n)); muLX[k] = n; if (k === "el" && n > muLX.sap) muLX.sap = n; if (k === "sap" && muLX.el > n) muLX.el = n;
+  if (n && k !== "hsz") { $("mulUk").checked = false; } muDbRajz();
+}
+function muDbRajz(){
+  const uk = $("mulUk").checked; if (uk) muLX.sap = muLX.el = 0;
+  [["sap", "mulSap"], ["el", "mulEle"], ["hsz", "mulHsz"]].forEach(([k, e]) => { $(e).checked = muLX[k] > 0; $(e + "N").textContent = muLX[k] + " db"; $(e + "W").style.visibility = muLX.db > 1 || muLX[k] ? "" : "hidden"; });
+  const d = muDij({db: muLX.db}, {uk, hv: $("mulHv").checked, hsz: muLX.hsz}); $("mulDijN").textContent = d ? d + " db" : "nincs"; $("mulDijT").textContent = d === muLX.db ? "magától beírja" : uk ? "üzemen kívül van" : $("mulHv").checked ? "hibás a vezérlő" : "a hibás szonda után nem jár";
+}
+[["sap", "mulSap"], ["el", "mulEle"], ["hsz", "mulHsz"]].forEach(([k, e]) => { $(e).onchange = () => muDbAll(k, $(e).checked ? muLX.db : 0); $(e + "M").onclick = () => muDbAll(k, muLX[k] - 1); $(e + "P").onclick = () => muDbAll(k, muLX[k] + 1); });
+$("mulHv").onchange = muDbRajz; $("mulUk").onchange = () => { if ($("mulUk").checked) { $("mulOk").checked = false; MUH.forEach(([k]) => { const e = $("muh_" + k); if (e) e.checked = false; }); } muDbRajz(); muHibaLat(); };
+$("mulOk").onchange = () => { if ($("mulOk").checked) $("mulUk").checked = false; if ($("mulOk").checked) MUH.forEach(([k]) => { $("muh_" + k).checked = false; }); muHibaLat(); };
+$("mulInf").onclick = () => muAdat(muAkt);
+function muAlRajz(){
+  const b = $("mulAl2"); b.innerHTML = "";
+  muAl.forEach((a, i) => { const d = jobEl("div", "mus"), n = jobEl("div", "nm"), g = (t, f) => { const e = jobEl("button", "btn", t); e.style.cssText = "flex:none;width:40px;padding:8px 0"; e.onclick = f; return e; }; n.append(jobEl("b", "", a.n)); d.append(n, g("−", () => { if (--a.db < 1) muAl.splice(i, 1); muAlRajz(); }), jobEl("span", "", a.db + " db"), g("+", () => { a.db++; muAlRajz(); })); b.append(d); });
+}
+const muAlTesz = (n, db = 1) => { n = n.trim(); if (!n) return; const v = muAl.find(a => a.n.toLowerCase() === n.toLowerCase()); if (v) v.db = Math.max(v.db, db); else muAl.push({n: n[0].toUpperCase() + n.slice(1), db}); };
+$("mulAp").onclick = () => { muAlTesz($("mulAn").value); $("mulAn").value = ""; muAlRajz(); };
+$("mulAn").onkeydown = e => { if (e.key === "Enter") { e.preventDefault(); $("mulAp").onclick(); } };
+$("mulMent").onclick = () => {
+  const p = muP(); if (!p) return $("mulSt").textContent = "Ezt a megállót közben törölték."; const jav = muJavito(p), m = {el: $("mulEl").value.trim(), d: $("mulD").value}, pip = (L, pre) => Object.fromEntries(L.filter(([k]) => $(pre + k).checked).map(([k]) => [k, 1])), st = t => { $("mulSt").textContent = t; };
+  if (!m.d) return st("Add meg a dátumot.");
+  if (jav) { $("mulAp").onclick(); m.al = muAl; if (!$("mulKj").checked) return st("Pipáld be, ha a javítás kész és a műszer jól működik."); if (!m.al.length && !m.el) return st("Írd be, mit cseréltetek vagy javítottatok."); m.ok = 1; }
+  else {
+    if ($("mulUk").checked) m.uk = 1;
+    if (muC.f === "o2") { m.ok = 1; if (muLX.sap) m.sap = muLX.sap; if (muLX.el && muLX.ele) m.ele = muLX.el; if (muLX.hsz) m.hsz = muLX.hsz; if ($("mulHv").checked) m.hv = 1; }
+    else if (m.uk) m.ok = 1;
+    else {
+      const h = pip(MUH, "muh_"); m.ok = $("mulOk").checked ? 1 : 0; if (!m.ok) m.h = h;
+      if (!m.ok && !Object.keys(h).length && !m.el) return st("Jelöld be, hogy megfelelő állapotban van, vagy azt, hogy mi a hiba.");
+    }
+  }
+  if (m.h && m.h.egy && !m.el) return st("Írd le a megjegyzésben, mi az egyéb hiba.");
+  close("dlgMuL"); muMent([[muAkt, m]]);
+};
+/* Lapok mentése; ha a telep minden műszere megvan, a megálló kész. */
+function muMent(l){
+  const p = muP(); if (!p || !muFut(p)) return false; const snap = snapDB(), by = devName(), t = Date.now(), mu = muIr(p), ms = {...((p.ml || {}).ms || {})};
+  l.forEach(([i, m]) => { ms[i] = {el: "", d: today(), ...m, ...(by ? {by} : {}), t}; }); p.mu = mu; p.ml = muOssz(ms, p);
+  const c = curStop(), nx = c && orderFrom(c).find(q => q !== c && !q.done), k = muKesz(p); muNx = nx ? nx.id : null; if (k && !p.done) setDone(p, true); save(); draw(); xlSoon(); toast(k ? "A telep minden műszere kész" : "Munkalap elmentve", snap); if ($("dlgMu").classList.contains("open")) muRajz(); return true;
+}
+$("mulDel").onclick = async () => {
+  if (!await ask("Munkalap törlése", "Ennek a műszernek a lapja törlődik, és a telep újra „nem kész” lesz.", [["🗑 Törlés", 1, "danger"], ["Mégse", 0]])) return; const p = muP(); if (!p) return;
+  undoable("Munkalap törölve", () => { const o = muOssz({...p.ml.ms, [muAkt]: {x: 1, t: Date.now()}}, p); if (o) p.ml = o; else delete p.ml; setDone(p, false); save(); draw(); }); close("dlgMuL"); muRajz();
+};
+/* --- a műszer adatai --- */
+let muAd = "";
+const MUM = [["n", "mudN"], ["t", "mudT"], ["gy", "mudG"], ["sz", "mudS"], ["sg", "mudSg"], ["g", "mudGz"], ["id", "mudI"], ["db", "mudDb"]];
+function muAdat(i){
+  const p = muP(), x = i ? muMind(p)[i] : {}; muAd = i; const gaz = muC.f === "gaz"; $("mudCim").textContent = i ? "A műszer adatai" : "Új műszer"; MUM.forEach(([k, e]) => { $(e).value = x[k] || ""; });
+  $("mudTl").textContent = gaz ? "Központ típusa" : "Vezérlő típusa"; $("mudSl").textContent = gaz ? "Érzékelő típusa" : "Szonda típusa"; $("mudGw").style.display = gaz ? "" : "none"; $("mudDw").style.display = gaz ? "none" : ""; $("mudDb").value = muDb(x); $("mudDel").style.display = i ? "" : "none"; $("mudSt").textContent = ""; $("mudN").placeholder = gaz ? "Pl. Rácsgépház, emelet" : "Pl. I. műtárgy"; open("dlgMuD");
+}
+$("mudMent").onclick = () => {
+  const p = muP(); if (!p) return close("dlgMuD"); const a = Object.fromEntries(MUM.map(([k, e]) => [k, $(e).value.trim()]).filter(x => x[1])); a.db = Math.max(1, Math.min(20, parseInt(a.db) || 1)); if (a.db < 2) delete a.db; if (!a.n && !a.t) return $("mudSt").textContent = "Írd be, hol van a műszer, vagy a típusát.";
+  undoable(muAd ? "A műszer adatai elmentve" : "Új műszer felvéve", () => { const mu = {...muIr(p)}, i = muAd || "m" + uid(), v = mu[i] || {s: Math.max(0, ...Object.values(mu).map(y => y.s || 0)) + 1}; mu[i] = {s: v.s, ...a, ...(v.xk ? {xk: v.xk} : {}), ...(v.gt && v.t === a.t ? {gt: v.gt} : {}), ...(v.el != null && v.sz === a.sz ? {el: v.el} : {}), ...(v.uk ? {uk: 1} : {}), ke: 1, u: Date.now()}; p.mu = mu; if (!muAd && p.kt && p.mf && p.done) setDone(p, false); if (p.ml && p.ml.ms) p.ml = muOssz(p.ml.ms, p); save(); draw(); });
+  close("dlgMuD"); muRajz(); if ($("dlgMuL").classList.contains("open") && muAd) { const e = muLapMost(); muNyit(muAkt); muVissza(e); }
+};
+/* A nyitott lap félkész tartalma: az adatok szerkesztése közben se vesszen el. */
+const muLapMost = () => [...$("dlgMuL").querySelectorAll("input,textarea")].map(e => [e.id, e.type === "checkbox" ? e.checked : e.value]), muVissza = l => { l.forEach(([i, v]) => { const e = $(i); if (e) e.type === "checkbox" ? e.checked = v : e.value = v; }); muHibaLat(); };
+$("mudDel").onclick = async () => {
+  const p = muP(), i = muAd, x = muLista(p).find(y => y.i === i); if (!await ask("Műszer törlése", `„${x ? x.nev : ""}”\n\nA műszer és a mostani körben kitöltött lapja törlődik.`, [["🗑 Törlés", 1, "danger"], ["Mégse", 0]])) return;
+  undoable("Műszer törölve", () => { const t = Date.now(); p.mu = {...muIr(p), [i]: {...p.mu[i], x: 1, u: t}}; if (p.ml && p.ml.ms && p.ml.ms[i]) { const o = muOssz({...p.ml.ms, [i]: {x: 1, t}}, p); if (o) p.ml = o; else delete p.ml; } if (muFut(p) && !p.done && muKesz(p)) setDone(p, true); save(); draw(); });
+  close("dlgMuD"); close("dlgMuL"); muRajz();
+};
+/* --- a kör indítása --- */
+let mukG = null;
+function muKorNyit(r, l, g){
+  mukG = {f: muF(g), l: (l && l.length ? l : [r]).map(x => x.id)}; $("mukNm").textContent = l && l.length > 1 ? kbNev(g) : r.name; $("mukRe").value = ""; $("mukSt").textContent = "";
+  const b = $("mukL"); b.innerHTML = ""; if (mukG.l.length > 1) l.forEach(x => { const e = jobEl("label", "cbrow"), c = jobEl("input"); c.type = "checkbox"; c.checked = true; c.value = x.id; e.append(c, `${kbRov(x, g)} (${x.stops.length})`); b.append(e); }); open("dlgMuK");
+}
+$("mukInd").onclick = async () => {
+  const be = mukG.l.length > 1 ? [...$("mukL").querySelectorAll("input:checked")].map(c => c.value) : mukG.l; if (!be.length) return $("mukSt").textContent = "Jelölj be legalább egy útvonalat.";
+  const rend = $("mukRe").value.trim(); if (!await rendOk(rend)) return; let rs = be.map(i => DB.routes.find(r => r.id === i)).filter(Boolean); const st = rs.flatMap(r => r.stops), old = st.filter(p => p.ml || p.hk).length;
+  if (old && !await ask("Új kör indítása", `${old} telepnek már van kitöltött lapja az előző körből. Ezek átkerülnek az előzményekbe, és minden tiszta lappal indul.`, [["Indítás", 1, "pri"], ["Mégse", 0]])) return;
+  if (old) await backupNow("Kör indítása előtt"); close("dlgMuK"); close("dlgRt"); close("dlgRoutes"); muInd(be, rend, mukG.f);
+};
+function muInd(ids, rend, f){
+  const rs = ids.map(i => DB.routes.find(r => r.id === i)).filter(r => r && r.stops.length); if (!rs.length) return false; const z = Date.now();
+  undoable(`Karbantartás elindítva: ${rs.length > 1 ? rs.length + " útvonal, " : ""}${rs.reduce((a, r) => a + r.stops.length, 0)} telep`, () => { rs.forEach(r => { r.stops.forEach(p => { korZarStop(p, z); p.kt = "hk"; p.mf = f; p.mr = z; p.mu = muIr(p); if (rend) p.rend = rend; setDone(p, false); }); r.activeId = null; }); S = rs.includes(S) ? S : rs[0]; save(); draw(); fit(); updateStart(); });
+  return true;
+}
+/* --- hang: amit a natív rész tud a telepről (a megnyitottról, különben a soron következőről), és amit onnan kap --- */
+function muItt(c){
+  const ny = $("dlgMuL").classList.contains("open"), nyp = (ny || $("dlgMu").classList.contains("open")) && muP(), [p, r] = nyp ? [nyp, etKer(muC.rid)] : c ? muHely(c) : []; if (!p || !muFut(p)) return null;
+  return {...muAllas(p, r), ny: nyp && ny ? muAkt : ""};
+}
+/* Egy telep műszerei a hanghoz és a Waze fölötti sávhoz. */
+function muAllas(p, r){
+  const jav = muJavito(p); return {id: r.id + "|" + p.id, nev: p.name, f: p.mf, jav: jav ? 1 : 0, l: muKor(p).map(x => { const m = muLap(p, x.i), h = jav ? p.hk.ms[x.i] : null; return {i: x.i, n: x.nev, t: x.t || "", g: x.g || "", gy: x.gy || "", db: muDb(x), e: p.mf === "o2" && muEle(x) ? 1 : 0, k: m ? 1 : 0, r: muJelez(m) ? 1 : 0, ...(x.uk && !jav ? {u: 1} : {}), ...(h ? {h: [muHiba(h), h.el].filter(Boolean).join(", ")} : {})}; })};
+}
+let muNx = null;
+/* „mu>”: minden műszer kész, a következő megállóra; „mu”: megnyitja a telepet; „mu?azonosító”: egy műszer lapját; „mu:{id, l: [[műszer, lap]]}”: a hanggal jóváhagyott lapok mentése. */
+function muHang(mi){
+  if (mi === "mu>") { const nx = muNx && S.stops.find(q => q.id === muNx && !q.done) || curStop(); muNx = null; if (nx) navigalStop(nx); else if (effEnd()) navigal(effEnd()); return; }
+  if (mi[2] === ":") {
+    const o = JSON.parse(mi.slice(3)), [rid, sid] = o.id.split("|"), p = findStop({rid, sid}); if (!p || !muFut(p)) return toast("Ezt a telepet közben módosították, ezért nem mentettem el.");
+    muC = {rid, sid, f: p.mf}; if (muMent(o.l) && !p.done) { muRajz(); open("dlgMu"); } return;
+  }
+  const n = muItt(curStop()), c = curStop(); if (n) { const [rid, sid] = n.id.split("|"); muC = {rid, sid, f: n.f}; muRajz(); open("dlgMu"); if (mi[2] === "?") muNyit(mi.slice(3)); }
+  else if (c && muUt(muHely(c)[1])) openMu(c);
+}
 
 /* ---------- Hangos kezelés ---------- */
 /* A felismerés, a párbeszéd és a hívószó a telefon natív részében fut (Hang bővítmény); itt csak a képernyő van: az arc, a munkalap mezői és a beállítások. */
@@ -4060,7 +4337,7 @@ const hgHkf = p => HIBAK.map(x => x[0]).filter(k => p.hk && ((p.hk.f && p.hk.f[k
 const hgKitoltott = p => { const m = p.ml || {}, o = {f: {}, el: m.el || ""}; HIBAK.forEach(([k]) => o.f[k] = m.f && m.f[k] ? 1 : 0); for (const k of ["tav", "sca", "bj"]) if (m[k] != null) o[k] = m[k]; if (p.kt !== "jav") { for (const k of ["eg", "kal", "mv"]) o[k] = m[k] ? 1 : 0; o.tc = TC.test(o.el) ? 1 : 0; } return o; };
 /* A soron következő megálló lapja: ha hanggal kérik, ezzel nyílik. */
 function hgUres(p){
-  if (!p || !p.kt || isSgn(p) || !needMl(p) && !p.ml) return null;
+  if (!p || !p.kt || p.mf || isSgn(p) || !needMl(p) && !p.ml) return null;
   if (p.ml) return {i: String(p.id), jav: p.kt === "jav", ...hgKitoltott(p), nt: p.note || "", ...(p.kt === "jav" ? {hkf: hgHkf(p)} : {})};
   const jav = p.kt === "jav", h = hkPpm(p), o = {i: String(p.id), jav, f: {}, el: "", nt: p.note || ""};
   if (jav) return {...o, ...h, zar: h.tav != null, hkf: hgHkf(p)};
@@ -4085,8 +4362,8 @@ function hgHelyek(){
 }
 /* A mostani megálló a kérdésekhez („mi a következő”, „hány van még hátra”, „mi a jegyzet”). */
 function hgItt(){
-  const c = curStop(), k = hgKov(); if (!c) return {};
-  return {id: String(c.id), nev: c.name, nt: (c.note || "").replace(/\s+/g, " ").trim(), ntu: (c.note || "").trim().split("\n").pop().trim(), kov: k ? k.name : "", kesz: !!c.done, ml: needMl(c), ph: (c.photos || []).length, van: !!(c.kt && c.ml && !isSgn(c)), hatra: orderFrom(c).filter(p => !p.done && !p.isEnd && !skipped(p)).length};
+  const c = curStop(), k = hgKov(), mu = muItt(c); if (!c) return mu ? {mu} : {};
+  return {...(mu ? {mu} : {}), id: String(c.id), nev: c.name, nt: (c.note || "").replace(/\s+/g, " ").trim(), ntu: (c.note || "").trim().split("\n").pop().trim(), kov: k ? k.name : "", kesz: !!c.done, ml: needMl(c), ph: (c.photos || []).length, van: !!(c.kt && c.ml && !c.mf && !isSgn(c)), hatra: orderFrom(c).filter(p => !p.done && !p.isEnd && !skipped(p)).length};
 }
 /* Előzmények és darabszámok a kérdésekhez, a statisztika szabályai szerint. Szenzorcsere: elvégzett szenzorjavítás; a kézzel beírt dátum csak a „mikor volt” kérdésnél számít.
    ut, ossz: {cs, hi, ka: {év: db}, es: most esedékes csere, van: {év: van-e bármilyen lap}}; m: a mostani útvonal megállói. */
@@ -4131,7 +4408,7 @@ function hgNap(t){
     const nt = (p.note || "").replace(/\s+/g, " ").trim(); if (nt) kr.push({n: p.name, d: "", t: nt.slice(0, 200)});
     [p.ml, p.hk, ...(p.hist || []).map(x => x.ml)].forEach(m => { const el = m ? hgTiszta(m.el) : ""; if (el && !kr.some(x => x.n === p.name && x.t === el.slice(0, 200))) kr.push({n: p.name, d: m.d || "", t: el.slice(0, 200)}); });
   }));
-  const lu = {}; S.stops.forEach(p => { if (p.ml) lv[p.id] = [p.ml.tav ?? null, p.ml.sca ?? null, hgZart(p)]; const u = hgUres(p); if (u) lu[p.id] = u; });
+  const lu = {}; S.stops.forEach(p => { if (p.ml && !p.mf) lv[p.id] = [p.ml.tav ?? null, p.ml.sca ?? null, hgZart(p)]; const u = hgUres(p); if (u) lu[p.id] = u; });
   const oh = hgOtthon();
   const ed = elso ? new Date(elso) : null;
   return {hn, nap: {db, l, ...(ed ? {e: ed.getHours() * 60 + ed.getMinutes()} : {}), mk: DB.jobs.filter(j => j.done && j.doneAt >= e0).map(j => j.name)}, kr: kr.sort((a, b) => (b.d || "9") < (a.d || "9") ? -1 : 1).slice(0, 400), lv, lu, ...(oh ? {oh} : {})};
@@ -4218,6 +4495,7 @@ async function hgKor(o){
       try { await backupNow("Kör indítása előtt"); } catch(e) {}
       hg.kor = true;
       if (o.kor === "jav") { if (cs) javNyit(rs); else { S = r; save(); draw(); $("javBtn").onclick(); } $("javRend").value = ""; await $("javMake").onclick(); if (!(cs ? rs : [r]).some(r => r.stops.some(p => p.kt === "jav"))) hiba = $("javStatus").textContent || "Nem sikerült elindítani."; }
+      else if (muF(cs || kbOf(r))) { if (!muInd((cs ? rs : [r]).map(x => x.id), "", muF(cs || kbOf(r)))) hiba = "Nem sikerült elindítani."; }
       else { cs ? openHk(r, rs, cs) : openHk(r); await hkLapShow(); hkX = null; $("hkRend").value = ""; await hkMake(); if (!r.stops.length || (cs ? rs : [r]).some(r => r.stops.some(p => p.kt !== "hk" || p.ml))) hiba = $("hkStatus").textContent || "Nem sikerült elindítani."; }
     }
   } catch(e) { hiba = "Nem sikerült elindítani."; } finally { hg.kor = false; ["dlgHk", "dlgJav"].forEach(close); }
@@ -4312,6 +4590,7 @@ function hgHaza(){
 }
 function hgNyit(o){
   if (o.mi === "szinkmost") { gdSync("bar"); return; }
+  if (/^mu([:?>]|$)/.test(o.mi)) { if (o.mi === "mu" || o.mi[2] === ":") document.querySelectorAll(".dlg.open").forEach(d => { if (o.mi[2] === ":" || d.id !== "dlgMu") d.classList.remove("open"); }); return muHang(o.mi); }
   document.querySelectorAll(".dlg.open").forEach(d => d.classList.remove("open")); hgMutat("");
   if (o.mi === "fo") { const j = $("jobBack"); if (j && j.offsetParent && j.onclick) j.onclick(); return; }
   if (o.mi === "egyutt") { $("routeBtn").onclick(); if (DB.routes.length > 1) $("etBe").onclick(); return; }
@@ -4445,11 +4724,11 @@ if (HG) {
   f("valaszthato", o => { const l = $("hgL"); l.innerHTML = ""; (o.l || []).forEach((n, i) => { const b = document.createElement("button"); b.className = "btn"; b.textContent = (i + 1) + ". " + n; b.onclick = () => { l.innerHTML = ""; hgCall("valaszt", {n: i}); }; l.append(b); }); });
   f("letoltes", o => { hg.le = o.kesz; hgDlg(); }); f("letoltve", o => { hg.st = o; hgKi(); });
   new ResizeObserver(hgHely).observe($("hgp")); new ResizeObserver(hgHely).observe($("sheet")); { const o = new MutationObserver(hgHely); document.querySelectorAll(".dlg").forEach(d => o.observe(d, {attributes: true, attributeFilter: ["class"]})); }
-  new MutationObserver(hgEnv).observe($("dlgMl"), {attributes: true, attributeFilter: ["class"]});
+  ["dlgMl", "dlgMu", "dlgMuL"].forEach(d => new MutationObserver(hgEnv).observe($(d), {attributes: true, attributeFilter: ["class"]}));
   $("dlgMl").addEventListener("input", hgEnv); $("dlgMl").addEventListener("change", hgEnv); $("dlgMl").addEventListener("click", hgEnv);
   document.addEventListener("visibilitychange", () => { if (!document.hidden) hgPoll(); }); setInterval(hgToken, 5 * 60 * 1000);
   $("hazaBtn").style.display = ""; $("hazaBtn").onclick = hgHaza;
-  $("mic").onclick = $("mlMic").onclick = $("hgX").onclick = async () => { await hgToken(); hgCall("gomb"); };
+  $("mic").onclick = $("mlMic").onclick = $("muMic").onclick = $("mulMic").onclick = $("hgX").onclick = async () => { await hgToken(); hgCall("gomb"); };
   $("hangBtn").onclick = async () => { document.querySelectorAll(".dlg.open").forEach(d => d.classList.remove("open")); open("dlgHang"); $("hgPr").textContent = ""; hgFelv(); await hgCall("allapot"); hgDlg(); };
   $("hgBe").onclick = async () => {
     const s = await hgCall("allapot"); if (!s) return;
@@ -4885,6 +5164,7 @@ async function xlEgy(f, manual, force){
 }
 function xlBtn(){ const n = xlPending(); $("mcXl").textContent = n || ""; $("xlBtn").classList.toggle("dz", !!(n && xlErr)); }
 function xlSoon(){
+  mxSoon();
   clearTimeout(xlT);
   xlT = setTimeout(async () => { xlBtn(); if (!["", ...xlX.keys()].some(f => hOf(f) && (xlPending(f) || rendPending(f)))) return; const r = await xlFill(false); if (r && (r.n || r.rn || r.nevek.length)) toast("Excel frissítve: " + [r.n && `${r.n} munkalap beírva`, r.rn && `megrendelésszám ${r.rn} helyszínhez beírva`, r.nevek.length && `átnevezve: ${r.nevek.join(", ")}`, r.uj.length && `új fül: ${r.uj.join(", ")}`].filter(Boolean).join(", ") + "."); else if (xlErr && xlErr !== "perm") toast(xlErr); if ($("dlgXl").classList.contains("open")) xlShow(); }, 2500);
 }
@@ -5010,6 +5290,7 @@ function hkKbLista(l, g){
   w.style.cssText = "max-height:30vh;overflow:auto;padding-left:18px;margin-bottom:8px"; k.forEach(([e]) => w.append(e)); box.append(m, w); friss();
 }
 function openHk(r, l, g){
+  { const o = g || kbOf(r); if (muF(o)) return muKorNyit(r, l, o); }
   hkX = null; hkRid = r.id; hkB = l && l.length > 1 ? l.map(x => x.id) : null; $("hkRend").value = ""; $("hkNm").textContent = hkB && g ? kbNev(g) : `${r.name} (${r.stops.length} megálló)`; $("hkSg").textContent = "A kör ebben az útvonalban indul, nem készül új útvonal. A megállók pipái törlődnek, hogy újra végig lehessen menni rajtuk."; hkKbLista(l, g); $("hkStatus").textContent = "";
   $("hkS1").style.display = ""; $("hkS2").style.display = "none"; $("hkGo").textContent = "Tovább"; $("hkNoXl").style.display = ""; hkAuto = ""; hkKezi = false; { const p = hkStops().find(p => p.xf); hkFajlok(p ? p.xf : ""); hkFajlCh(); }
   close("dlgRt"); close("dlgRoutes"); open("dlgHk");
@@ -5115,7 +5396,7 @@ function histIx(){
   if (HIX) return HIX;
   const m = new Map();
   DB.routes.forEach(r => r.stops.forEach(p => {
-    const k = devKey(p), h = histOf(p); let o = m.get(k); if (!o) m.set(k, o = {k, name: (p.dev && p.dev.nev) || p.name, tip: (p.dev && p.dev.tip) || "", id: (p.dev && p.dev.id) || "", kor: false, stops: [], routes: new Set(), e: new Map(), szd: ""});
+    const k = devKey(p), h = p.mf ? [] : histOf(p); let o = m.get(k); if (!o) m.set(k, o = {k, name: (p.dev && p.dev.nev) || p.name, tip: (p.dev && p.dev.tip) || "", id: (p.dev && p.dev.id) || "", kor: false, stops: [], routes: new Set(), e: new Map(), szd: ""});
     o.stops.push(p); o.routes.add(r); if (h.length || p.dev) o.kor = true; if (p.szd && p.szd > o.szd) o.szd = p.szd;
     h.forEach(x => o.e.set([x.kt, x.ml.d, x.ml.t].join("|"), x));
   }));
@@ -5145,17 +5426,17 @@ const evente = (n, kor) => { if (!n) return ""; const y = kor * KARB / 12 / n; r
 
 function korZarStop(p, z){
   if (!p.kt) return;
-  const add = (kt, ml, rend) => { if (ml) (p.hist = p.hist || []).push({z, kt, ml, rend: rend || "", ...(p.dev && p.dev.rend ? {dr: p.dev.rend} : {}), ...(p.lap ? {lap: p.lap} : {}), ...(p.lj ? {lj: p.lj} : {}), ...(p.lt ? {lt: p.lt} : {}), ...(p.xf ? {xf: p.xf} : {})}); };
+  const add = (kt, ml, rend) => { if (ml) (p.hist = p.hist || []).push({z, kt, ml, rend: rend || "", ...(p.mf && p.mr ? {kid: p.mr} : {}), ...(p.dev && p.dev.rend ? {dr: p.dev.rend} : {}), ...(p.lap ? {lap: p.lap} : {}), ...(p.lj ? {lj: p.lj} : {}), ...(p.lt ? {lt: p.lt} : {}), ...(p.xf ? {xf: p.xf} : {})}); };
   if (p.kt === "jav") { add("hk", p.hk, p.hkr); add("jav", p.ml, p.rend); } else add("hk", p.ml, p.rend);
   /* A régi megrendelésszámokat megjegyezzük, hogy az új kör száma az Excelben a helyükre kerülhessen. */
   const ro = [...new Set([...(p.ro || []), p.hkr, p.rend].filter(Boolean))].slice(-6); if (ro.length) p.ro = ro;
-  ["ml", "hk", "hkr", "rend", "kt", "lap", "lj", "lt"].forEach(k => delete p[k]); setDone(p, false);
+  ["ml", "hk", "hkr", "rend", "kt", "lap", "lj", "lt", "mr"].forEach(k => delete p[k]); setDone(p, false);
 }
 async function korZar(x, nev){
   let rs = [].concat(x); const par = rs.flatMap(r => r.stops.filter(p => p.kt).map(p => [p, r])), kr = par.map(q => q[0]); if (!kr.length) return toast("Ebben az útvonalban nincs elindított kör.");
-  const jav = kr.some(p => p.kt === "jav"), nyit = par.filter(([p, r]) => !p.done && !skipped(p, r)).length, ures = par.filter(([p, r]) => !p.ml && !p.hk && !isSgn(p, r)).length, bad = kr.filter(p => p.kt === "hk" && p.ml && hasFault(p.ml)).length + kr.filter(p => p.kt === "jav" && !p.ml).length;
-  const w = [nyit && `• ${nyit} megálló még nincs kész.`, ures && `• ${ures} átemelőnek nincs kitöltve a munkalapja, ezek kimaradnak az előzményekből.`, bad && `• ${bad} hibás átemelő javítása még nincs meg. Ha a javítást még meg fogják rendelni, ne zárd le a kört, mert utána innen már nem indítható.`].filter(Boolean);
-  const a = await ask("Kör lezárása", `„${rs.length > 1 ? nev + "”, " + rs.length + " útvonal" : rs[0].name + "”"}\n\nA kitöltött munkalapok átkerülnek az átemelők előzményei közé, az útvonal pedig tiszta lappal várja a következő kört. Az Excel nem változik.` + (w.length ? "\n\nFigyelem:\n" + w.join("\n") : ""), w.length ? [["Mégse", 0, "pri"], ["🏁 Lezárás így is", 1, "danger"]] : [["🏁 Kör lezárása", 1, "pri"], ["Mégse", 0]]);
+  const mu = kr.some(p => p.mf), jav = kr.some(p => p.kt === "jav"), nyit = par.filter(([p, r]) => !p.done && !skipped(p, r)).length, ures = par.filter(([p, r]) => !p.ml && !p.hk && !isSgn(p, r)).length, bad = kr.filter(p => p.kt === "hk" && p.ml && hasFault(p.ml)).length + kr.filter(p => p.kt === "jav" && !p.ml).length;
+  const w = [nyit && `• ${nyit} megálló még nincs kész.`, ures && `• ${ures} ${mu ? "telepnek" : "átemelőnek"} nincs kitöltve a munkalapja, ezek kimaradnak az előzményekből.`, bad && `• ${bad} hibás ${mu ? "telep" : "átemelő"} javítása még nincs meg. Ha a javítást még meg fogják rendelni, ne zárd le a kört, mert utána innen már nem indítható.`].filter(Boolean);
+  const a = await ask("Kör lezárása", `„${rs.length > 1 ? nev + "”, " + rs.length + " útvonal" : rs[0].name + "”"}\n\nA kitöltött munkalapok átkerülnek ${mu ? "a telepek" : "az átemelők"} előzményei közé, az útvonal pedig tiszta lappal várja a következő kört. Az Excel nem változik.` + (w.length ? "\n\nFigyelem:\n" + w.join("\n") : ""), w.length ? [["Mégse", 0, "pri"], ["🏁 Lezárás így is", 1, "danger"]] : [["🏁 Kör lezárása", 1, "pri"], ["Mégse", 0]]);
   rs = a ? rs.map(r => DB.routes.find(x => x.id === r.id)).filter(Boolean) : []; if (!rs.length) return;
   await backupNow("Kör lezárása előtt");
   undoable("Kör lezárva: " + (rs.length > 1 ? rs.length + " útvonal" : rs[0].name), () => { const z = Date.now(); rs.forEach(r => { r.stops.forEach(p => korZarStop(p, z)); r.activeId = null; }); save(); draw(); });
@@ -5489,7 +5770,7 @@ $("javMake").onclick = async () => {
   if (!ids.size) return $("javStatus").textContent = "Jelölj be legalább egyet.";
   const rend = $("javRend").value.trim(); if (!hg.kor && !await rendOk(rend)) return;
   const rs = javRs.map(id => DB.routes.find(x => x.id === id)).filter(r => r && r.stops.some(p => ids.has(r.id + "|" + p.id))); if (!rs.length) return;
-  undoable(`Javítás elindítva: ${ids.size} átemelő`, () => {
+  undoable(`Javítás elindítva: ${ids.size} ${rs.some(r => r.stops.some(p => p.mf)) ? "telep" : "átemelő"}`, () => {
     rs.forEach(r => r.stops.forEach(p => {
       if (isSgn(p, r)) return p.kt && setDone(p, false);
       if (!ids.has(r.id + "|" + p.id) || p.kt !== "hk") return;
@@ -5499,6 +5780,206 @@ $("javMake").onclick = async () => {
   });
   close("dlgJav");
 };
+/* ---------- Oldottoxigén és telepi gázérzékelő Excel: műszerek betöltése, lapok beírása ---------- */
+/* Csoportonként (karbantartásonként) egy összekapcsolt fájl: „mx” [[csoport, fájl]]; hogy mit írtunk bele, a localStorage „muXL|csoport” őrzi. */
+let mxH = new Map(), mxBusy = false, mxErr = "", mxG = null;
+const mxL = g => JSON.parse(localStorage.getItem("muXL|" + g) || "{}"), mxLs = (g, L) => localStorage.setItem("muXL|" + g, JSON.stringify(L));
+const mxT = v => v === undefined || v === null ? "" : String(v).replace(/\s+/g, " ").trim(), mxN = v => norm(mxT(v)).replace(/[^a-z0-9]+/g, " ").trim();
+const mxHash = s => { let a = 5381, b = 52711; for (const c of s) { const n = c.codePointAt(0); a = (a * 33 ^ n) >>> 0; b = (b * 31 + n) >>> 0; } return a.toString(36) + b.toString(36); };
+/* A táblázat megnyitása; a fajtáját a fejlécéről ismeri fel. */
+async function mxRead(buf){
+  const z = zipRead(buf), R = {z, wb: await zipText(z, "xl/workbook.xml"), ss: [...(await zipText(z, "xl/sharedStrings.xml") || "").matchAll(/<si>([\s\S]*?)<\/si>/g)].map(m => tText(m[1]))};
+  for (const n of xlNames(R)) {
+    const X = await xlRaw(R, n); if (!X) continue; const fej = r => Object.entries(X.rows.get(r) || {}).map(([c, v]) => [c, mxN(v)]), osz = (l, re) => (l.find(x => re.test(x[1])) || [])[0];
+    X.R = R; X.fset = fsetOf(X.xml); X.merge = [...X.xml.matchAll(/<mergeCell\s[^>]*ref="([A-Z]+)(\d+):([A-Z]+)(\d+)"/g)].map(m => [colN(m[1]), +m[2], colN(m[3]), +m[4], m[1] + m[2]]);
+    const e = fej(1); if (osz(e, /^szonda tipus$/)) {
+      X.f = "o2"; X.c = {id: osz(e, /^olm/), tel: osz(e, /tisztito telep/), hely: osz(e, /^telepules/), gyarto: osz(e, /^gyarto/), t: osz(e, /^vezerlo tipus/), gy: osz(e, /^2012 017|^vezerlo gyari/), sz: osz(e, /^szonda tipus/), sg: osz(e, /^szonda gyari/), db: osz(e, /szonda db|db szam/), m: osz(e, /^megjegyzes$/), d: osz(e, /^kalibralas datum/), sap: osz(e, /^szenzorsapka/), gyu: osz(e, /^tomito gyuru|^tomitogyuru/), ele: osz(e, /^elek\w* oldat|^elektrolit/), dij: osz(e, /altalany/)};
+      const hi = ["tel", "sz", "m", "d", "sap", "gyu", "ele", "dij"].filter(k => !X.c[k]); if (hi.length) throw new Error("Ebből az oldottoxigénes Excelből hiányzik egy oszlop, amire szükség van (megjegyzés, kalibrálás dátuma, szenzorsapka, tömítőgyűrű, elektrolit vagy általánydíj).");
+      X.A = xlNames(R).includes("Munka2") ? await xlRaw(R, "Munka2") : null; if (X.A) X.A.fset = fsetOf(X.A.xml); X.elt = new Map(); if (X.A) for (const [r, o] of X.A.rows) if (r > 2 && mxT(o.A) && o.B !== undefined) X.elt.set(mxN(o.A), +o.D > 0 ? 1 : 0);
+      X.elso = 2; return X;
+    }
+    const k = fej(2); if (osz(k, /^erzekel\w* gaz/)) {
+      X.f = "gaz"; X.c = {id: osz(k, /^otmr/), gyarto: osz(k, /^gyarto/), t: osz(k, /^berendezes tipus/), gy: osz(k, /gyari szam/), tel: osz(k, /^helyszin/), g: osz(k, /^erzekel\w* gaz/)};
+      if (!X.c.tel || !X.c.t) throw new Error("Ebből a gázérzékelős Excelből hiányzik a helyszín vagy a berendezés típusa oszlop.");
+      X.bl = Object.entries(X.rows.get(1) || {}).map(([c, v]) => { const m = mxT(v).match(/^(\d{4})\D{0,4}\s(II?)\.?\s*f[ée]l[ée]v\s+(Kalibr|Jav)/i); return m && {c, ev: +m[1], fel: m[2].length, jav: /^j/i.test(m[3]), v: mxT(v), rend: ((mxT(v).match(/\(([^)]*)\)/) || [])[1] || "").replace(/[….\s]/g, "")}; }).filter(Boolean).sort((a, b) => colN(a.c) - colN(b.c));
+      X.elso = 3; return X;
+    }
+  }
+  throw new Error("Ez nem az oldottoxigénes és nem a telepített gázérzékelős Excel. Az Oldott oxigénmérők vagy a Telepített gázérzékelők táblázatát válaszd.");
+}
+const MX_KIV = /[.,:;]?\s*(?:\ba\s+)?(?:\S*de[ij]\S*lenesen\s+)?(?:\d+\s*db\s+)?üzemen kívül(?:\s+helyezve)?\s*\.?/i;
+/* A táblázat sorai, mindegyik egy műszer. A kulcs az állandó adataiból készül, így beszúrt sor esetén sem csúszik el. */
+function mxSorok(X){
+  const c = X.c, db = new Map(), ki = [];
+  for (const [r, o] of [...X.rows].sort((a, b) => a[0] - b[0])) {
+    const g = k => c[k] ? mxT(o[c[k]]) : ""; if (r < X.elso || !g("tel") || !(g("t") || g("sz")) || X.fset.has(c.tel + r)) continue; if (X.f === "gaz" && /^helysz/i.test(g("tel"))) continue;
+    const nev = v => /^(?:nem (?:ismert|leolvashat[óo])|-)$/i.test(v) ? "" : v, a = [g("id"), g("tel"), g("t"), g("gy"), X.f === "o2" ? g("sz") + "|" + g("sg") : g("g")].map(mxN).join("|"), n = (db.get(a) || 0) + 1; db.set(a, n);
+    const s = {r, k: mxHash(a + "|" + n), tel: g("tel"), hely: g("hely"), id: g("id"), t: g("t"), gt: mxN(g("t")).startsWith(mxN(g("gyarto")).split(" ")[0]) ? "" : g("gyarto"), gy: nev(g("gy"))};
+    if (X.f === "o2") {
+      s.sz = g("sz"); s.sg = nev(g("sg")); s.db = Math.max(1, Math.min(20, parseInt(g("db")) || 1)); const e = X.elt.get(mxN(s.sz)); if (e != null) s.el = e;
+      let m = g("m"); if (/nincs\S* ilyen/i.test(m)) continue; if (/nem üzemel/i.test(m)) { s.uk = 1; m = m.replace(/[.,]?\s*nem üzemel\.?/i, ""); } if (MX_KIV.test(m)) { if (!/\d\s*db\s+üzemen/i.test(m)) s.uk = 1; m = m.replace(MX_KIV, "").trim(); }
+      s.n = m.replace(/^[A-ZÁÉÍÓÖŐÚÜŰ]{2,5}-\d+\s+-\s+/, "").replace(/[\s.,:]+$/, "").slice(0, 120);
+    } else { s.g = g("g").replace(/\s*,\s*/g, ", ").replace(/,\s*$/, "").replace(/(\d)db/g, "$1 db").replace(/h2s/gi, "H2S"); s.n = ""; }
+    ki.push(s);
+  }
+  return ki;
+}
+/* --- melyik sor melyik telepé --- */
+const MXS = /^(?:szvt|szvtt|szennyvi\w*|szenyviz\w*|sennyviz\w*|tisztito\w*|telep\w*|vizmu\w*|viztisztito|mu|zrt|kft|uzemvezetoseg|osztomu|felszini|kozos\w*|es|a|az|ideiglenes)$/;
+const mxNagy = s => s && s[0].toUpperCase() + s.slice(1);
+const mxSzavak = s => mxN(s).split(" ").filter(w => w.length > 1 && !MXS.test(w));
+/* „Kisfalui” = „Kisfalu”, „Nagyfaki” = „Nagyfalu”: rag vagy egyetlen elírt betű hosszabb névben. */
+function mxEgy(a, b){
+  if (a === b) return 3; if (a.length > 4 && b.length > 4 && (a === b + "i" || b === a + "i")) return 2;
+  if (Math.min(a.length, b.length) < 7 || Math.abs(a.length - b.length) > 1) return 0; let i = 0; while (i < a.length && a[i] === b[i]) i++; let j = 0; while (j < Math.min(a.length, b.length) - i && a[a.length - 1 - j] === b[b.length - 1 - j]) j++;
+  return Math.max(a.length, b.length) - i - j <= 1 ? 1 : 0;
+}
+function mxTelep(sorok, stops, m){
+  const mk = mxN(m), pp = stops.map(p => ({p, w: mxSzavak(p.name).filter(w => w !== mk)})).filter(x => x.w.length), ki = new Map(), nincs = [];
+  sorok.forEach(s => {
+    const w = mxSzavak(s.tel).filter(x => x !== mk), hw = mxSzavak(s.hely); let jo = null, max = 0;
+    pp.forEach(({p, w: q}) => { let v = 0; w.slice(0, 5).forEach((x, i) => { const e = mxEgy(q[0], x); if (e) v = Math.max(v, e * 10 - i); }); if (!v && hw.length && mxEgy(q[0], hw[0]) === 3) v = 3; if (v) v += q.slice(1).filter(x => w.includes(x)).length; if (v > max) { max = v; jo = p; } });
+    if (!jo) return nincs.push(s); if (!ki.has(jo)) ki.set(jo, []); ki.get(jo).push(s);
+    const sz = s.tel.match(/szenzor:\s*(.+?)[,\s]+központ:/i), t = X => { const l = X.replace(/\.(?=[A-ZÁÉÍÓÖŐÚÜŰ][a-záéíóöőúüű])/g, ". ").split(" "), nw = mxSzavak(jo.name); let i = 0; while (i < l.length) { const y = mxN(l[i]).split(" ").filter(Boolean); if (y.length && !y.every(z => z === mk || z === "telepules" || MXS.test(z) && z !== "a" || nw.some(q => mxEgy(q, z)))) break; i++; } return l.slice(i).join(" "); };
+    if (s.g !== undefined) s.n = (sz ? sz[1] : t(s.tel)).replace(/^\((.*)\)/, "$1").replace(/\s*LÉTESÍTMÉNY\s*$/, "").replace(/\bfszt\.?$/i, "földszint").trim(); else s.n = t(s.n).trim() || s.n; if (/^\(?hrsz\b[^)]*\)?$/i.test(s.n)) s.n = ""; s.n = mxNagy(s.n).slice(0, 90);
+  });
+  return {ki, nincs};
+}
+/* Az Excel egy sora és egy már felvett műszer összetartozik-e: a kulcs, különben az egyértelmű azonosító vagy gyári szám. */
+function mxPar(sorok, l){
+  const par = new Map(), van = new Set(), tesz = (s, x) => { par.set(s, x); van.add(x.i); }; sorok.forEach(s => { const x = l.find(y => y.xk === s.k && !van.has(y.i)); if (x) tesz(s, x); });
+  const egyedi = (f, q) => { const u = v => mxN(v); sorok.filter(s => !par.has(s) && u(s[f])).forEach(s => { const a = l.filter(y => !van.has(y.i) && y[f] && u(y[f]) === u(s[f])), b = sorok.filter(y => !par.has(y) && u(y[f]) === u(s[f])); if (a.length === 1 && b.length === 1) tesz(s, a[0]); }); };
+  egyedi("id"); egyedi("gy"); return par;
+}
+const mxStops = g => g.l.flatMap(r => r.stops);
+/* A műszerek betöltése a telepekhez. Amit kézzel átírtak, vagy amihez már van lap, az megmarad. */
+function mxBetolt(X, g){
+  const sorok = mxSorok(X), {ki, nincs} = mxTelep(sorok, mxStops(g), g.m), t = Date.now(); let uj = 0, fr = 0, el = 0;
+  ki.forEach((ss, p) => {
+    const mu = {...muMind(p)}, l = Object.entries(mu).filter(([, x]) => !x.x).map(([i, x]) => ({i, ...x})), par = mxPar(ss, l.filter(x => x.u || x.xk)), ms = (p.ml || {}).ms || {}, hk = (p.hk || {}).ms || {}; let n = 0;
+    l.forEach(x => { if (!x.u && !x.xk && !ms[x.i] && !hk[x.i]) { mu[x.i] = {...mu[x.i], x: 1, u: t}; n = 1; } });
+    ss.forEach((s, j) => {
+      const a = {n: s.n, t: s.t, gt: s.gt, gy: s.gy, sz: s.sz, sg: s.sg, id: s.id, g: s.g, db: s.db > 1 ? s.db : 0, el: s.el, uk: s.uk, xk: s.k}; Object.keys(a).forEach(k => { if (a[k] === undefined || a[k] === "" || a[k] === 0 && k !== "el") delete a[k]; });
+      const x = par.get(s), i = x ? x.i : "x" + s.k, v = mu[i] && !mu[i].x ? mu[i] : null, uj1 = v && v.ke ? {...v, xk: s.k, ...(s.el != null && v.sz === s.sz ? {el: s.el} : {})} : {...a, s: j + 1}, regi = v && {...v}; if (regi) delete regi.u; const cmp = {...uj1}; delete cmp.u;
+      const rend = o => JSON.stringify(Object.keys(o).sort().map(k => [k, o[k]])); if (regi && rend(regi) === rend(cmp)) return; mu[i] = {...cmp, u: t}; n = 1; v ? fr++ : uj++;
+    });
+    if (n) { p.mu = mu; if (p.ml && p.ml.ms) p.ml = muOssz(p.ml.ms, p); if (p.kt && p.mf && p.done && !muKesz(p)) setDone(p, false); el++; }
+  });
+  return {uj, fr, el, sor: sorok.length, telep: ki.size, nincs, ures: mxStops(g).filter(p => !ki.has(p))};
+}
+/* --- a lapok beírása --- */
+/* Minden beírandó lap: a futó körből és a lezártakból. */
+function mxJobs(g){
+  const ki = [];
+  mxStops(g).forEach(p => {
+    const add = (kt, ml, rend, mr) => { if (ml && ml.ms) Object.entries(ml.ms).forEach(([i, m]) => { const x = (p.mu || {})[i]; if (!m.x && x && !x.x) ki.push({p, i, x, m, kt, rend: rend || "", mr: mr || 0}); }); };
+    (p.hist || []).slice(-4).forEach(h => { if (h.kid) add(h.kt, h.ml, h.rend, h.kid); });
+    if (p.mf) { if (p.kt === "jav") add("hk", p.hk, p.hkr, p.mr); if (p.kt) add(p.kt, p.ml, p.rend, p.mr); }
+  });
+  /* Egy kör féléve: az első lapjának a dátuma; a javítás a feltárásával egy félévbe tartozik. */
+  const e = new Map(); ki.forEach(j => { if (j.kt === "hk" && (!e.has(j.mr) || j.m.d < e.get(j.mr))) e.set(j.mr, j.m.d); }); ki.forEach(j => { j.d0 = e.get(j.mr) || j.m.d; }); return ki;
+}
+const mxKulcs = j => [j.kt, j.mr, j.p.id, j.i].join("|"), mxSig = j => JSON.stringify([j.m.t, j.rend, j.x.xk || ""]);
+const mxVar = g => { const L = mxL(g.id); return mxJobs(g).filter(j => (L.s || {})[mxKulcs(j)] !== mxSig(j)).length; };
+const mxPont = s => s && !/[.!?]$/.test(s) ? s + "." : s;
+const mxAlk = m => (m.al || []).map(a => a.n + (a.db > 1 ? ` ${a.db} db` : "")).join(", ");
+/* A megjegyzés szövege a lapból. */
+function mxMegj(f, j){
+  const m = j.m, h = m.h || {}, el = mxPont(mxNagy(mxT(m.el)));
+  if (j.kt === "jav") return [mxAlk(m), mxNagy(mxT(m.el))].filter(Boolean).join(". ");
+  if (f === "o2") return [m.hsz ? (muDb(j.x) > 1 ? m.hsz + " db szondacsere szükséges." : "Szondacsere szükséges.") : "", m.hv ? "Vezérlő hibás." : "", m.uk ? "Üzemen kívül." : "", el].filter(Boolean).join(" ");
+  return [m.uk ? "Üzemen kívül." : "", m.ok === 0 && h.sz ? "Szenzorhiba." : "", m.ok === 0 && h.tav ? "Távadó hiba." : "", m.ok === 0 && h.jel ? "Jelfeldolgozó egység hiba." : "", m.ok === 0 && h.kab ? "Csatlakozó, kábel hiba." : "", el].filter(Boolean).join(" ");
+}
+async function mxDatumos(X){
+  const s = await zipText(X.z, "xl/styles.xml") || "", sajat = new Set([...s.matchAll(/<numFmt\s[^>]*>/g)].filter(m => /formatCode="[^"]*[yd]/i.test(m[0].replace(/\[[^\]]*\]/g, ""))).map(m => (m[0].match(/numFmtId="(\d+)"/) || [])[1])), xf = [...((s.match(/<cellXfs[\s\S]*?<\/cellXfs>/) || [""])[0]).matchAll(/<xf\s[^>]*>/g)].map(m => { const n = (m[0].match(/numFmtId="(\d+)"/) || [])[1]; return +n >= 14 && +n <= 17 || +n === 22 || sajat.has(n); }), st = new Map([...X.xml.matchAll(/<c r="([A-Z]+\d+)"([^>]*)/g)].map(m => [m[1], +((m[2].match(/\ss="(\d+)"/) || [])[1] || 0)]));
+  return ref => !!xf[st.get(ref) || 0];
+}
+/* Mi kerüljön a cellákba. Kézi adatot, és másik kör adatát nem írja felül, csak ha „force”. */
+async function mxTerv(X, g, L0, force){
+  const L = {s: {...(L0.s || {})}, w: {...(L0.w || {})}}, set = new Map(), setA = new Map(), rep = {n: 0, conf: [], nincs: [], fej: [], rend: 0}, sorok = mxSorok(X), ss = new Map(sorok.map(s => [s.k, s])), dat = await mxDatumos(X), c = X.c, cell = ref => { const [, k, r] = ref.match(/^([A-Z]+)(\d+)$/); return mxT((X.rows.get(+r) || {})[k]); };
+  const jobs = mxJobs(g).filter(j => force || L.s[mxKulcs(j)] !== mxSig(j)), hol = j => `${j.p.name}, ${(muLista(j.p).find(x => x.i === j.i) || {}).nev || "műszer"}`, utolso = new Map(); mxJobs(g).forEach(j => { if (j.mr > (utolso.get(j.kt) || 0)) utolso.set(j.kt, j.mr); });
+  const fedett = ref => { const [, k, r] = ref.match(/^([A-Z]+)(\d+)$/), a = colN(k), m = X.merge.find(q => a >= q[0] && a <= q[2] && +r >= q[1] && +r <= q[3]); return m && m[4] !== ref; };
+  const datum = (ref, d) => dat(ref) ? xlSerial(d) : d.replace(/-/g, ".") + ".", ugyan = (ref, v) => { const m = cell(ref); return m === mxT(v) || typeof v === "number" && m !== "" && +m === v; }, par = new Map(); { const cs = new Map(); jobs.forEach(j => { if (!cs.has(j.p)) cs.set(j.p, []); if (!cs.get(j.p).some(x => x.i === j.i)) cs.get(j.p).push({i: j.i, ...j.x}); }); const fog = new Set(); cs.forEach(l => l.forEach(x => { if (ss.has(x.xk)) { par.set(x, ss.get(x.xk)); fog.add(x.xk); } })); cs.forEach((l, p) => { const m = l.filter(x => !par.has(x)); if (m.length) mxPar(sorok.filter(s => !fog.has(s.k)), m).forEach((x, s) => { par.set(x, s); fog.add(s.k); }); }); cs.forEach((l, p) => l.forEach(x => { par.set(p.id + "|" + x.i, par.get(x)); })); }
+  for (const j of jobs) {
+    const s = par.get(j.p.id + "|" + j.i), kk = mxKulcs(j); if (!s) { rep.nincs.push(hol(j)); continue; } const r = s.r, w = new Map(); let mref, dref, b = null;
+    if (X.f === "o2") {
+      if (j.kt === "jav") { L.s[kk] = mxSig(j); continue; } const m = j.m, d = muDij(j.x, m); dref = c.d + r; mref = c.m + r; w.set(dref, datum(dref, m.d));
+      w.set(c.sap + r, m.sap || null); w.set(c.gyu + r, m.sap || null); w.set(c.ele + r, m.ele || null); w.set(c.dij + r, d || null);
+    } else {
+      const [ev, ho] = j.d0.split("-").map(Number), fel = ho < 7 ? 1 : 2, kal = X.bl.find((q, i) => !q.jav && q.ev === ev && q.fel === fel); b = j.kt === "jav" ? X.bl.find(q => q.jav && j.rend && q.rend === j.rend) || kal && X.bl.find(q => q.jav && colN(q.c) > colN(kal.c)) : X.bl.find(q => !q.jav && j.rend && q.rend === j.rend) || kal;
+      if (!b) { const t = `Nincs benne ${ev}. ${fel === 1 ? "I" : "II"}. félév.`; if (!rep.fej.includes(t)) rep.fej.push(t); continue; } dref = b.c + r; mref = colS(colN(b.c) + 3) + r; w.set(dref, datum(dref, j.m.d));
+    }
+    /* A sor dátuma dönti el, kié a sor: üres, vagy ebben a körben mi írtuk. */
+    const e = L.w[dref + "|" + s.k] || null, mienk = !!e && e.mr === j.mr && e.kt === j.kt && cell(dref) === mxT(e.d), regi = cell(dref); if (regi && !mienk && !force && !ugyan(dref, w.get(dref))) { rep.conf.push(`${hol(j)} (${dref})`); continue; }
+    const elozo = mienk ? e.c || {} : {}, most = {}; let gond = false;
+    const megj = mxMegj(X.f, j); let alap = cell(mref); const t0 = elozo[mref]; if (t0 && alap === t0[0]) alap = t0[1]; else if (X.f === "o2" && megj && alap.endsWith(megj)) alap = alap.slice(0, -megj.length).trim(); else if (X.f === "gaz" && alap === megj) alap = "";
+    if (X.f === "o2" && j.x.uk && !j.m.uk) alap = alap.replace(MX_KIV, "").replace(/[.,]?\s*nem üzemel\.?/i, "").trim(); let kesz = megj; if (alap && megj) kesz = X.f === "o2" && j.m.uk && /üzemen kívül/i.test(alap) ? [alap, mxPont(megj.replace("Üzemen kívül.", "").trim())].filter(Boolean).join(" ") : mxPont(alap) + " " + megj; else if (alap) kesz = alap;
+    if (X.f === "gaz" && alap && megj && !force) { gond = true; rep.conf.push(`${hol(j)} (${mref})`); kesz = null; }
+    if (kesz !== null) { w.set(mref, kesz || null); most[mref] = [kesz, alap]; }
+    for (const [ref, v] of w) {
+      if (ref !== mref && ref !== dref) { const v0 = cell(ref), sajat = elozo[ref]; if (v0 && !ugyan(ref, v) && !force && !(sajat && v0 === mxT(sajat[0]))) { rep.conf.push(`${hol(j)} (${ref})`); gond = true; continue; } most[ref] = [v == null ? "" : v, ""]; }
+      if (X.fset.has(ref) && !force || fedett(ref)) { if (v != null) { rep.conf.push(`${hol(j)} (${ref})`); gond = true; } continue; }
+      if (!ugyan(ref, v == null ? "" : v)) set.set(ref, v);
+    }
+    L.w[dref + "|" + s.k] = {mr: j.mr, kt: j.kt, d: w.get(dref), c: most}; L.s[kk] = mxSig(j); rep.n++;
+    /* A megrendelésszám: oxigénnél az árlista lapján egy helyen, gáznál a félév fejlécében. */
+    if (j.rend && (j.mr === utolso.get(j.kt) || X.f === "gaz")) {
+      if (X.f === "gaz") { const f = b.c + "1"; if (!b.rend || L.w["rend|" + f] === b.rend && b.rend !== j.rend) { set.set(f, b.v.includes("(") ? b.v.replace(/\([^)]*\)/, `(${j.rend})`) : `${b.v} (${j.rend})`); L.w["rend|" + f] = b.rend = j.rend; b.v = set.get(f); rep.rend++; } else if (b.rend !== j.rend) { const t = `A fejlécben (${f}) másik megrendelésszám van: ${b.rend}.`; if (!rep.fej.includes(t)) rep.fej.push(t); } }
+      else if (X.A) { const v = mxT((X.A.rows.get(1) || {}).B), sajat = L.w.rend; if (setA.has("B1") ? setA.get("B1") !== +j.rend && setA.get("B1") !== j.rend : v !== j.rend) { if (!setA.has("B1") && (!v || v === sajat || force)) { setA.set("B1", /^\d{1,15}$/.test(j.rend) ? +j.rend : j.rend); L.w.rend = j.rend; rep.rend++; } else { const t = `Az Excelben (Munka2 B1) másik megrendelésszám van, azt nem írtam át.`; if (!rep.fej.includes(t)) rep.fej.push(t); } } }
+    }
+  }
+  return {set, setA, L, rep};
+}
+async function mxKesz(X, T){ if (T.setA.size) await zipSet(X.z, X.A.path, xlPatch(X.A, T.setA)); await zipSet(X.z, X.path, xlPatch(X, T.set)); return xlFinish({z: X.z, wb: X.wb}); }
+const mxGr = id => kbLista().find(g => g.id === id);
+async function mxFill(g, manual, force){
+  const h = mxH.get(g.id), o = {mode: "readwrite"}; if (!h || mxBusy) return null; mxBusy = true;
+  try {
+    if (await h.queryPermission(o) !== "granted" && !(manual && await h.requestPermission(o) === "granted")) return null;
+    const f0 = await h.getFile(), X = await mxRead(await f0.arrayBuffer()); if (X.f !== muF(g)) throw new Error("Ez a másik karbantartás Excelje.");
+    const T = await mxTerv(X, g, mxL(g.id), force);
+    if (T.set.size || T.setA.size) {
+      const blob = await mxKesz(X, T); await mxRead(await blob.arrayBuffer()); if ((await h.getFile()).lastModified !== f0.lastModified) throw new Error("Az Excel közben megváltozott, próbáld újra.");
+      const w = await h.createWritable(); await w.write(blob); await w.close();
+    }
+    mxLs(g.id, T.L); mxErr = ""; return T.rep;
+  } catch(e) { mxErr = /NoModification|InvalidState|NotReadable/.test(e.name || "") ? "Az Excel-fájl foglalt. Zárd be az Excelben, és próbáld újra." : e.name === "NotFoundError" ? "Az Excel-fájl már nincs a helyén, kapcsold össze újra." : String(e && e.message || e); throw new Error(mxErr); }
+  finally { mxBusy = false; }
+}
+let mxTm = null;
+function mxSoon(){ clearTimeout(mxTm); if (!mxH.size) return; mxTm = setTimeout(async () => { for (const id of mxH.keys()) { const g = mxGr(id); if (!g || !mxVar(g)) continue; try { const r = await mxFill(g, false, false); if (r && r.n) toast(`Excel frissítve: ${r.n} műszer lapja beírva.`); } catch(e) { toast(e.message); } } if ($("dlgMuX").classList.contains("open")) mxShow(); }, 2500); }
+const mxTobb = (l, n = 10) => l.slice(0, n).join(", ") + (l.length > n ? ` és még ${l.length - n}` : "");
+const mxSzoveg = r => [r.n ? `${r.n} műszer lapja beírva.` : "Nincs új beírnivaló.", r.rend ? "A megrendelésszám is bekerült." : "", ...r.fej, r.conf.length ? `Már volt ott más adat, nem írtam felül: ${mxTobb(r.conf)}.` : "", r.nincs.length ? `Nem találtam az Excelben: ${mxTobb(r.nincs)}.` : ""].filter(Boolean).join("\n");
+const mxBeSzoveg = b => [`${b.sor} műszer van a táblázatban, ebből ${b.sor - b.nincs.length} került ${b.telep} telephez${b.uj || b.fr ? ` (${[b.uj && b.uj + " új", b.fr && b.fr + " frissítve"].filter(Boolean).join(", ")})` : ", minden naprakész"}.`, b.nincs.length ? `Nincs megálló az útvonalakon ehhez: ${mxTobb([...new Set(b.nincs.map(s => s.tel))], 12)}.` : "", b.ures.length ? `Nincs a táblázatban ez a megálló: ${mxTobb(b.ures.map(p => p.name), 12)}.` : ""].filter(Boolean).join("\n");
+function mxShow(msg){
+  const g = mxGr(mxG); if (!g) return close("dlgMuX"); const h = mxH.get(g.id), n = mxVar(g); $("mxNm").textContent = kbNev(g);
+  $("mxFile").textContent = NATIVE ? "A telefonon kitöltött lapok szinkronnal a gépre kerülnek, és ott íródnak be az Excelbe." : h ? "Összekapcsolt fájl: " + h.name : XL_FS ? "Még nincs összekapcsolt Excel." : "Ez a böngésző nem tud közvetlenül a fájlba írni (Chrome vagy Edge tud). Itt kitöltött másolatot tölthetsz le.";
+  $("mxInfo").textContent = `Kitöltött lap: ${mxJobs(g).length}` + (XL_FS ? `, ebből még nincs az Excelben: ${n}.` : "."); $("mxLink").style.display = XL_FS ? "" : "none"; $("mxLink").textContent = h ? "Másik fájl választása" : "Excel-fájl összekapcsolása"; $("mxGo").style.display = h && XL_FS ? "" : "none"; $("mxBe").textContent = XL_FS ? "Műszerek újratöltése" : "Excel kiválasztása"; $("mxBe").style.display = XL_FS && !h ? "none" : ""; $("mxForce").style.display = "none"; if (msg !== undefined) $("mxSt").textContent = msg;
+}
+function openMuX(g){ mxG = g.id; mxShow(mxErr || ""); open("dlgMuX"); }
+const mxBeUndo = (X, g) => { const e = mxStops(g).map(p => JSON.stringify(p.mu)), snap = snapDB(), b = mxBetolt(X, g); if (mxStops(g).some((p, i) => JSON.stringify(p.mu) !== e[i])) { save(); draw(); toast("Műszerek betöltve az Excelből", snap); } return b; };
+$("mxLink").onclick = async () => {
+  try {
+    const g = mxGr(mxG), [h] = await showOpenFilePicker({types: [{description: "Excel", accept: {"application/vnd.openxmlformats-officedocument.spreadsheetml.sheet": [".xlsx"]}}]}), X = await mxRead(await (await h.getFile()).arrayBuffer()); if (X.f !== muF(g)) throw new Error("Ez a másik karbantartás Excelje.");
+    const v = mxH.get(g.id); if (!v || !await v.isSameEntry(h)) { mxLs(g.id, {}); mxH.set(g.id, h); await xput("mx", [...mxH]); }
+    mxErr = ""; const b = mxBeUndo(X, g); mxShow(mxBeSzoveg(b)); if (mxVar(g)) mxGo(false, mxBeSzoveg(b));
+  } catch(e) { if (e.name !== "AbortError") $("mxSt").textContent = e.message; }
+};
+const mxGo = async (force, elo) => { const g = mxGr(mxG); try { $("mxSt").textContent = "Kitöltés…"; const r = await mxFill(g, true, force); mxShow((elo ? elo + "\n" : "") + (r ? mxSzoveg(r) : "Engedélyezd a böngészőnek a fájl szerkesztését, és nyomd meg újra.")); if (r && r.conf.length && !force) $("mxForce").style.display = ""; } catch(e) { $("mxSt").textContent = e.message; } };
+$("mxGo").onclick = () => mxGo(false);
+$("mxForce").onclick = async () => { if (await ask("Kézi adatok felülírása", "Az Excelben lévő más adatok helyére a munkalapok adata kerül. A képletek megmaradnak.", [["Mégse", 0, "pri"], ["Felülírom", 1, "danger"]])) mxGo(true); };
+$("mxBe").onclick = async () => {
+  const g = mxGr(mxG), h = mxH.get(g.id); if (!XL_FS) return $("mxIn").click();
+  try { if (await h.queryPermission({mode: "read"}) !== "granted" && await h.requestPermission({mode: "read"}) !== "granted") return $("mxSt").textContent = "Engedélyezd a böngészőnek a fájl olvasását."; const X = await mxRead(await (await h.getFile()).arrayBuffer()); mxShow(mxBeSzoveg(mxBeUndo(X, g))); } catch(e) { $("mxSt").textContent = e.message; }
+};
+$("mxIn").onchange = async () => {
+  const f = $("mxIn").files[0], g = mxGr(mxG); $("mxIn").value = ""; if (!f) return;
+  try {
+    const X = await mxRead(await f.arrayBuffer()); if (X.f !== muF(g)) throw new Error("Ez a másik karbantartás Excelje."); let t = mxBeSzoveg(mxBeUndo(X, g)); const T = await mxTerv(X, g, {}, false);
+    if (T.set.size || T.setA.size) { const a = document.createElement("a"); a.href = URL.createObjectURL(await mxKesz(X, T)); a.download = f.name.replace(/\.xlsx$/i, "") + " kitöltve.xlsx"; document.body.append(a); a.click(); a.remove(); t += "\n" + mxSzoveg(T.rep); } mxShow(t);
+  } catch(e) { $("mxSt").textContent = e.message; }
+};
+if (XL_FS) xget("mx").then(l => { (l || []).forEach(([k, v]) => mxH.set(k, v)); mxSoon(); }).catch(() => {});
 (async () => { try { xlH = XL_FS ? await xget("h") || null : null; if (XL_FS) (await xget("x") || []).forEach(([k, v]) => xlX.set(k, v)); } catch(e) {} xlBtn(); xlSoon(); })();
 
 korKesz = true;
